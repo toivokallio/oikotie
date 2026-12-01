@@ -64,7 +64,7 @@ From there it selects your school on MPASSid, hands off to your school's login p
 
 If your school isn't fully supported yet, Oikotie still takes you as far as your school's login page, where you sign in yourself. You can request full support from the settings page.
 
-**Open source** — GPL-3.0. Read the code, report bugs or suggest schools: https://github.com/Zawaer/oikotie
+**Open source** — GPL-3.0. Read the code, report bugs or suggest schools: https://github.com/toivokallio/oikotie
 
 **Cross-store link** (each listing points at the other; use the permanent URLs):
 - On AMO: *Looking for the Chrome version? If you use Google Chrome or another Chromium-based browser, install [Oikotie for Chrome](https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd) from the Chrome Web Store.*
@@ -106,7 +106,7 @@ Sen jälkeen se valitsee koulusi MPASSid:ssä, siirtyy koulusi kirjautumissivull
 
 Jos koulullesi ei vielä ole täyttä tukea, Oikotie vie sinut silti koulusi kirjautumissivulle asti, jossa kirjaudut itse. Täyttä tukea voi ehdottaa asetuksista.
 
-**Avoin lähdekoodi** — GPL-3.0. Lue koodi, ilmoita ongelmista tai ehdota kouluja: https://github.com/Zawaer/oikotie
+**Avoin lähdekoodi** — GPL-3.0. Lue koodi, ilmoita ongelmista tai ehdota kouluja: https://github.com/toivokallio/oikotie
 
 *Oikotie on epävirallinen laajennus. Se ei ole Sanoma Pron, Otavan, Studeon, MPASSid:n eikä minkään koulun tai kunnan tekemä, tukema tai hyväksymä, eikä se liity oikotie.fi-palveluun. Julkaistiin aiemmin nimellä Kampus Auto Login.*
 
@@ -188,8 +188,8 @@ Certify: does not sell data · does not use data for unrelated purposes · does 
 - **Email:** leave empty; the Google Forms handle support and a listed address attracts spam.
 - **Description markup:** AMO accepts `<b> <i> <a> <ul> <ol> <li>` — use them for the headings and lists; plain Markdown is not rendered.
 - **Release notes:** the English notes for the current version above, without any Chrome re-approval paragraph — Firefox grants new host permissions on update without disabling the add-on.
-- **Support site:** https://github.com/Zawaer/oikotie/issues
-- **Homepage:** https://github.com/Zawaer/oikotie
+- **Support site:** https://github.com/toivokallio/oikotie/issues
+- **Homepage:** https://github.com/toivokallio/oikotie
 - **License:** GNU General Public License v3.0
 - **Slug:** `oikotie` (change from `kampus-auto-login` **before** sharing any link)
 - **Notes to reviewer:** Open source at the homepage URL. The extension automates button clicks on three specific Finnish school-platform login flows; it never reads or stores credentials, and makes no network requests. Test account: none needed to see the flow up to the credential prompt — visiting nova.otava.fi with a school configured shows the automation.

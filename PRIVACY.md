@@ -26,8 +26,8 @@ No data is shared with anyone. Oikotie is not affiliated with Sanoma Pro, Otava,
 
 ## Source
 
-The complete source code is public at https://github.com/Zawaer/oikotie, so all of the above can be verified.
+The complete source code is public at https://github.com/toivokallio/oikotie, so all of the above can be verified.
 
 ## Contact
 
-Questions or concerns: https://github.com/Zawaer/oikotie/issues
+Questions or concerns: https://github.com/toivokallio/oikotie/issues

@@ -25,10 +25,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Zawaer/oikotie.git"
+    "url": "https://github.com/toivokallio/oikotie.git"
   },
-  "homepage": "https://github.com/Zawaer/oikotie",
+  "homepage": "https://github.com/toivokallio/oikotie",
   "bugs": {
-    "url": "https://github.com/Zawaer/oikotie/issues"
+    "url": "https://github.com/toivokallio/oikotie/issues"
   }
 }
