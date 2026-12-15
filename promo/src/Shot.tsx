@@ -2,60 +2,46 @@ import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { fontFamily } from './font';
 import { Mark } from './Mark';
-import { Collage } from './Collage';
+import { Panel } from './Panel';
+import { Window } from './Window';
 import { T } from './theme';
 
 export type ShotProps = {
-  /** Two lines; the second gets the signal highlighter. */
-  headline: [string, string];
+  headline: string;
   sub: string;
-  /** Show the Oikotie lockup above the headline (off when the headline is the name). */
-  lockup?: boolean;
-  /** What the tablet shows: the login-flow collage, or one capture from public/. */
-  screen: { kind: 'collage'; destination?: string } | { kind: 'image'; src: string; pos?: string; zoom?: number };
+  /** What the window shows: one page of the sign-in, with the panel at `step`, or the popup. */
+  screen:
+    | { kind: 'page'; src: string; host: string; step?: number; panelTitle: string; labels: [string, string, string] }
+    | { kind: 'popup'; src: string };
 };
 
-// 1280x800 store screenshot: copy on the left, a tilted tablet on the right.
-// Composed after the original hand-made listing image.
-export const Shot: React.FC<ShotProps> = ({ headline, sub, lockup = true, screen }) => {
-  const screenW = 690, screenH = 460, bezel = 16;
-  const deviceW = screenW + bezel * 2, deviceH = screenH + bezel * 2;
-
-  return (
-    <AbsoluteFill style={{ fontFamily, color: T.text, background: 'linear-gradient(180deg, #d6e5dc 0%, #e9f0eb 52%, #f6f8f5 100%)', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', left: 64, top: 0, bottom: 0, width: 480, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        {lockup && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 26, fontWeight: 800, letterSpacing: '-0.035em', marginBottom: 34 }}>
-            <Mark size={40} /> <span>Oikotie</span>
-          </div>
-        )}
-        <h1 style={{ margin: 0, fontSize: 64, lineHeight: 1.1, fontWeight: 800, letterSpacing: '-0.045em' }}>
-          {headline[0]}
-          <br />
-          <span style={{ background: T.signal, padding: '0 0.12em', margin: '0 -0.12em', borderRadius: '0.1em', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>
-            {headline[1]}
-          </span>
-        </h1>
-        <p style={{ margin: '28px 0 0', fontSize: 23, lineHeight: 1.4, color: T.muted, fontWeight: 500, maxWidth: 440 }}>{sub}</p>
+// 1280x800 store screenshot: one claim on the left, the real thing on the
+// right, flat. The window runs off the right edge so it reads as a crop of a
+// real screen rather than a mockup placed on a card.
+export const Shot: React.FC<ShotProps> = ({ headline, sub, screen }) => (
+  <AbsoluteFill style={{ fontFamily, color: T.text, background: T.page, overflow: 'hidden' }}>
+    <div style={{ position: 'absolute', left: 72, top: 0, bottom: 0, width: 420, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em', marginBottom: 40 }}>
+        <Mark size={36} /> <span>Oikotie</span>
       </div>
+      <h1 style={{ margin: 0, fontSize: 54, lineHeight: 1.06, fontWeight: 600, letterSpacing: '-0.035em' }}>{headline}</h1>
+      <p style={{ margin: '24px 0 0', fontSize: 22, lineHeight: 1.45, color: T.muted, fontWeight: 400 }}>{sub}</p>
+    </div>
 
-      <div style={{ position: 'absolute', left: 512, top: 156, width: deviceW, height: deviceH, perspective: 2200, perspectiveOrigin: '30% 40%' }}>
-        <div style={{
-          position: 'absolute', inset: 0, transformStyle: 'preserve-3d',
-          transform: 'rotateX(22deg) rotateY(-16deg) rotateZ(7deg)',
-        }}>
-          {/* the tablet's edge: a darker plate a few px behind the face */}
-          <div style={{ position: 'absolute', inset: 0, borderRadius: 34, background: '#c4cec8', transform: 'translateZ(-16px)', boxShadow: '30px 60px 90px rgba(15,46,39,.30)' }} />
-          <div style={{ position: 'absolute', inset: 0, borderRadius: 34, background: '#fbfcfa', padding: bezel, boxShadow: 'inset 0 0 0 1px rgba(15,46,39,.08)' }}>
-            <div style={{ width: screenW, height: screenH, borderRadius: 20, overflow: 'hidden', background: T.page }}>
-              {screen.kind === 'collage'
-                ? <Collage width={screenW} height={screenH} destination={screen.destination} />
-                : <Img src={staticFile(screen.src)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: screen.pos ?? '50% 0%', display: 'block', transform: `scale(${screen.zoom ?? 1})`, transformOrigin: screen.pos ?? '50% 0%' }} />}
+    {screen.kind === 'page' ? (
+      <div style={{ position: 'absolute', left: 548, top: 120 }}>
+        <Window width={880} host={screen.host} src={screen.src} veil={screen.step !== undefined}>
+          {screen.step !== undefined && (
+            <div style={{ position: 'absolute', top: 64, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
+              <Panel title={screen.panelTitle} labels={screen.labels} step={screen.step} scale={1.15} />
             </div>
-          </div>
-        </div>
+          )}
+        </Window>
       </div>
-
-    </AbsoluteFill>
-  );
-};
+    ) : (
+      <div style={{ position: 'absolute', left: 640, top: 96, width: 480, borderRadius: 18, overflow: 'hidden', border: `1px solid ${T.line}`, boxShadow: '0 1px 2px rgba(15,46,39,.06), 0 32px 64px -16px rgba(15,46,39,.22)' }}>
+        <Img src={staticFile(screen.src)} style={{ display: 'block', width: '100%' }} />
+      </div>
+    )}
+  </AbsoluteFill>
+);

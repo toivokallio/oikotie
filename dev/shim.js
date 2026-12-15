@@ -9,8 +9,9 @@
     let memory = params.has('state') ? { sync: JSON.parse(params.get('state')), local: {} } : null;
     // Temporary direction switcher (A/B/C). ?look= wins, else the last pick.
     const look = params.get('look') || localStorage.getItem('oikotie-look') || 'a';
-    document.documentElement.dataset.look = look;
-    if (window.top === window && !params.has('noswitch')) {
+    const setLook = () => { document.documentElement.dataset.look = look; };
+    if (document.documentElement) setLook(); else document.addEventListener('readystatechange', setLook, { once: true });
+    if (window.top === window && !params.has('noswitch') && !window.__oikotieNoSwitch) {
         addEventListener('DOMContentLoaded', () => {
             const bar = document.createElement('div');
             bar.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:2147483647;display:flex;gap:2px;padding:3px;border-radius:10px;background:#141a18;font:500 12px system-ui;box-shadow:0 4px 12px rgba(0,0,0,.25)';

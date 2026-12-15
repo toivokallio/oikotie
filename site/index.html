@@ -122,7 +122,7 @@
 
         /* ---- Nav ------------------------------------------------------- */
 
-        .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
+        .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 72px; padding-top: 12px; padding-bottom: 12px; }
 
         .lockup { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
         .lockup svg { width: 28px; height: 28px; flex: 0 0 auto; }
@@ -245,10 +245,8 @@
         ol.columns h3::before { counter-increment: step; content: counter(step); display: block; margin-bottom: 10px; color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
         .who { display: block; margin-top: 12px; color: var(--text); font-size: 14px; font-weight: 500; }
 
-        .closing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; margin-top: 112px; padding: 40px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-        .closing .cta { margin-top: 0; }
 
-        footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+        footer { margin-top: 112px; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
         .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
         .foot nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
         .foot a { text-decoration: none; }
@@ -260,7 +258,6 @@
             .demo { margin-top: 40px; }
             .columns { grid-template-columns: 1fr; gap: 24px; }
             .block { padding-top: 72px; }
-            .closing { margin-top: 80px; }
             .window { border-radius: 12px; }
             .window-bar { height: 36px; }
             .address { height: 24px; font-size: 12px; }
@@ -273,6 +270,9 @@
 
         @media (max-width: 420px) {
             .cta .btn { flex: 1 1 100%; }
+            /* Too small for the step names: the bars alone carry it. */
+            .label { display: none; }
+            .steps { margin-top: 8px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -380,20 +380,11 @@
                 </div>
                 <div>
                     <h3 data-i18n="fact3Title">Avointa lähdekoodia</h3>
-                    <p data-i18n="fact3Body">Koko koodi on luettavissa GitHubissa GPL-3.0-lisenssillä.</p>
+                    <p data-i18n="fact3Body">Koko koodi on luettavissa GitHubissa GPL&#8209;3.0-lisenssillä.</p>
                 </div>
             </div>
         </section>
 
-        <div class="wrap">
-            <div class="closing">
-                <h2 data-i18n="closingTitle">Ota oikotie käyttöön.</h2>
-                <div class="cta">
-                    <a class="btn btn-primary" data-store="chrome" href="https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd" data-i18n="ctaChrome">Lisää Chromeen</a>
-                    <a class="btn btn-secondary" data-store="firefox" href="https://addons.mozilla.org/firefox/addon/2983122/" data-i18n="ctaFirefox">Lisää Firefoxiin</a>
-                </div>
-            </div>
-        </div>
     </main>
 
     <footer>
@@ -441,8 +432,7 @@
                 fact2Title: 'Sends nothing anywhere',
                 fact2Body: 'Your school and language stay in your browser. Nothing is collected or sent anywhere.',
                 fact3Title: 'Open source',
-                fact3Body: 'All of the code is on GitHub under the GPL-3.0 license.',
-                closingTitle: 'Take the shortcut.',
+                fact3Body: 'All of the code is on GitHub under the GPL\u20113.0 license.',
                 footerLabel: 'Links',
                 footerPrivacy: 'Privacy',
                 footerFeedback: 'Give feedback',
