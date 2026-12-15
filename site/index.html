@@ -189,6 +189,7 @@
             justify-content: center; padding: 0 12px; border-radius: 8px; background: var(--sunken);
             color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden;
         }
+        .address span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
         .address svg { width: 14px; height: 14px; flex: 0 0 auto; fill: currentColor; }
 
         .viewport { position: relative; aspect-ratio: 16 / 10; background: #fff; }
@@ -221,7 +222,7 @@
         .label { overflow: hidden; color: #4d6058; font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
         .step.active .label { color: #0f2e27; }
 
-        .demo-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; color: var(--muted); font-size: 14px; }
+        .demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; color: var(--muted); font-size: 14px; }
         .replay {
             display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 10px;
             background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
@@ -273,6 +274,19 @@
             /* Too small for the step names: the bars alone carry it. */
             .label { display: none; }
             .steps { margin-top: 8px; }
+        }
+
+        /* Very narrow, or large text on a phone: the buttons come straight
+           after the headline so they stay on the first screen. */
+        @media (max-width: 340px) {
+            .hero { display: flex; flex-direction: column; padding-top: 16px; }
+            h1 { font-size: 28px; }
+            .btn { height: 44px; }
+            .cta { gap: 8px; }
+            .cta { order: 1; margin-top: 20px; }
+            .cta-note { order: 2; }
+            .lede { order: 3; margin-top: 20px; font-size: 17px; }
+            .demo { order: 4; }
         }
 
         @media (prefers-reduced-motion: reduce) {
