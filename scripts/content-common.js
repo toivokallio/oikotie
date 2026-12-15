@@ -207,7 +207,7 @@
 
     const TIMING = Object.assign({
         slowMs: 8000,
-        overlayMaxMs: 60000,
+        overlayMaxMs: 75000,
         pauseMs: 3 * 60 * 1000,
         loopWindowMs: 3 * 60 * 1000,
         loopMaxClicks: 6
@@ -653,7 +653,7 @@
     // ambiguous page is not: there, a timeout is the normal outcome for a
     // signed-in user, and watching the DOM of an app they are actively using
     // for the full budget is pure waste.
-    const DEDICATED_PAGE_TIMEOUT_MS = 45000;
+    const DEDICATED_PAGE_TIMEOUT_MS = 60000;
     const AMBIGUOUS_PAGE_TIMEOUT_MS = 20000;
 
     function waitForTargetAndClick(spec, {
