@@ -81,9 +81,9 @@
                 --line: #2a4a42;
                 --line-soft: #1b352f;
                 --hover: rgba(231, 238, 234, 0.05);
-                --action: #c6f24e;
-                --action-hover: #d4f86e;
-                --action-text: #0f2e27;
+                --action: #e7eeea;
+                --action-hover: #ffffff;
+                --action-text: #0b1d19;
                 --fill: #c6f24e;
                 --track: #2a4a42;
                 --focus: #c6f24e;
@@ -169,7 +169,7 @@
         .btn-secondary { border: 1px solid var(--line); color: var(--text); }
         .btn-secondary:hover { border-color: var(--muted); background: var(--hover); }
 
-        .cta-note { margin-top: 14px; color: var(--muted); font-size: 14px; }
+        .cta-note { margin-top: 14px; color: var(--muted); font-size: 15px; }
 
         /* ---- The replay: the one showpiece ------------------------------ */
 
@@ -193,7 +193,7 @@
         .address span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
         .address svg { width: 14px; height: 14px; flex: 0 0 auto; fill: currentColor; }
 
-        .viewport { position: relative; aspect-ratio: 16 / 10; background: #fff; }
+        .viewport { position: relative; aspect-ratio: 2 / 1; background: #fff; }
         .viewport img {
             position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center;
             opacity: 0; transition: opacity 360ms var(--ease);
@@ -223,7 +223,7 @@
         .label { overflow: hidden; color: #4d6058; font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
         .step.active .label { color: #0f2e27; }
 
-        .demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; color: var(--muted); font-size: 14px; }
+        .demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; color: var(--muted); font-size: 15px; }
         .replay {
             display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 10px;
             background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
@@ -245,9 +245,10 @@
         .columns h3 { font-size: 17px; font-weight: 600; line-height: 1.35; }
         .columns p { margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 1.55; }
         ol.columns h3::before { counter-increment: step; content: counter(step); display: block; margin-bottom: 10px; color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
-        .who { display: block; margin-top: 12px; color: var(--text); font-size: 14px; font-weight: 500; }
 
 
+        .source { margin-top: 16px; font-size: 16px; font-weight: 500; }
+        .source a { text-underline-offset: 3px; }
         footer { margin-top: 112px; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
         .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
         .foot nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
@@ -367,39 +368,23 @@
                 <li>
                     <h3 data-i18n="step1Title">Palvelu</h3>
                     <p data-i18n="step1Body">Avaat Kampuksen, Novan tai Studeon. Oikotie painaa MPASSid-painiketta ja vastaa Novan ja Studeon kysymyksiin.</p>
-                    <span class="who" data-i18n="whoAuto">Oikotie hoitaa</span>
                 </li>
                 <li>
                     <h3>MPASSid</h3>
                     <p data-i18n="step2Body">Oikotie hakee koulusi listasta ja valitsee sen. Ei kirjoittamista, ei väärää koulua.</p>
-                    <span class="who" data-i18n="whoAuto">Oikotie hoitaa</span>
                 </li>
                 <li>
                     <h3 data-i18n="step3Title">Koulusi kirjautumissivu</h3>
                     <p data-i18n="step3Body">Selaimesi täyttää tallennetut tunnuksesi. Tuetuilla kouluilla Oikotie painaa vielä Kirjaudu-painiketta.</p>
-                    <span class="who" data-i18n="whoBrowser">Selaimesi täyttää</span>
                 </li>
             </ol>
         </section>
 
         <section class="wrap block" aria-labelledby="trust">
             <h2 id="trust" data-i18n="trustTitle">Salasanasi pysyy selaimessasi.</h2>
-            <div class="columns">
-                <div>
-                    <h3 data-i18n="fact1Title">Ei koske salasanaasi</h3>
-                    <p data-i18n="fact1Body">Oikotie ei lue eikä tallenna tunnuksiasi. Se odottaa selaimen omaa automaattista täyttöä.</p>
-                </div>
-                <div>
-                    <h3 data-i18n="fact2Title">Ei lähetä mitään</h3>
-                    <p data-i18n="fact2Body">Koulusi ja kielesi pysyvät selaimessasi. Mitään ei kerätä eikä lähetetä minnekään.</p>
-                </div>
-                <div>
-                    <h3 data-i18n="fact3Title">Avointa lähdekoodia</h3>
-                    <p data-i18n="fact3Body">Koko koodi on luettavissa GitHubissa GPL&#8209;3.0-lisenssillä.</p>
-                </div>
-            </div>
+            <p class="section-lede" data-i18n="trustBody">Oikotie ei lue eikä tallenna tunnuksiasi, eikä se lähetä mitään minnekään. Koulusi ja kielesi pysyvät selaimessasi.</p>
+            <p class="source"><a href="https://github.com/toivokallio/oikotie" data-i18n="trustLink">Koko koodi on GitHubissa</a></p>
         </section>
-
     </main>
 
     <footer>
@@ -439,15 +424,9 @@
                 step2Body: 'Oikotie finds your school in the list and picks it. No typing, no wrong school.',
                 step3Title: 'Your school’s login page',
                 step3Body: 'Your browser fills in your saved credentials. For fully supported schools, Oikotie then presses Sign in too.',
-                whoAuto: 'Oikotie does it',
-                whoBrowser: 'Your browser fills it in',
                 trustTitle: 'Your password stays in your browser.',
-                fact1Title: 'Never touches your password',
-                fact1Body: 'Oikotie neither reads nor stores your credentials. It waits for your browser’s own autofill.',
-                fact2Title: 'Sends nothing anywhere',
-                fact2Body: 'Your school and language stay in your browser. Nothing is collected or sent anywhere.',
-                fact3Title: 'Open source',
-                fact3Body: 'All of the code is on GitHub under the GPL\u20113.0 license.',
+                trustBody: 'Oikotie never reads or stores your credentials, and it sends nothing anywhere. Your school and language stay in your browser.',
+                trustLink: 'All of the code is on GitHub',
                 footerLabel: 'Links',
                 footerPrivacy: 'Privacy',
                 footerFeedback: 'Give feedback',

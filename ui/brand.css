@@ -80,18 +80,18 @@
         --hover: rgba(231, 238, 234, 0.05);
         --pressed: rgba(231, 238, 234, 0.09);
 
-        --action: #c6f24e;
-        --action-hover: #d4f86e;
-        --action-text: #0f2e27;
-        --action-icon: #0f2e27;
+        --action: #e7eeea;
+        --action-hover: #ffffff;
+        --action-text: #0b1d19;
+        --action-icon: #0b1d19;
 
         --switch-off: #36574e;
-        --switch-on: #c6f24e;
+        --switch-on: #3f8f76;
         --knob-off: #9cb2a9;
-        --knob-on: #0f2e27;
+        --knob-on: #ffffff;
 
-        --focus: #c6f24e;
-        --selected-line: #c6f24e;
+        --focus: #9fd9c4;
+        --selected-line: #9fd9c4;
 
         --notice-bg: #183631;
         --danger: #ff9b8f;

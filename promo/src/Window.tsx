@@ -4,8 +4,8 @@ import { T } from './theme';
 
 // A plain browser window: one address bar, the page, nothing else. No device
 // bezel, no tilt. `children` sit over the page (the extension's panel).
-export const Window: React.FC<{ width: number; host: string; src: string; veil?: boolean; children?: React.ReactNode }> = ({ width, host, src, veil, children }) => {
-  const pageH = Math.round((width * 10) / 16);
+export const Window: React.FC<{ width: number; host: string; src: string; veil?: boolean; ratio?: number; children?: React.ReactNode }> = ({ width, host, src, veil, ratio = 10 / 16, children }) => {
+  const pageH = Math.round(width * ratio);
   return (
     <div style={{ width, borderRadius: 16, overflow: 'hidden', background: T.raised, border: `1px solid ${T.line}`, boxShadow: '0 1px 2px rgba(15,46,39,.06), 0 32px 64px -16px rgba(15,46,39,.22)' }}>
       <div style={{ height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: `1px solid ${T.lineSoft}` }}>

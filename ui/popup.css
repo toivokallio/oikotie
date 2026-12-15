@@ -136,6 +136,15 @@
     cursor: pointer;
 }
 
+.group-plain {
+    margin-top: 4px;
+}
+
+.group-plain .row {
+    padding-left: 16px;
+    padding-right: 12px;
+}
+
 .row + .row {
     border-top: 1px solid var(--line-soft);
 }

@@ -61,11 +61,11 @@
         '--o-track: #2a4a42;',
         '--o-fill: #c6f24e;',
         '--o-hover: rgba(231, 238, 234, 0.06);',
-        '--o-action: #c6f24e;',
-        '--o-action-hover: #d4f86e;',
-        '--o-action-text: #0f2e27;',
-        '--o-focus: #c6f24e;',
-        '--o-veil: rgba(11, 29, 25, 0.62);',
+        '--o-action: #e7eeea;',
+        '--o-action-hover: #ffffff;',
+        '--o-action-text: #0b1d19;',
+        '--o-focus: #9fd9c4;',
+        '--o-veil: rgba(11, 29, 25, 0.45);',
         '--o-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.4);'
     ].join(' ');
 
@@ -818,8 +818,7 @@
     // Material Symbols Rounded paths (Apache 2.0), as in ui/icons.js.
     const ICON_PATHS = Object.freeze({
         close: 'M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z',
-        arrow_forward: 'M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z',
-        ads_click: 'M480-640q-66 0-113 47t-47 113q0 45 22.5 83t62.5 59q16 8 22.5 23t-.5 30q-7 16-21.5 21.5T376-264q-61-28-98.5-85T240-480q0-100 70-170t170-70q74 0 133.5 41T700-571q6 15 0 30t-22 21q-15 6-30-.5T627-543q-20-44-59.5-70.5T480-640Zm0-160q-134 0-227 93t-93 227q0 124 81.5 214T444-162q16 2 26.5 13.5T480-120q0 17-11.5 28.5T441-81q-80-8-150-43.5T169-217q-52-57-80.5-130T60-480q0-83 31.5-156t85.5-127q54-54 127-85.5T460-880h20q166 0 286 116t134 282q2 17-10 29t-29 12q-17 0-28.5-11.5T817-481q-12-128-104.5-223.5T480-800Zm339 711L705-203l-36 109q-4 11-12.5 16.5T638-72q-10 0-19-6t-12-17l-88-292q-3-11 0-21.5t11-18.5q8-8 18.5-11t21.5 0l292 88q11 3 17 11.5t6 18.5q0 10-5.5 18.5T863-288l-109 36 114 114q11 11 11 28t-11 28l-21 21q-11 11-28 11t-28-11Z'
+        arrow_forward: 'M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z'
     });
 
     function createIcon(name, size = 20) {
@@ -1063,7 +1062,7 @@
             card.setAttribute('role', 'status');
             const icon = document.createElement('div');
             icon.className = 'icon';
-            icon.appendChild(createIcon('ads_click', 22));
+            icon.appendChild(createMarkSvg(28));
             const text = document.createElement('div');
             text.className = 'text';
             const title = document.createElement('p');

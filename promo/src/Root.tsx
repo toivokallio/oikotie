@@ -14,9 +14,9 @@ const SHOTS: { id: string; props: Record<Lang, ShotProps> }[] = [
   {
     id: 'flow',
     props: {
-      fi: { headline: 'Kirjautuminen ilman kiertoteitä.', sub: 'Oikotie klikkaa Kampuksen, Novan ja Studeon kirjautumisen välivaiheet puolestasi.',
+      fi: { lockup: true, headline: 'Kirjautuminen ilman kiertoteitä.', sub: 'Oikotie klikkaa Kampuksen, Novan ja Studeon kirjautumisen välivaiheet puolestasi.',
         screen: { kind: 'page', src: 'tiles/kampus.png', host: 'kampus.sanomapro.fi', step: 0, panelTitle: PANEL.fi, labels: LABELS.fi } },
-      en: { headline: 'Sign in without the detours.', sub: 'Oikotie clicks through the in-between steps of signing in to Kampus, Nova and Studeo.',
+      en: { lockup: true, headline: 'Sign in without the detours.', sub: 'Oikotie clicks through the in-between steps of signing in to Kampus, Nova and Studeo.',
         screen: { kind: 'page', src: 'tiles/kampus.png', host: 'kampus.sanomapro.fi', step: 0, panelTitle: PANEL.en, labels: LABELS.en } },
     },
   },
@@ -33,9 +33,9 @@ const SHOTS: { id: string; props: Record<Lang, ShotProps> }[] = [
     id: 'signed-in',
     props: {
       fi: { headline: 'Etusivulta suoraan omalle sivulle.', sub: 'Selain täyttää salasanan. Tuetuilla kouluilla Oikotie painaa vielä Kirjaudu.',
-        screen: { kind: 'page', src: 'tiles/dashboard.png', host: 'kampus.sanomapro.fi' } },
+        screen: { kind: 'page', src: 'tiles/dashboard.png', host: 'kampus.sanomapro.fi', ratio: 0.265 } },
       en: { headline: 'From the front page straight to yours.', sub: 'Your browser fills in the password. For supported schools Oikotie presses Sign in too.',
-        screen: { kind: 'page', src: 'tiles/dashboard.png', host: 'kampus.sanomapro.fi' } },
+        screen: { kind: 'page', src: 'tiles/dashboard.png', host: 'kampus.sanomapro.fi', ratio: 0.265 } },
     },
   },
   {

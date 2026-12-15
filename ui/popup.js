@@ -76,12 +76,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const name = document.createElement('span');
             name.className = 'row-name';
             name.textContent = service.name;
-            const meta = document.createElement('span');
-            meta.className = 'row-meta';
-            try {
-                meta.textContent = new URL(service.homeUrl).hostname.replace(/^www\./, '');
-            } catch (e) {}
-            text.append(name, meta);
+            text.append(name);
 
             const sw = document.createElement('span');
             sw.className = 'switch';
