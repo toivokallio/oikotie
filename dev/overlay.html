@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Overlay preview</title>
+    <script src="/dev/shim.js"></script>
+    <style>
+        /* A stand-in for the login page the overlay covers. */
+        body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #fff; color: #222; }
+        header { height: 64px; background: #0b4f8a; }
+        main { max-width: 420px; margin: 64px auto; padding: 0 24px; }
+        .line { height: 14px; margin: 14px 0; border-radius: 4px; background: #e6e8eb; }
+        .field { height: 44px; margin: 18px 0; border: 1px solid #c9ced4; border-radius: 6px; }
+        .btn { width: 140px; height: 44px; border-radius: 6px; background: #e3720b; }
+    </style>
+</head>
+<body>
+    <header></header>
+    <main><div class="line" style="width:60%"></div><div class="line"></div><div class="field"></div><div class="field"></div><div class="btn"></div></main>
+    <script src="/scripts/services.js"></script>
+    <script src="/ui/i18n.js"></script>
+    <script src="/scripts/content-common.js"></script>
+    <script>
+        // ?kind=loading|school|hint &service=kampus &step=0..2 &lang=fi|en
+        (async () => {
+            const p = new URLSearchParams(location.search);
+            const lang = p.get('lang') || 'fi';
+            const common = globalThis.OikotieContentCommon;
+            const kind = p.get('kind') || 'loading';
+            if (kind === 'loading') {
+                common.showLoadingOverlay(t(lang, 'commonLoggingInLabel'), { serviceId: p.get('service') || 'kampus', previewStep: p.has('step') ? Number(p.get('step')) : undefined });
+            } else if (kind === 'school') {
+                common.showSchoolRequiredOverlay(chrome, t(lang, 'mpassSchoolRequiredTitle'), t(lang, 'mpassSchoolRequiredDescription'), t(lang, 'mpassSchoolRequiredAction'));
+            } else if (kind === 'hint' && common.showContinueHint) {
+                common.showContinueHint(t(lang, 'adfsContinueTitle'), t(lang, 'adfsContinueDescription'));
+            }
+        })();
+    </script>
+</body>
+</html>

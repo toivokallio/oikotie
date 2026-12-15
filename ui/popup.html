@@ -7,63 +7,68 @@
     <link rel="stylesheet" href="brand.css">
     <link rel="stylesheet" href="popup.css">
 </head>
-<body class="popup-page">
-    <div class="container">
-        <header class="popup-header">
-            <!-- Same artwork as icons/icon.svg: an O whose corner is cut by
-                 the shortcut. -->
-            <svg class="popup-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-                <rect width="32" height="32" rx="7" fill="#0f2e27"/>
-                <path d="M16 7.5A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#f3f5f1" stroke-width="4" stroke-linecap="round"/>
-                <path d="M16 7.5L24.5 16" stroke="#c6f24e" stroke-width="4" stroke-linecap="round"/>
-            </svg>
-            <h1 data-i18n="popupTitle">Oikotie</h1>
-        </header>
-        <main class="content">
-            <section class="main-card">
-                <label class="toggle-row">
-                    <span class="toggle-info">
-                        <span class="toggle-name" data-i18n="popupEnableToggle">Auto Login</span>
-                        <span class="toggle-desc" data-i18n="popupAutoLoginDescription">Automate redirects and button clicks</span>
+<body class="popup">
+    <header class="bar">
+        <!-- Same artwork as icons/icon.svg: an O whose corner is cut by the shortcut. -->
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <rect width="32" height="32" rx="8" fill="#0f2e27"/>
+            <path d="M16 7.5A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#f4f6f3" stroke-width="4" stroke-linecap="round"/>
+            <path d="M16 7.5L24.5 16" stroke="#c6f24e" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <h1 class="bar-title">Oikotie</h1>
+        <button type="button" class="icon-button" id="openSettings" data-i18n-label="popupChangeSettings" aria-label="Asetukset" title="Asetukset">
+            <svg data-icon="tune"></svg>
+        </button>
+    </header>
+
+    <!-- First run: nothing works until a school is chosen, so that is all we show. -->
+    <section class="setup" id="setupState" hidden>
+        <h2 class="setup-title" data-i18n="popupSetupTitle">Valitse koulusi</h2>
+        <p class="setup-body" data-i18n="popupSetupBody">Oikotie tarvitsee koulusi, jotta se voi kirjautua puolestasi.</p>
+        <button type="button" class="button-primary" id="chooseSchool">
+            <span data-i18n="popupSetupAction">Valitse koulu</span>
+            <svg data-icon="arrow_forward"></svg>
+        </button>
+    </section>
+
+    <main id="readyState" hidden>
+        <section class="status">
+            <label class="status-row">
+                <span class="status-text">
+                    <span class="status-title" id="statusTitle"></span>
+                    <span class="status-school" id="schoolDisplay"></span>
+                </span>
+                <span class="switch">
+                    <input type="checkbox" id="autoLoginToggle" role="switch" data-i18n-label="popupEnableToggle">
+                    <span class="switch-track"></span>
+                </span>
+            </label>
+            <p class="status-note" id="schoolNote"></p>
+        </section>
+
+        <section class="group" id="servicesGroup">
+            <h2 class="group-title" data-i18n="popupServicesTitle">Palvelut</h2>
+            <div class="list" id="serviceToggles"></div>
+        </section>
+
+        <section class="group">
+            <div class="list">
+                <label class="row">
+                    <span class="row-text">
+                        <span class="row-name" data-i18n="popupAutofillToggle">Jatka, kun selain täyttää salasanan</span>
                     </span>
-                    <span class="toggle-switch">
-                        <input type="checkbox" id="autoLoginToggle">
-                        <span class="slider"></span>
+                    <span class="switch">
+                        <input type="checkbox" id="autoFillToggle" role="switch">
+                        <span class="switch-track"></span>
                     </span>
                 </label>
-
-                <label class="toggle-row">
-                    <span class="toggle-info">
-                        <span class="toggle-name" data-i18n="popupAutofillToggle">Use autofilled credentials</span>
-                        <span class="toggle-desc" data-i18n="popupAutofillDescription">Continue login when browser fills saved password</span>
-                    </span>
-                    <span class="toggle-switch">
-                        <input type="checkbox" id="autoFillToggle">
-                        <span class="slider"></span>
-                    </span>
-                </label>
-            </section>
-
-            <section>
-                <span class="section-title eyebrow" data-i18n="popupServicesTitle">Services</span>
-                <div id="serviceToggles" class="services-card"></div>
-            </section>
-
-            <footer class="footer">
-                <div class="school-info">
-                    <span class="school-name" id="schoolDisplay">—</span>
-                    <span class="school-domain" id="domainDisplay">—</span>
-                </div>
-                <button type="button" id="changeMunicipality" class="btn-settings">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-                    <span data-i18n="popupChangeSettings">Settings</span>
-                </button>
-            </footer>
-        </main>
-    </div>
+            </div>
+        </section>
+    </main>
 
     <script src="../scripts/services.js"></script>
     <script src="i18n.js"></script>
+    <script src="icons.js"></script>
     <script src="popup.js"></script>
 </body>
 </html>

@@ -17,7 +17,9 @@
     "test:flows": "node tests/login-flows.test.mjs",
     "test:resilience": "node tests/resilience.test.mjs",
     "lint:firefox": "web-ext lint --source-dir dist/firefox",
-    "dev:firefox": "web-ext run --source-dir dist/firefox"
+    "dev:firefox": "web-ext run --source-dir dist/firefox",
+    "preview": "node dev/serve.mjs",
+    "shots": "node dev/shots.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "^24.0.0",

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Oikotie UI gallery</title>
+    <style>
+        body { margin: 0; padding: 32px; font: 14px/1.5 system-ui, sans-serif; background: #e9ece9; color: #0f2e27; }
+        h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
+        h2 { margin: 40px 0 12px; font-size: 15px; font-weight: 600; }
+        p { margin: 0; color: #4a5d57; }
+        .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+        figure { margin: 0; }
+        figcaption { margin-top: 8px; font-size: 12px; color: #4a5d57; }
+        iframe { display: block; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+        a { color: inherit; }
+    </style>
+</head>
+<body>
+    <h1>Oikotie UI gallery</h1>
+    <p>Every surface in its main states. Open any frame on its own with the link under it.</p>
+    <div id="root"></div>
+    <script>
+        const school = { schoolName: 'Otaniemen lukio', adfsDomain: 'sts.edu.espoo.fi', schoolSupported: true, novaRole: 'student', studeoLevel: 'secondary' };
+        const q = (state, extra = '') => '?state=' + encodeURIComponent(JSON.stringify(state)) + extra;
+        const groups = [
+            ['Popup', 340, 460, [
+                ['Set up', '/ui/popup.html' + q({ ...school })],
+                ['First run, no school', '/ui/popup.html' + q({})],
+                ['Paused', '/ui/popup.html' + q({ ...school, autoLoginEnabled: false })],
+                ['Unsupported school', '/ui/popup.html' + q({ schoolName: 'Kauniaisten lukio', adfsDomain: '', schoolSupported: false })],
+                ['English', '/ui/popup.html' + q({ ...school, language: 'en' })],
+            ]],
+            ['Settings', 1280, 820, [
+                ['First run', '/ui/setup.html' + q({})],
+                ['Saved', '/ui/setup.html' + q({ ...school })],
+            ]],
+            ['Settings on a phone-width window', 390, 820, [
+                ['First run', '/ui/setup.html' + q({})],
+            ]],
+            ['In-page overlays', 640, 480, [
+                ['Signing in, on the service', '/dev/overlay.html?kind=loading&step=0'],
+                ['Signing in, on MPASSid', '/dev/overlay.html?kind=loading&step=1'],
+                ['Signing in, school login', '/dev/overlay.html?kind=loading&step=2'],
+                ['No school chosen', '/dev/overlay.html?kind=school'],
+                ['Click to continue', '/dev/overlay.html?kind=hint'],
+            ]],
+            ['Website', 1280, 820, [['oikotie.app', '/site/']]],
+        ];
+        const root = document.getElementById('root');
+        for (const [title, w, h, frames] of groups) {
+            const h2 = document.createElement('h2'); h2.textContent = title; root.append(h2);
+            const row = document.createElement('div'); row.className = 'row'; root.append(row);
+            for (const [label, src] of frames) {
+                const fig = document.createElement('figure');
+                fig.innerHTML = `<iframe src="${src}" width="${w}" height="${h}" loading="lazy"></iframe><figcaption>${label} · <a href="${src}" target="_blank">open</a></figcaption>`;
+                row.append(fig);
+            }
+        }
+    </script>
+</body>
+</html>

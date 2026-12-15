@@ -59,6 +59,9 @@ async function buildTarget(target) {
   const ignoredTopLevel = new Set([
     '.git',
     'dist',
+    'dev',
+    '.scratch',
+    '.vscode',
     'manifests',
     'node_modules',
     'docs',

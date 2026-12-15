@@ -12,53 +12,17 @@ async function closeSetupTab() {
     }
 }
 
-function showSuccessOverlay(message) {
-    if (document.getElementById('kampus-setup-success-overlay')) return;
-    const overlay = document.createElement('div');
-    overlay.id = 'kampus-setup-success-overlay';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483646;';
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'width:100vw;height:100vh;background:rgba(15,46,39,0.62);display:flex;align-items:center;justify-content:center;';
-    const card = document.createElement('div');
-    card.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 40px;background:var(--oikotie-raised);color:var(--oikotie-text);border-radius:20px;box-shadow:var(--oikotie-shadow);font-family:var(--oikotie-font);box-sizing:border-box;';
-    const checkWrap = document.createElement('div');
-    checkWrap.style.cssText = 'width:48px;height:48px;display:flex;align-items:center;justify-content:center;';
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('width', '48');
-    svg.setAttribute('height', '48');
-    svg.setAttribute('viewBox', '0 0 48 48');
-    svg.setAttribute('fill', 'none');
-    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    circle.setAttribute('cx', '24');
-    circle.setAttribute('cy', '24');
-    circle.setAttribute('r', '24');
-    circle.setAttribute('fill', '#0f2e27');
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', 'M14 24l8 8 12-14');
-    path.setAttribute('stroke', '#c6f24e');
-    path.setAttribute('stroke-width', '3.5');
-    path.setAttribute('stroke-linecap', 'round');
-    path.setAttribute('stroke-linejoin', 'round');
-    svg.appendChild(circle);
-    svg.appendChild(path);
-    checkWrap.appendChild(svg);
-    const label = document.createElement('div');
-    label.style.cssText = 'font-size:16px;font-weight:700;';
-    label.textContent = message;
-    card.appendChild(checkWrap);
-    card.appendChild(label);
-    wrap.appendChild(card);
-    overlay.appendChild(wrap);
-    document.documentElement.appendChild(overlay);
+// Saving turns the button into its own confirmation, then the tab closes.
+function showSaved(button, message) {
+    button.classList.add('is-saved');
+    const label = button.querySelector('.save-label');
+    if (label) label.textContent = message;
 }
 
-function hideSuccessOverlay() {
-    const el = document.getElementById('kampus-setup-success-overlay');
-    if (el) {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.2s ease';
-        setTimeout(() => el.remove(), 250);
-    }
+function resetSaved(button, message) {
+    button.classList.remove('is-saved');
+    const label = button.querySelector('.save-label');
+    if (label) label.textContent = message;
 }
 
 // The language, Nova role and Studeo level pickers are radio groups.
@@ -379,6 +343,43 @@ async function initSchoolSelector(getCurrentLang) {
 
     const errorMessage = document.getElementById('schoolErrorMessage');
 
+    let activeIndex = -1;
+
+    function setOpen(open) {
+        dropdown.classList.toggle('active', open);
+        searchInput.setAttribute('aria-expanded', String(open));
+        if (!open) setActive(-1);
+    }
+
+    function options() {
+        return Array.from(dropdown.querySelectorAll('.school-option'));
+    }
+
+    function setActive(index) {
+        const list = options();
+        activeIndex = list.length ? Math.max(-1, Math.min(index, list.length - 1)) : -1;
+        list.forEach((option, i) => {
+            const active = i === activeIndex;
+            option.classList.toggle('is-active', active);
+            option.setAttribute('aria-selected', String(active));
+            if (active) option.scrollIntoView({ block: 'nearest' });
+        });
+        if (activeIndex >= 0) {
+            searchInput.setAttribute('aria-activedescendant', list[activeIndex].id);
+        } else {
+            searchInput.removeAttribute('aria-activedescendant');
+        }
+    }
+
+    function selectSchool(schoolName) {
+        searchInput.value = schoolName;
+        schoolNameHidden.value = schoolName;
+        applySchoolDomainRules(schoolName, domainInput, { selected: true });
+        updateUnsupportedSchoolMessage(schoolName, unsupportedSchoolMessage, getCurrentLang(), { selected: true });
+        hideErrorMessage();
+        setOpen(false);
+    }
+
     function clearDropdown() {
         while (dropdown.firstChild) {
             dropdown.removeChild(dropdown.firstChild);
@@ -437,7 +438,6 @@ async function initSchoolSelector(getCurrentLang) {
 
     // Show loading state
     showDropdownMessage('school-loading', translate('setupSchoolLoading'));
-    dropdown.classList.add('active');
 
     allSchoolNames = await loadSchoolNames();
     searchableSchoolNames = allSchoolNames.map((schoolName) => ({
@@ -447,7 +447,7 @@ async function initSchoolSelector(getCurrentLang) {
     }));
 
     if (allSchoolNames.length === 0) {
-        dropdown.classList.remove('active');
+        setOpen(false);
         showErrorMessage(translate('setupSchoolLoadError'));
         return;
     }
@@ -475,22 +475,27 @@ async function initSchoolSelector(getCurrentLang) {
         }
 
         clearDropdown();
-        filtered.slice(0, 50).forEach(({ schoolName }) => {
+        filtered.slice(0, 50).forEach(({ schoolName, normalizedName }, index) => {
             const option = document.createElement('div');
             option.className = 'school-option';
+            option.id = `school-option-${index}`;
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-selected', 'false');
             option.dataset.school = schoolName;
-            option.textContent = schoolName;
-            option.addEventListener('click', () => {
-                searchInput.value = schoolName;
-                schoolNameHidden.value = schoolName;
-                applySchoolDomainRules(schoolName, domainInput, { selected: true });
-                updateUnsupportedSchoolMessage(schoolName, unsupportedSchoolMessage, getCurrentLang(), {
-                    selected: true
-                });
-                dropdown.classList.remove('active');
-            });
+            // Bold the part that matched, when it maps one to one onto the name.
+            const at = normalizedFilter ? normalizedName.indexOf(normalizedFilter) : -1;
+            if (at >= 0 && normalizedName.length === schoolName.length) {
+                const mark = document.createElement('mark');
+                mark.textContent = schoolName.slice(at, at + normalizedFilter.length);
+                option.append(schoolName.slice(0, at), mark, schoolName.slice(at + normalizedFilter.length));
+            } else {
+                option.textContent = schoolName;
+            }
+            option.addEventListener('mousedown', (event) => event.preventDefault());
+            option.addEventListener('click', () => selectSchool(schoolName));
             dropdown.appendChild(option);
         });
+        setActive(0);
     }
 
     // Load stored school name
@@ -516,32 +521,54 @@ async function initSchoolSelector(getCurrentLang) {
         hideUnsupportedSchoolMessage(unsupportedSchoolMessage);
 
         if (filter.length === 0) {
-            dropdown.classList.remove('active');
+            setOpen(false);
             return;
         }
 
         hideErrorMessage();
         renderSchools(filter);
-        dropdown.classList.add('active');
+        setOpen(true);
+    });
+
+    searchInput.addEventListener('keydown', (event) => {
+        const open = dropdown.classList.contains('active');
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (!open && searchInput.value.trim()) {
+                renderSchools(searchInput.value.trim());
+                setOpen(true);
+                return;
+            }
+            setActive(activeIndex + (event.key === 'ArrowDown' ? 1 : -1));
+        } else if (event.key === 'Enter' && open) {
+            const option = options()[activeIndex];
+            if (option) {
+                event.preventDefault();
+                selectSchool(option.dataset.school);
+            }
+        } else if (event.key === 'Escape' && open) {
+            event.preventDefault();
+            setOpen(false);
+        }
     });
 
     // Show dropdown on focus
     searchInput.addEventListener('focus', () => {
-        if (searchInput.value.trim().length > 0) {
+        if (searchInput.value.trim().length > 0 && !schoolNameHidden.value) {
             renderSchools(searchInput.value.trim());
-            dropdown.classList.add('active');
+            setOpen(true);
         }
     });
 
     // Close dropdown when clicking outside
     document.addEventListener('click', (e) => {
         if (e.target.id !== 'schoolSearch' && !dropdown.contains(e.target)) {
-            dropdown.classList.remove('active');
+            setOpen(false);
         }
     });
 
-    // Close dropdown initially
-    dropdown.classList.remove('active');
+    setOpen(false);
+    return { schoolNames: allSchoolNames };
 }
 
 document.addEventListener('DOMContentLoaded', async function () {
@@ -595,7 +622,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     // Initialize school selector
-    await initSchoolSelector(() => currentLang);
+    const selector = await initSchoolSelector(() => currentLang);
+    const knownSchools = new Map((selector?.schoolNames || []).map((name) => [normalizeSchoolSearchValue(name), name]));
 
     async function switchLanguage(lang) {
         currentLang = lang;
@@ -619,7 +647,16 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     form.addEventListener('submit', async function (e) {
         e.preventDefault();
-        const schoolName = (schoolNameHidden.value || searchInput.value || '').trim();
+        // Only a school from the list can be saved: MPASSid matches it by name,
+        // so a typo would leave the flow stuck there. A typed name that exactly
+        // matches one counts as picking it.
+        const typed = knownSchools.get(normalizeSchoolSearchValue(searchInput.value));
+        const schoolName = (schoolNameHidden.value || typed || (knownSchools.size === 0 ? searchInput.value : '') || '').trim();
+        if (!schoolName) {
+            showFormError(t(currentLang, searchInput.value.trim() ? 'setupPickSchool' : 'setupChooseSchool'));
+            searchInput.focus();
+            return;
+        }
         const lockedDomain = getLockedSchoolDomain(schoolName);
         const schoolSupported = Boolean(lockedDomain);
         const domain = schoolSupported ? normalizeDomain(domainInput.value || lockedDomain) : '';
@@ -653,14 +690,17 @@ document.addEventListener('DOMContentLoaded', async function () {
             } catch (e) {
                 // storage.onChanged in the background script covers this as a fallback.
             }
-            const msg = t(currentLang, 'setupSuccessMsg');
-            showSuccessOverlay(msg);
+            showSaved(saveBtn, t(currentLang, 'setupSuccessMsg'));
             setTimeout(() => {
-                closeSetupTab().then(() => {}).catch(() => {
-                    hideSuccessOverlay();
-                    saveBtn.disabled = false;
+                closeSetupTab().catch(() => {
+                    // Opened as a normal tab the page can't close itself; it
+                    // stays, with the saved state shown on the button.
+                    setTimeout(() => {
+                        resetSaved(saveBtn, t(currentLang, 'setupSaveBtn'));
+                        saveBtn.disabled = false;
+                    }, 1200);
                 });
-            }, 1500);
+            }, 900);
         } catch (err) {
             console.error('Error saving:', err);
             showFormError(t(currentLang, 'setupSaveError'));
