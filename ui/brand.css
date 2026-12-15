@@ -31,69 +31,69 @@
     --spruce: #0f2e27;
     --signal: #c6f24e;
 
-    /* Light theme: white paper, near-black ink, spruce as the one colour. */
-    --page: #ffffff;
+    /* Light theme */
+    --page: #f4f6f3;
     --raised: #ffffff;
     --overlay: #ffffff;
-    --sunken: #f2f3f1;
-    --text: #141a18;
-    --muted: #5a625f;
-    --line: #dfe2e0;
-    --line-soft: #eceeed;
+    --sunken: #ebefec;
+    --text: #0f2e27;
+    --muted: #4d6058;
+    --line: #d5ddd8;
+    --line-soft: #e6ebe8;
     --hover: rgba(15, 46, 39, 0.05);
     --pressed: rgba(15, 46, 39, 0.09);
 
-    --action: #141a18;
-    --action-hover: #2b3330;
-    --action-text: #ffffff;
-    --action-icon: #ffffff;
+    --action: #0f2e27;
+    --action-hover: #1d4a40;
+    --action-text: #f4f6f3;
+    --action-icon: #c6f24e;
 
-    --switch-off: #cfd4d2;
-    --switch-on: #0f5a48;
+    --switch-off: #c9d3ce;
+    --switch-on: #0f2e27;
     --knob-off: #ffffff;
-    --knob-on: #ffffff;
+    --knob-on: #c6f24e;
 
-    --focus: #0f5a48;
-    --selected-line: #0f5a48;
+    --focus: #0f2e27;
+    --selected-line: #0f2e27;
 
-    --notice-bg: #f2f3f1;
+    --notice-bg: #ebefec;
     --danger: #a12020;
     --danger-bg: #fbeeee;
 
-    --radius-lg: 14px;
-    --radius-md: 10px;
-    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 10px;
     --shadow: 0 1px 2px rgba(15, 46, 39, 0.06), 0 8px 24px rgba(15, 46, 39, 0.10);
     --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --page: #121413;
-        --raised: #181b1a;
-        --overlay: #202423;
-        --sunken: #0d0f0e;
-        --text: #eceeed;
-        --muted: #9aa29f;
-        --line: #2c3130;
-        --line-soft: #222625;
+        --page: #0b1d19;
+        --raised: #122a24;
+        --overlay: #1a362f;
+        --sunken: #081612;
+        --text: #e7eeea;
+        --muted: #9cb2a9;
+        --line: #2a4a42;
+        --line-soft: #1b352f;
         --hover: rgba(231, 238, 234, 0.05);
         --pressed: rgba(231, 238, 234, 0.09);
 
-        --action: #eceeed;
+        --action: #e7eeea;
         --action-hover: #ffffff;
-        --action-text: #121413;
-        --action-icon: #121413;
+        --action-text: #0b1d19;
+        --action-icon: #0b1d19;
 
-        --switch-off: #3a403e;
-        --switch-on: #4fb894;
-        --knob-off: #9aa29f;
+        --switch-off: #36574e;
+        --switch-on: #3f8f76;
+        --knob-off: #9cb2a9;
         --knob-on: #ffffff;
 
-        --focus: #4fb894;
-        --selected-line: #4fb894;
+        --focus: #9fd9c4;
+        --selected-line: #9fd9c4;
 
-        --notice-bg: #1e2221;
+        --notice-bg: #183631;
         --danger: #ff9b8f;
         --danger-bg: #3a1c1a;
 
@@ -237,6 +237,121 @@ a {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
     }
+}
+
+/* ==========================================================================
+   TEMPORARY: three directions to choose from (dev/shim.js sets data-look).
+   Delete the losing two and this comment once one is picked.
+   A "Kuusi"   spruce ink on snow, lime only as the "on" signal.
+   B "Paperi"  white paper, near-black ink, spruce as the only colour,
+               no lime anywhere but the logo.
+   C "Järjestelmä"  feels like the browser's own settings: system font,
+               cool greys, spruce accent.
+   ========================================================================== */
+
+:root[data-look="b"] {
+    --page: #ffffff;
+    --raised: #ffffff;
+    --overlay: #ffffff;
+    --sunken: #f2f3f1;
+    --text: #141a18;
+    --muted: #5a625f;
+    --line: #dfe2e0;
+    --line-soft: #eceeed;
+    --notice-bg: #f2f3f1;
+    --action: #141a18;
+    --action-hover: #2b3330;
+    --action-text: #ffffff;
+    --action-icon: #ffffff;
+    --switch-off: #cfd4d2;
+    --switch-on: #0f5a48;
+    --knob-off: #ffffff;
+    --knob-on: #ffffff;
+    --focus: #0f5a48;
+    --selected-line: #0f5a48;
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --radius-sm: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-look="b"] {
+        --page: #121413;
+        --raised: #181b1a;
+        --overlay: #202423;
+        --sunken: #0d0f0e;
+        --text: #eceeed;
+        --muted: #9aa29f;
+        --line: #2c3130;
+        --line-soft: #222625;
+        --notice-bg: #1e2221;
+        --action: #eceeed;
+        --action-hover: #ffffff;
+        --action-text: #121413;
+        --action-icon: #121413;
+        --switch-off: #3a403e;
+        --switch-on: #4fb894;
+        --knob-off: #9aa29f;
+        --knob-on: #ffffff;
+        --focus: #4fb894;
+        --selected-line: #4fb894;
+    }
+}
+
+:root[data-look="c"] {
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --page: #f2f2f4;
+    --raised: #ffffff;
+    --overlay: #ffffff;
+    --sunken: #e8e8ec;
+    --text: #1c1c1e;
+    --muted: #6b6b70;
+    --line: #dcdce0;
+    --line-soft: #e9e9ec;
+    --notice-bg: #e8e8ec;
+    --action: #145c4b;
+    --action-hover: #0f4a3c;
+    --action-text: #ffffff;
+    --action-icon: #ffffff;
+    --switch-off: #d6d6da;
+    --switch-on: #1f8a6d;
+    --knob-off: #ffffff;
+    --knob-on: #ffffff;
+    --focus: #1f8a6d;
+    --selected-line: #1f8a6d;
+    --radius-lg: 12px;
+    --radius-md: 10px;
+    --radius-sm: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-look="c"] {
+        --page: #1c1c1e;
+        --raised: #2c2c2e;
+        --overlay: #3a3a3c;
+        --sunken: #161618;
+        --text: #f2f2f7;
+        --muted: #a1a1a6;
+        --line: #3a3a3c;
+        --line-soft: #333336;
+        --notice-bg: #2c2c2e;
+        --action: #34b48f;
+        --action-hover: #45c49e;
+        --action-text: #0b1f1a;
+        --action-icon: #0b1f1a;
+        --switch-off: #48484a;
+        --switch-on: #34b48f;
+        --knob-off: #ffffff;
+        --knob-on: #ffffff;
+        --focus: #34b48f;
+        --selected-line: #34b48f;
+    }
+}
+
+:root[data-look="c"] .page-title,
+:root[data-look="c"] .status-title,
+:root[data-look="c"] .setup-title {
+    letter-spacing: -0.01em;
 }
 
 /* The mark's spruce tile would sink into the dark page: lift it a step. */

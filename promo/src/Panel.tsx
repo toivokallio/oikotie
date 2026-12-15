@@ -16,7 +16,7 @@ export const Panel: React.FC<{ title: string; labels: [string, string, string]; 
         {labels.map((label, i) => (
           <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: s(8) }}>
             <div style={{ position: 'relative', height: s(4), borderRadius: s(2), background: T.lineSoft, overflow: 'hidden' }}>
-              <div style={{ position: 'absolute', inset: 0, borderRadius: s(2), background: T.accent, transformOrigin: 'left', transform: `scaleX(${i < step ? 1 : i === step ? 0.62 : 0})` }} />
+              <div style={{ position: 'absolute', inset: 0, borderRadius: s(2), background: T.spruce, transformOrigin: 'left', transform: `scaleX(${i < step ? 1 : i === step ? 0.62 : 0})` }} />
             </div>
             <div style={{ fontSize: s(12), fontWeight: 500, color: i === step ? T.text : T.muted }}>{label}</div>
           </div>

@@ -6,7 +6,7 @@ import { T } from './theme';
 export const Mark: React.FC<{ size: number; tile?: string }> = ({ size, tile = T.spruce }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" style={{ display: 'block', flex: '0 0 auto' }}>
     <rect width={32} height={32} rx={8} fill={tile} />
-    <path d="M16 7.5A8.5 8.5 0 1 0 24.5 16" fill="none" stroke={T.markRing} strokeWidth={4} strokeLinecap="round" />
+    <path d="M16 7.5A8.5 8.5 0 1 0 24.5 16" fill="none" stroke={T.page} strokeWidth={4} strokeLinecap="round" />
     <path d="M16 7.5L24.5 16" stroke={T.signal} strokeWidth={4} strokeLinecap="round" />
   </svg>
 );

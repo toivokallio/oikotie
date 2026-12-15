@@ -45,6 +45,21 @@
             } else if (kind === 'hint' && common.showContinueHint) {
                 common.showContinueHint(t(lang, 'adfsContinueTitle'), t(lang, 'adfsContinueDescription'));
             }
+            // TEMPORARY: the A/B/C directions for the overlays, preview only.
+            const LOOKS = {
+                b: [':host { --o-line:#dfe2e0; --o-text:#141a18; --o-muted:#5a625f; --o-track:#eceeed; --o-fill:#0f5a48; --o-action:#141a18; --o-action-hover:#2b3330; --o-action-text:#fff; --o-focus:#0f5a48; --o-veil:rgba(255,255,255,.7); }',
+                    '@media (prefers-color-scheme: dark) { :host { --o-line:#2c3130; --o-panel:#202423; --o-text:#eceeed; --o-muted:#9aa29f; --o-track:#2c3130; --o-fill:#4fb894; --o-action:#eceeed; --o-action-hover:#fff; --o-action-text:#121413; --o-focus:#4fb894; --o-veil:rgba(18,20,19,.6); } }'],
+                c: [':host { --o-line:#dcdce0; --o-font:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; --o-text:#1c1c1e; --o-muted:#6b6b70; --o-track:#e9e9ec; --o-fill:#1f8a6d; --o-action:#145c4b; --o-action-hover:#0f4a3c; --o-action-text:#fff; --o-focus:#1f8a6d; --o-veil:rgba(242,242,244,.7); }',
+                    '@media (prefers-color-scheme: dark) { :host { --o-line:#48484a; --o-panel:#3a3a3c; --o-text:#f2f2f7; --o-muted:#a1a1a6; --o-track:#48484a; --o-fill:#34b48f; --o-action:#34b48f; --o-action-hover:#45c49e; --o-action-text:#0b1f1a; --o-focus:#34b48f; --o-veil:rgba(28,28,30,.6); } }']
+            };
+            const look = document.documentElement.dataset.look;
+            if (LOOKS[look]) {
+                document.querySelectorAll('[id^="oikotie-autologin"]').forEach((host) => {
+                    const style = document.createElement('style');
+                    style.textContent = LOOKS[look].join('\n');
+                    host.shadowRoot.append(style);
+                });
+            }
         })();
     </script>
 </body>

@@ -16,7 +16,7 @@ export const Window: React.FC<{ width: number; host: string; src: string; veil?:
       </div>
       <div style={{ position: 'relative', height: pageH, background: '#fff' }}>
         <Img src={staticFile(src)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }} />
-        {veil && <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,255,255,.7)' }} />}
+        {veil && <div style={{ position: 'absolute', inset: 0, background: 'rgba(244,246,243,.72)' }} />}
         {children}
       </div>
     </div>
