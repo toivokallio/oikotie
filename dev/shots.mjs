@@ -39,13 +39,14 @@ const browser = await puppeteer.launch({
     args: ['--no-sandbox', '--font-render-hinting=none'],
 });
 const themes = (process.env.THEMES || 'light,dark').split(',');
+const looks = (process.env.LOOKS || 'a').split(',');
 for (const [group, name, path, width, height, opts = {}] of shots) {
     if (only && !only.includes(group)) continue;
-    for (const theme of themes) {
+    for (const look of looks) for (const theme of themes) {
         const page = await browser.newPage();
         await page.setViewport({ width, height, deviceScaleFactor: 2 });
         await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
-        await page.goto(base + path, { waitUntil: 'networkidle0' });
+        await page.goto(base + path + (path.includes('?') ? '&' : '?') + `look=${look}&noswitch`, { waitUntil: 'networkidle0' });
         if (opts.type) {
             await page.click(opts.type[0]);
             await page.type(opts.type[0], opts.type[1], { delay: 20 });
@@ -53,7 +54,7 @@ for (const [group, name, path, width, height, opts = {}] of shots) {
             if (opts.pick) { await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await new Promise((r) => setTimeout(r, 300)); }
         }
         await new Promise((r) => setTimeout(r, 500));
-        const file = `${out}/${name}-${theme}.png`;
+        const file = `${out}/${name}-${looks.length > 1 ? look + '-' : ''}${theme}.png`;
         if (opts.clip) {
             const el = await page.$(opts.clip);
             await el.screenshot({ path: file });

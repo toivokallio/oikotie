@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Oikotie – kirjautuminen ilman kiertoteitä</title>
     <meta name="description" content="Oikotie on ilmainen selainlaajennus, joka hoitaa Kampuksen, Novan ja Studeon kirjautumisen välivaiheet puolestasi MPASSidin kautta.">
-    <meta name="theme-color" content="#0f2e27">
+    <meta name="theme-color" content="#f4f6f3" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b1d19" media="(prefers-color-scheme: dark)">
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -17,6 +18,28 @@
     <meta property="og:image" content="https://oikotie.app/assets/og.png">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/flow/kampus.webp" as="image">
+    <script>
+        // TEMPORARY: the A/B/C direction switcher, preview only (?look=).
+        (function () {
+            var m = /[?&]look=([abc])/.exec(location.search);
+            if (!m) return;
+            var look = m[1];
+            document.documentElement.dataset.look = look;
+            if (/noswitch/.test(location.search)) return;
+            addEventListener('DOMContentLoaded', function () {
+                var bar = document.createElement('div');
+                bar.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:9;display:flex;gap:2px;padding:3px;border-radius:10px;background:#141a18;font:500 12px system-ui;box-shadow:0 4px 12px rgba(0,0,0,.25)';
+                [['a', 'A Kuusi'], ['b', 'B Paperi'], ['c', 'C Järjestelmä']].forEach(function (o) {
+                    var b = document.createElement('a');
+                    b.textContent = o[1]; b.href = '?look=' + o[0];
+                    b.style.cssText = 'border-radius:7px;padding:6px 10px;text-decoration:none;color:' + (o[0] === look ? '#141a18' : '#ddd') + ';background:' + (o[0] === look ? '#fff' : 'transparent');
+                    bar.append(b);
+                });
+                document.body.append(bar);
+            });
+        })();
+    </script>
     <style>
         @font-face {
             font-family: "Oikotie Grotesk";
@@ -25,536 +48,350 @@
             font-display: swap;
         }
 
-        @font-face {
-            font-family: "Oikotie Mono";
-            src: url("fonts/jetbrains-mono-500.woff2") format("woff2");
-            font-weight: 500;
-            font-display: swap;
-        }
-
-        /* Brand tokens, as in the extension's ui/brand.css. The site is
-           deliberately light-only: the brand already pairs a spruce band
-           with a snow ground, so it reads the same in either OS theme. */
+        /* Tokens as in the extension's ui/brand.css (rules in docs/DESIGN.md). */
         :root {
-            --ink: #0f2e27;
-            --ink-raised: #16413a;
-            --ink-line: #23493f;
-            --ink-muted: #a9c2b8;
-            --signal: #c6f24e;
-            --signal-hover: #b6e43c;
-            --text: #0f2e27;
-            --muted: #4a5d57;
-            --page: #f3f5f1;
-            --raised: #ffffff;
-            --border: #dce3de;
+            color-scheme: light dark;
             --font: "Oikotie Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            --mono: "Oikotie Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-            color-scheme: light;
+            --page: #f4f6f3;
+            --raised: #ffffff;
+            --sunken: #ebefec;
+            --text: #0f2e27;
+            --muted: #4d6058;
+            --line: #d5ddd8;
+            --line-soft: #e3e9e5;
+            --hover: rgba(15, 46, 39, 0.05);
+            --action: #0f2e27;
+            --action-hover: #1d4a40;
+            --action-text: #f4f6f3;
+            --fill: #0f2e27;
+            --track: #e3e9e5;
+            --focus: #0f2e27;
+            --shadow: 0 1px 2px rgba(15, 46, 39, 0.06), 0 24px 48px -12px rgba(15, 46, 39, 0.18);
+            --panel-shadow: 0 1px 2px rgba(15, 46, 39, 0.08), 0 12px 32px rgba(15, 46, 39, 0.16);
+            --ease: cubic-bezier(0.2, 0, 0, 1);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --page: #0b1d19;
+                --raised: #122a24;
+                --sunken: #081612;
+                --text: #e7eeea;
+                --muted: #9cb2a9;
+                --line: #2a4a42;
+                --line-soft: #1b352f;
+                --hover: rgba(231, 238, 234, 0.05);
+                --action: #c6f24e;
+                --action-hover: #d4f86e;
+                --action-text: #0f2e27;
+                --fill: #c6f24e;
+                --track: #2a4a42;
+                --focus: #c6f24e;
+                --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 48px -12px rgba(0, 0, 0, 0.5);
+                --panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.4);
+            }
+        }
+
+        /* TEMPORARY: looks B and C, see ui/brand.css. */
+        :root[data-look="b"] { --page: #fff; --raised: #fff; --sunken: #f2f3f1; --text: #141a18; --muted: #5a625f; --line: #dfe2e0; --line-soft: #eceeed; --action: #141a18; --action-hover: #2b3330; --action-text: #fff; --fill: #0f5a48; --track: #eceeed; --focus: #0f5a48; }
+        :root[data-look="c"] { --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; --page: #f2f2f4; --raised: #fff; --sunken: #e8e8ec; --text: #1c1c1e; --muted: #6b6b70; --line: #dcdce0; --line-soft: #e9e9ec; --action: #145c4b; --action-hover: #0f4a3c; --action-text: #fff; --fill: #1f8a6d; --track: #e9e9ec; --focus: #1f8a6d; }
+        @media (prefers-color-scheme: dark) {
+            :root[data-look="b"] { --page: #121413; --raised: #181b1a; --sunken: #0d0f0e; --text: #eceeed; --muted: #9aa29f; --line: #2c3130; --line-soft: #222625; --action: #eceeed; --action-hover: #fff; --action-text: #121413; --fill: #4fb894; --track: #2c3130; --focus: #4fb894; }
+            :root[data-look="c"] { --page: #1c1c1e; --raised: #2c2c2e; --sunken: #161618; --text: #f2f2f7; --muted: #a1a1a6; --line: #3a3a3c; --line-soft: #333336; --action: #34b48f; --action-hover: #45c49e; --action-text: #0b1f1a; --fill: #34b48f; --track: #48484a; --focus: #34b48f; }
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         html { background: var(--page); }
 
         body {
             font-family: var(--font);
             font-size: 17px;
-            line-height: 1.55;
+            line-height: 1.6;
             color: var(--text);
             background: var(--page);
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         a { color: inherit; }
 
-        .wrap {
-            width: 100%;
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
+        :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 
-        .visually-hidden {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip: rect(0 0 0 0);
-            white-space: nowrap;
-        }
+        .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-        /* ---- Hero ---------------------------------------------------- */
+        /* ---- Nav ------------------------------------------------------- */
 
-        .hero {
-            background: var(--ink);
-            color: var(--page);
-            overflow: hidden;
-        }
+        .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
 
-        .nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            padding-top: 24px;
-            padding-bottom: 24px;
-        }
+        .lockup { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
+        .lockup svg { width: 28px; height: 28px; flex: 0 0 auto; }
 
-        .lockup {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -0.035em;
-            text-decoration: none;
-        }
+        .nav-links { display: flex; align-items: center; gap: 4px; }
 
-        .lockup svg { width: 34px; height: 34px; flex: 0 0 auto; }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .lang {
-            display: flex;
-            gap: 2px;
-            padding: 3px;
-            border-radius: 11px;
-            background: var(--ink-raised);
-        }
-
+        .lang { display: flex; }
         .lang button {
-            min-width: 44px;
-            height: 34px;
-            padding: 0 10px;
-            border: 0;
-            border-radius: 8px;
-            background: transparent;
-            color: var(--ink-muted);
-            font: inherit;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
+            min-width: 44px; height: 40px; padding: 0 10px; border: 0; border-radius: 10px;
+            background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
         }
+        .lang button:hover { color: var(--text); }
+        .lang button[aria-pressed="true"] { color: var(--text); background: var(--sunken); }
 
-        .lang button[aria-pressed="true"] {
-            background: var(--page);
-            color: var(--ink);
-        }
+        .icon-link { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 10px; color: var(--muted); }
+        .icon-link:hover { color: var(--text); background: var(--hover); }
+        .icon-link svg { width: 20px; height: 20px; }
 
-        .icon-link {
-            display: flex;
-            width: 44px;
-            height: 44px;
-            align-items: center;
-            justify-content: center;
-            border-radius: 11px;
-            color: var(--page);
-        }
+        /* ---- Hero ------------------------------------------------------ */
 
-        .icon-link:hover { background: var(--ink-raised); }
-        .icon-link svg { width: 22px; height: 22px; }
-
-        .hero-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-            align-items: end;
-            gap: 56px;
-            padding-top: 56px;
-        }
-
-        .hero-copy { padding-bottom: 96px; }
+        .hero { padding-top: 72px; padding-bottom: 56px; }
 
         h1 {
-            font-size: clamp(44px, 7vw, 84px);
-            font-weight: 800;
-            line-height: 0.98;
-            letter-spacing: -0.045em;
+            max-width: 13ch;
+            font-size: clamp(40px, 6.2vw, 64px);
+            font-weight: 600;
+            line-height: 1.04;
+            letter-spacing: -0.035em;
+            text-wrap: balance;
         }
 
-        h1 em {
-            font-style: normal;
-            color: var(--signal);
-        }
+        .lede { max-width: 34em; margin-top: 20px; color: var(--muted); font-size: 19px; line-height: 1.55; }
 
-        .lede {
-            max-width: 520px;
-            margin-top: 24px;
-            color: var(--ink-muted);
-            font-size: 19px;
-        }
-
-        .cta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 36px;
-        }
+        .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
 
         .btn {
-            display: inline-flex;
-            height: 54px;
-            align-items: center;
-            gap: 10px;
-            padding: 0 22px;
-            border-radius: 14px;
-            font-size: 16px;
-            font-weight: 800;
-            text-decoration: none;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
+            display: inline-flex; height: 48px; align-items: center; justify-content: center;
+            padding: 0 20px; border-radius: 10px; font-size: 16px; font-weight: 600; text-decoration: none;
+            transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
         }
+        .btn-primary { background: var(--action); color: var(--action-text); }
+        .btn-primary:hover { background: var(--action-hover); }
+        .btn-secondary { border: 1px solid var(--line); color: var(--text); }
+        .btn-secondary:hover { border-color: var(--muted); background: var(--hover); }
 
-        .btn svg { width: 20px; height: 20px; flex: 0 0 auto; }
+        .cta-note { margin-top: 14px; color: var(--muted); font-size: 14px; }
 
-        .btn-primary {
-            background: var(--signal);
-            color: var(--ink);
-        }
+        /* ---- The replay: the one showpiece ------------------------------ */
 
-        .btn-primary:hover { background: var(--signal-hover); }
+        .demo { margin-top: 64px; }
 
-        .btn-secondary {
-            border: 1px solid var(--ink-line);
-            color: var(--page);
-        }
-
-        .btn-secondary:hover { background: var(--ink-raised); }
-
-        .btn:focus-visible,
-        .lang button:focus-visible,
-        .icon-link:focus-visible {
-            outline: 2px solid var(--signal);
-            outline-offset: 2px;
-        }
-
-        .cta-note {
-            margin-top: 16px;
-            color: var(--ink-muted);
-            font-size: 14px;
-        }
-
-        .shot {
-            justify-self: center;
-            width: min(340px, 100%);
-            margin-bottom: -48px;
-        }
-
-        .shot img {
-            display: block;
-            width: 100%;
-            height: auto;
-            border-radius: 16px 16px 0 0;
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06);
-        }
-
-        /* ---- Sections ------------------------------------------------ */
-
-        section.block { padding: 112px 0 0; }
-
-        .eyebrow {
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--muted);
-        }
-
-        h2 {
-            max-width: 720px;
-            margin-top: 12px;
-            font-size: clamp(32px, 4.4vw, 48px);
-            font-weight: 800;
-            line-height: 1.05;
-            letter-spacing: -0.035em;
-        }
-
-        .section-lede {
-            max-width: 640px;
-            margin-top: 16px;
-            color: var(--muted);
-        }
-
-        /* The route, as drawn by the in-page overlay: done, done, you. */
-        .route {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-            margin-top: 48px;
-            list-style: none;
-        }
-
-        .step {
+        .window {
             position: relative;
-            padding: 24px;
-            border: 1px solid var(--border);
-            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 16px;
             background: var(--raised);
+            box-shadow: var(--shadow);
         }
 
-        .step-dot {
-            display: flex;
-            width: 30px;
-            height: 30px;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: var(--ink);
+        .window-bar { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 12px; border-bottom: 1px solid var(--line-soft); }
+        .address {
+            display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 420px; flex: 1; height: 28px;
+            justify-content: center; padding: 0 12px; border-radius: 8px; background: var(--sunken);
+            color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden;
         }
+        .address svg { width: 14px; height: 14px; flex: 0 0 auto; fill: currentColor; }
 
-        .step-dot svg { width: 15px; height: 15px; }
-
-        .step.you .step-dot {
-            border: 3px solid var(--ink);
-            background: var(--raised);
+        .viewport { position: relative; aspect-ratio: 16 / 10; background: #fff; }
+        .viewport img {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center;
+            opacity: 0; transition: opacity 360ms var(--ease);
         }
+        .viewport img.is-on { opacity: 1; }
 
-        .step h3 {
-            margin-top: 18px;
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: -0.015em;
+        /* A faithful copy of the real sign-in panel (scripts/content-common.js). */
+        .veil { position: absolute; inset: 0; background: rgba(244, 246, 243, 0.72); opacity: 0; transition: opacity 260ms var(--ease); }
+        .panel {
+            position: absolute; top: 14%; left: 50%; width: min(360px, calc(100% - 32px));
+            padding: 20px; border-radius: 16px; background: #fff; color: #0f2e27;
+            box-shadow: 0 1px 2px rgba(15, 46, 39, 0.08), 0 12px 32px rgba(15, 46, 39, 0.16);
+            font-family: "Oikotie Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 14px; line-height: 1.5; text-align: left;
+            opacity: 0; transform: translate(-50%, -4px); transition: opacity 220ms var(--ease), transform 220ms var(--ease);
         }
+        .demo.is-busy .veil { opacity: 1; }
+        .demo.is-busy .panel { opacity: 1; transform: translate(-50%, 0); }
+        .panel-head { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
+        .panel-head svg { width: 28px; height: 28px; flex: 0 0 auto; }
+        .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
+        .step { display: flex; min-width: 0; flex-direction: column; gap: 8px; }
+        .bar { position: relative; height: 4px; overflow: hidden; border-radius: 2px; background: #e3e9e5; }
+        .bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #0f2e27; transform-origin: left; transform: scaleX(0); transition: transform 1.4s cubic-bezier(0.1, 0.6, 0.2, 1); }
+        .step.done .bar::after { transform: none; transition-duration: 200ms; }
+        .step.active .bar::after { transform: scaleX(0.82); }
+        .label { overflow: hidden; color: #4d6058; font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+        .step.active .label { color: #0f2e27; }
 
-        .step p {
-            margin-top: 6px;
-            color: var(--muted);
-            font-size: 15.5px;
+        .demo-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; color: var(--muted); font-size: 14px; }
+        .replay {
+            display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 10px;
+            background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
         }
+        .replay:hover { background: var(--hover); }
+        .replay svg { width: 18px; height: 18px; fill: currentColor; }
+        .replay:disabled { opacity: 0.45; cursor: default; }
 
-        .step .who {
-            display: inline-block;
-            margin-top: 16px;
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: var(--page);
-            color: var(--muted);
-            font-size: 13px;
-            font-weight: 700;
-        }
+        /* ---- Sections --------------------------------------------------- */
 
-        .step.auto .who {
-            background: var(--ink);
-            color: var(--page);
-        }
+        .block { padding-top: 96px; }
 
-        .services {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 28px;
-        }
+        h2 { max-width: 20ch; font-size: clamp(28px, 3.6vw, 36px); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
 
-        .service {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 14px 8px 8px;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            background: var(--raised);
-        }
+        .section-lede { max-width: 36em; margin-top: 14px; color: var(--muted); }
 
-        .service b {
-            display: flex;
-            width: 30px;
-            height: 30px;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8px;
-            background: var(--page);
-            font-size: 14px;
-        }
+        .columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 40px; list-style: none; counter-reset: step; }
+        .columns > * { padding-top: 20px; border-top: 1px solid var(--line); }
+        .columns h3 { font-size: 17px; font-weight: 600; line-height: 1.35; }
+        .columns p { margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 1.55; }
+        ol.columns h3::before { counter-increment: step; content: counter(step); display: block; margin-bottom: 10px; color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+        .who { display: block; margin-top: 12px; color: var(--text); font-size: 14px; font-weight: 500; }
 
-        .service span { font-weight: 700; }
-        .service code { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+        .closing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; margin-top: 112px; padding: 40px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .closing .cta { margin-top: 0; }
 
-        .privacy {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-            margin-top: 48px;
-        }
+        footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+        .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+        .foot nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+        .foot a { text-decoration: none; }
+        .foot a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+        .disclaimer { max-width: 60em; margin-top: 20px; font-size: 13px; line-height: 1.55; }
 
-        .fact {
-            padding: 24px;
-            border-radius: 20px;
-            background: var(--ink);
-            color: var(--page);
-        }
-
-        .fact svg { width: 24px; height: 24px; color: var(--signal); }
-
-        .fact h3 {
-            margin-top: 14px;
-            font-size: 19px;
-            font-weight: 800;
-            letter-spacing: -0.01em;
-        }
-
-        .fact p {
-            margin-top: 6px;
-            color: var(--ink-muted);
-            font-size: 15.5px;
-        }
-
-        .closing {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-            margin-top: 112px;
-            padding: 40px;
-            border-radius: 24px;
-            background: var(--ink);
-            color: var(--page);
-        }
-
-        .closing h2 { margin: 0; font-size: clamp(28px, 3.4vw, 38px); }
-        .closing .cta { margin: 0; }
-
-        footer {
-            margin-top: 64px;
-            padding: 32px 0 48px;
-            border-top: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .foot {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 16px 32px;
-        }
-
-        .foot nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-        .foot nav a { color: var(--text); font-weight: 700; text-decoration: none; }
-        .foot nav a:hover { text-decoration: underline; }
-
-        .disclaimer { max-width: 640px; margin-top: 20px; }
-
-        @media (max-width: 860px) {
-            .hero-grid { grid-template-columns: 1fr; gap: 8px; padding-top: 24px; }
-            .hero-copy { padding-bottom: 48px; }
-            .route, .privacy { grid-template-columns: 1fr; }
-            section.block { padding-top: 88px; }
-            .closing { padding: 28px; }
+        @media (max-width: 760px) {
+            .hero { padding-top: 40px; padding-bottom: 32px; }
+            .demo { margin-top: 40px; }
+            .columns { grid-template-columns: 1fr; gap: 24px; }
+            .block { padding-top: 72px; }
+            .closing { margin-top: 80px; }
+            .window { border-radius: 12px; }
+            .window-bar { height: 36px; }
+            .address { height: 24px; font-size: 12px; }
+            .panel { top: 8%; padding: 12px 14px; transform-origin: top center; }
+            .panel-head { gap: 8px; font-size: 13px; }
+            .panel-head svg { width: 22px; height: 22px; }
+            .steps { margin-top: 10px; }
+            .label { font-size: 11px; }
         }
 
         @media (max-width: 420px) {
-            .btn { width: 100%; justify-content: center; }
+            .cta .btn { flex: 1 1 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition-duration: 0.01ms !important; }
         }
     </style>
 </head>
 <body>
-    <header class="hero">
-        <div class="wrap nav">
-            <a class="lockup" href="/" aria-label="Oikotie">
-                <svg viewBox="0 0 32 32" aria-hidden="true">
-                    <rect width="32" height="32" rx="8" fill="#16413a"/>
-                    <path d="M16 7.5A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#f3f5f1" stroke-width="3.6" stroke-linecap="round"/>
-                    <path d="M16 7.5L24.5 16" stroke="#c6f24e" stroke-width="3.6" stroke-linecap="round"/>
-                </svg>
-                <span>Oikotie</span>
+    <div class="wrap nav">
+        <a class="lockup" href="/" aria-label="Oikotie">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#0f2e27"/>
+                <path d="M16 7.5A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#f4f6f3" stroke-width="4" stroke-linecap="round"/>
+                <path d="M16 7.5L24.5 16" stroke="#c6f24e" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <span>Oikotie</span>
+        </a>
+        <div class="nav-links">
+            <div class="lang" role="group" aria-label="Kieli / Language">
+                <button type="button" data-lang="fi" aria-pressed="true">FI</button>
+                <button type="button" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+            <a class="icon-link" href="https://github.com/toivokallio/oikotie" aria-label="GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
             </a>
-            <div class="nav-links">
-                <div class="lang" role="group" aria-label="Kieli / Language">
-                    <button type="button" data-lang="fi" aria-pressed="true">FI</button>
-                    <button type="button" data-lang="en" aria-pressed="false">EN</button>
-                </div>
-                <a class="icon-link" href="https://github.com/toivokallio/oikotie" aria-label="GitHub">
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
-                </a>
-            </div>
         </div>
+    </div>
 
-        <div class="wrap hero-grid">
-            <div class="hero-copy">
-                <h1 data-i18n-html="heroTitle">Kirjautuminen ilman <em>kiertoteitä.</em></h1>
-                <p class="lede" data-i18n="heroLede">Oikotie on ilmainen selainlaajennus, joka klikkaa Kampuksen, Novan ja Studeon kirjautumisen välivaiheet puolestasi. Sinä kirjoitat vain salasanan, jos sitäkään.</p>
-                <div class="cta">
-                    <a class="btn btn-primary" data-store="chrome" href="https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 8h9.2M8.5 14 3.9 6M15.5 14 11 22"/></svg>
-                        <span data-i18n="ctaChrome">Lisää Chromeen</span>
-                    </a>
-                    <a class="btn btn-secondary" data-store="firefox" href="https://addons.mozilla.org/firefox/addon/2983122/">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 0 0 9.6-12.8c-.4 1.3-1.3 2-1.3 2s.3-3.4-2.6-5.7c.5 2.3-.6 3.4-.6 3.4S15.8 4.5 12 3c.7 2.6-1.8 4-2.9 5.4-.9-.9-.8-2.4-.8-2.4S5 8 5 12c-1-1-1.2-2.4-1.2-2.4A10 10 0 0 0 12 22Z"/></svg>
-                        <span data-i18n="ctaFirefox">Lisää Firefoxiin</span>
-                    </a>
+    <main>
+        <section class="wrap hero">
+            <h1 data-i18n="heroTitle">Kirjautuminen ilman kiertoteitä.</h1>
+            <p class="lede" data-i18n="heroLede">Oikotie on ilmainen selainlaajennus, joka klikkaa Kampuksen, Novan ja Studeon kirjautumisen välivaiheet puolestasi. Sinä kirjoitat korkeintaan salasanan.</p>
+            <div class="cta">
+                <a class="btn btn-primary" data-store="chrome" href="https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd" data-i18n="ctaChrome">Lisää Chromeen</a>
+                <a class="btn btn-secondary" data-store="firefox" href="https://addons.mozilla.org/firefox/addon/2983122/" data-i18n="ctaFirefox">Lisää Firefoxiin</a>
+            </div>
+            <p class="cta-note" data-i18n="ctaNote">Toimii myös Edgessä, Bravessa ja Zenissä. Ilmainen, ei tiliä.</p>
+
+            <figure class="demo is-busy" id="demo" aria-labelledby="demoCaption">
+                <div class="window">
+                    <div class="window-bar">
+                        <div class="address"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm240-200q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80Z"/></svg><span id="address">kampus.sanomapro.fi</span></div>
+                    </div>
+                    <div class="viewport" aria-hidden="true">
+                        <img src="assets/flow/kampus.webp" alt="" class="is-on" width="1280" height="800">
+                        <img src="assets/flow/mpass.webp" alt="" width="1280" height="800" loading="lazy">
+                        <img src="assets/flow/school.webp" alt="" width="1280" height="800" loading="lazy">
+                        <img src="assets/flow/dashboard.webp" alt="" width="1280" height="800" loading="lazy">
+                        <div class="veil"></div>
+                        <div class="panel">
+                            <div class="panel-head">
+                                <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0f2e27"/><path d="M16 7.5A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#f4f6f3" stroke-width="4" stroke-linecap="round"/><path d="M16 7.5L24.5 16" stroke="#c6f24e" stroke-width="4" stroke-linecap="round"/></svg>
+                                <span data-i18n="panelTitle">Kirjaudutaan sisään</span>
+                            </div>
+                            <div class="steps">
+                                <div class="step active"><div class="bar"></div><div class="label">Kampus</div></div>
+                                <div class="step"><div class="bar"></div><div class="label">MPASSid</div></div>
+                                <div class="step"><div class="bar"></div><div class="label" data-i18n="panelSchool">Koulu</div></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <p class="cta-note" data-i18n="ctaNote">Toimii myös Edgessä, Bravessa ja Zenissä.</p>
-            </div>
-            <div class="shot">
-                <img src="assets/popup.png" width="600" height="1076" alt="Oikotien ponnahdusikkuna: automaattinen kirjautuminen päällä, Kampus, Nova ja Studeo listattuna." data-i18n-alt="shotAlt">
-            </div>
-        </div>
-    </header>
+                <figcaption class="demo-foot">
+                    <span id="demoCaption" data-i18n="demoCaption">Kampuksen etusivulta omalle sivulle: Oikotie hoitaa välivaiheet, selain täyttää salasanan.</span>
+                    <button type="button" class="replay" id="replay" disabled>
+                        <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-80q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-440q0-17 11.5-28.5T160-480q17 0 28.5 11.5T200-440q0 117 81.5 198.5T480-160q117 0 198.5-81.5T760-440q0-117-81.5-198.5T480-720h-6l34 34q12 12 11.5 28T508-630q-12 12-28.5 12.5T451-629L348-732q-12-12-12-28t12-28l103-103q12-12 28.5-11.5T508-891q11 12 11.5 28T508-835l-34 35h6q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-440q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-80Z"/></svg>
+                        <span data-i18n="replay">Toista</span>
+                    </button>
+                </figcaption>
+            </figure>
+        </section>
 
-    <main class="wrap">
-        <section class="block" aria-labelledby="how">
-            <p class="eyebrow" data-i18n="howEyebrow">Näin se toimii</p>
-            <h2 id="how" data-i18n="howTitle">Kolme välivaihetta, nolla klikkausta.</h2>
-            <p class="section-lede" data-i18n="howLede">Kaikki kolme palvelua kirjautuvat saman MPASSid-palvelun ja koulusi oman kirjautumissivun kautta. Oikotie tuntee reitin ja kulkee sen puolestasi.</p>
-
-            <ol class="route">
-                <li class="step auto">
-                    <span class="step-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#c6f24e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
+        <section class="wrap block" aria-labelledby="how">
+            <h2 id="how" data-i18n="howTitle">Oikotie tuntee reitin ja kulkee sen puolestasi.</h2>
+            <p class="section-lede" data-i18n="howLede">Kampus, Nova ja Studeo kirjautuvat kaikki saman MPASSid-palvelun ja koulusi oman kirjautumissivun kautta.</p>
+            <ol class="columns">
+                <li>
                     <h3 data-i18n="step1Title">Palvelu</h3>
                     <p data-i18n="step1Body">Avaat Kampuksen, Novan tai Studeon. Oikotie painaa MPASSid-painiketta ja vastaa Novan ja Studeon kysymyksiin.</p>
                     <span class="who" data-i18n="whoAuto">Oikotie hoitaa</span>
                 </li>
-                <li class="step auto">
-                    <span class="step-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#c6f24e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
+                <li>
                     <h3>MPASSid</h3>
                     <p data-i18n="step2Body">Oikotie hakee koulusi listasta ja valitsee sen. Ei kirjoittamista, ei väärää koulua.</p>
                     <span class="who" data-i18n="whoAuto">Oikotie hoitaa</span>
                 </li>
-                <li class="step you">
-                    <span class="step-dot" aria-hidden="true"></span>
+                <li>
                     <h3 data-i18n="step3Title">Koulusi kirjautumissivu</h3>
                     <p data-i18n="step3Body">Selaimesi täyttää tallennetut tunnuksesi. Tuetuilla kouluilla Oikotie painaa vielä Kirjaudu-painiketta.</p>
                     <span class="who" data-i18n="whoBrowser">Selaimesi täyttää</span>
                 </li>
             </ol>
-
-            <div class="services" aria-label="Palvelut" data-i18n-aria="servicesLabel">
-                <div class="service"><b aria-hidden="true">K</b><span>Kampus</span><code>kampus.sanomapro.fi</code></div>
-                <div class="service"><b aria-hidden="true">N</b><span>Nova</span><code>nova.otava.fi</code></div>
-                <div class="service"><b aria-hidden="true">S</b><span>Studeo</span><code>app.studeo.fi</code></div>
-            </div>
         </section>
 
-        <section class="block" aria-labelledby="trust">
-            <p class="eyebrow" data-i18n="trustEyebrow">Yksityisyys</p>
+        <section class="wrap block" aria-labelledby="trust">
             <h2 id="trust" data-i18n="trustTitle">Salasanasi pysyy selaimessasi.</h2>
-            <div class="privacy">
-                <div class="fact">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <div class="columns">
+                <div>
                     <h3 data-i18n="fact1Title">Ei koske salasanaasi</h3>
-                    <p data-i18n="fact1Body">Oikotie ei lue eikä tallenna tunnuksiasi. Se käyttää selaimen omaa automaattista täyttöä.</p>
+                    <p data-i18n="fact1Body">Oikotie ei lue eikä tallenna tunnuksiasi. Se odottaa selaimen omaa automaattista täyttöä.</p>
                 </div>
-                <div class="fact">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.4 3.4 8.2 8 9 4.6-.8 8-4.6 8-9V6l-8-3Z"/></svg>
+                <div>
                     <h3 data-i18n="fact2Title">Ei lähetä mitään</h3>
-                    <p data-i18n="fact2Body">Asetuksesi, eli koulusi ja kielesi, pysyvät selaimessasi. Mitään ei kerätä eikä lähetetä minnekään.</p>
+                    <p data-i18n="fact2Body">Koulusi ja kielesi pysyvät selaimessasi. Mitään ei kerätä eikä lähetetä minnekään.</p>
                 </div>
-                <div class="fact">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>
+                <div>
                     <h3 data-i18n="fact3Title">Avointa lähdekoodia</h3>
                     <p data-i18n="fact3Body">Koko koodi on luettavissa GitHubissa GPL-3.0-lisenssillä.</p>
                 </div>
             </div>
         </section>
 
-        <div class="closing">
-            <h2 data-i18n="closingTitle">Ota oikotie käyttöön.</h2>
-            <div class="cta">
-                <a class="btn btn-primary" data-store="chrome" href="https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd"><span data-i18n="ctaChrome">Lisää Chromeen</span></a>
-                <a class="btn btn-secondary" data-store="firefox" href="https://addons.mozilla.org/firefox/addon/2983122/"><span data-i18n="ctaFirefox">Lisää Firefoxiin</span></a>
+        <div class="wrap">
+            <div class="closing">
+                <h2 data-i18n="closingTitle">Ota oikotie käyttöön.</h2>
+                <div class="cta">
+                    <a class="btn btn-primary" data-store="chrome" href="https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd" data-i18n="ctaChrome">Lisää Chromeen</a>
+                    <a class="btn btn-secondary" data-store="firefox" href="https://addons.mozilla.org/firefox/addon/2983122/" data-i18n="ctaFirefox">Lisää Firefoxiin</a>
+                </div>
             </div>
         </div>
     </main>
@@ -580,29 +417,29 @@
         // English-language browser starts in English.
         (function () {
             var en = {
-                heroTitle: 'Sign in without the <em>detours.</em>',
+                heroTitle: 'Sign in without the detours.',
                 heroLede: 'Oikotie is a free browser extension that clicks through the in-between steps of signing in to Kampus, Nova and Studeo. You type your password at most.',
                 ctaChrome: 'Add to Chrome',
                 ctaFirefox: 'Add to Firefox',
-                ctaNote: 'Also works in Edge, Brave and Zen.',
-                shotAlt: 'The Oikotie popup: auto login on, with Kampus, Nova and Studeo listed.',
-                howEyebrow: 'How it works',
-                howTitle: 'Three steps in between, zero clicks.',
-                howLede: 'All three services sign you in through the same MPASSid service and then your school’s own login page. Oikotie knows the route and walks it for you.',
+                ctaNote: 'Also works in Edge, Brave and Zen. Free, no account.',
+                panelTitle: 'Signing you in',
+                panelSchool: 'School',
+                demoCaption: 'From the Kampus front page to your own page: Oikotie handles the steps in between, your browser fills in the password.',
+                replay: 'Replay',
+                howTitle: 'Oikotie knows the route and walks it for you.',
+                howLede: 'Kampus, Nova and Studeo all sign you in through the same MPASSid service and then your school’s own login page.',
                 step1Title: 'The service',
                 step1Body: 'You open Kampus, Nova or Studeo. Oikotie presses the MPASSid button and answers the questions Nova and Studeo ask.',
-                step2Body: 'Oikotie searches for your school and picks it. No typing, no wrong school.',
+                step2Body: 'Oikotie finds your school in the list and picks it. No typing, no wrong school.',
                 step3Title: 'Your school’s login page',
                 step3Body: 'Your browser fills in your saved credentials. For fully supported schools, Oikotie then presses Sign in too.',
                 whoAuto: 'Oikotie does it',
-                whoBrowser: 'Your browser fills it',
-                servicesLabel: 'Services',
-                trustEyebrow: 'Privacy',
+                whoBrowser: 'Your browser fills it in',
                 trustTitle: 'Your password stays in your browser.',
                 fact1Title: 'Never touches your password',
-                fact1Body: 'Oikotie neither reads nor stores your credentials. It uses your browser’s own autofill.',
+                fact1Body: 'Oikotie neither reads nor stores your credentials. It waits for your browser’s own autofill.',
                 fact2Title: 'Sends nothing anywhere',
-                fact2Body: 'Your settings, your school and language, stay in your browser. Nothing is collected or sent anywhere.',
+                fact2Body: 'Your school and language stay in your browser. Nothing is collected or sent anywhere.',
                 fact3Title: 'Open source',
                 fact3Body: 'All of the code is on GitHub under the GPL-3.0 license.',
                 closingTitle: 'Take the shortcut.',
@@ -612,26 +449,17 @@
                 footerBug: 'Report a bug',
                 disclaimer: 'Oikotie is an unofficial extension. It is not made or endorsed by Sanoma Pro, Otava, Studeo, MPASSid or any school or municipality, and it is unrelated to the classifieds site oikotie.fi.'
             };
-
             var fi = {};
-            var nodes = document.querySelectorAll('[data-i18n], [data-i18n-html], [data-i18n-alt], [data-i18n-aria]');
+            var nodes = document.querySelectorAll('[data-i18n], [data-i18n-aria]');
             nodes.forEach(function (el) {
                 if (el.dataset.i18n) fi[el.dataset.i18n] = el.textContent;
-                if (el.dataset.i18nHtml) fi[el.dataset.i18nHtml] = el.innerHTML;
-                if (el.dataset.i18nAlt) fi[el.dataset.i18nAlt] = el.getAttribute('alt');
                 if (el.dataset.i18nAria) fi[el.dataset.i18nAria] = el.getAttribute('aria-label');
             });
-            var titles = {
-                fi: document.title,
-                en: 'Oikotie – sign in without the detours'
-            };
-
+            var titles = { fi: document.title, en: 'Oikotie – sign in without the detours' };
             function apply(lang) {
                 var dict = lang === 'en' ? en : fi;
                 nodes.forEach(function (el) {
                     if (el.dataset.i18n) el.textContent = dict[el.dataset.i18n];
-                    if (el.dataset.i18nHtml) el.innerHTML = dict[el.dataset.i18nHtml];
-                    if (el.dataset.i18nAlt) el.setAttribute('alt', dict[el.dataset.i18nAlt]);
                     if (el.dataset.i18nAria) el.setAttribute('aria-label', dict[el.dataset.i18nAria]);
                 });
                 document.documentElement.lang = lang;
@@ -640,19 +468,16 @@
                     b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
                 });
             }
-
             var saved = null;
             try { saved = localStorage.getItem('oikotie-lang'); } catch (e) {}
-            var initial = saved || (/^fi\b/i.test(navigator.language || '') || !navigator.language ? 'fi' : (/^en\b/i.test(navigator.language) ? 'en' : 'fi'));
+            var initial = saved || (/^en\b/i.test(navigator.language || '') ? 'en' : 'fi');
             if (initial === 'en') apply('en');
-
             document.querySelectorAll('.lang button').forEach(function (b) {
                 b.addEventListener('click', function () {
                     apply(b.dataset.lang);
                     try { localStorage.setItem('oikotie-lang', b.dataset.lang); } catch (e) {}
                 });
             });
-
             // Lead with the store for the browser in hand.
             if (/firefox/i.test(navigator.userAgent)) {
                 document.querySelectorAll('.cta').forEach(function (row) {
@@ -662,6 +487,54 @@
                     firefox.classList.replace('btn-secondary', 'btn-primary');
                     row.insertBefore(firefox, chrome);
                 });
+            }
+        })();
+
+        // The replay: the four real pages one Kampus sign-in passes through,
+        // with the extension's own panel on top. It plays once when it comes
+        // into view and then holds on the signed-in page; Replay runs it again.
+        (function () {
+            var demo = document.getElementById('demo');
+            var frames = demo.querySelectorAll('.viewport img');
+            var steps = demo.querySelectorAll('.step');
+            var address = document.getElementById('address');
+            var replay = document.getElementById('replay');
+            var hosts = ['kampus.sanomapro.fi', 'mpass-proxy.csc.fi', 'sts.edu.espoo.fi', 'kampus.sanomapro.fi'];
+            var timers = [];
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function show(i) {
+                frames.forEach(function (f, k) { f.classList.toggle('is-on', k === i); });
+                address.textContent = hosts[i];
+                steps.forEach(function (s, k) {
+                    s.classList.toggle('done', k < i);
+                    s.classList.toggle('active', k === i);
+                });
+                demo.classList.toggle('is-busy', i < 3);
+            }
+
+            function play() {
+                timers.forEach(clearTimeout);
+                replay.disabled = true;
+                if (reduce) { show(3); replay.disabled = false; return; }
+                show(0);
+                demo.classList.remove('is-busy');
+                timers = [
+                    setTimeout(function () { show(0); }, 500),
+                    setTimeout(function () { show(1); }, 2100),
+                    setTimeout(function () { show(2); }, 3700),
+                    setTimeout(function () { show(3); replay.disabled = false; }, 5300)
+                ];
+            }
+
+            replay.addEventListener('click', play);
+            if ('IntersectionObserver' in window) {
+                var seen = new IntersectionObserver(function (entries) {
+                    if (entries[0].isIntersecting) { seen.disconnect(); play(); }
+                }, { threshold: 0.4 });
+                seen.observe(demo);
+            } else {
+                play();
             }
         })();
     </script>
