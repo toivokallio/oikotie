@@ -65,6 +65,17 @@ const translations = {
         // Shared labels
         commonLoggingInLabel: 'Signing you in',
         commonStepSchool: 'School',
+        commonSchoolPage: 'Your school\'s login page',
+        commonSlow: '{name} is slow to respond.',
+        commonSignInMyself: 'I\'ll sign in myself',
+        commonFailNoResponse: '{name} isn\'t responding',
+        commonFailNoResponseBody: 'Sign in yourself this time. Oikotie will try again next time.',
+        commonFailNotFound: 'Oikotie couldn\'t find the next step',
+        commonFailNotFoundBody: 'The page may have changed. Sign in yourself this time.',
+        commonFailLoop: 'Signing in keeps starting over',
+        commonFailLoopBody: 'Oikotie stopped so it won\'t repeat the same steps. Sign in yourself this time.',
+        commonClose: 'Close',
+        commonReportProblem: 'Report a problem',
 
         // MPASS page
         mpassSchoolRequiredTitle: 'Choose your school first',
@@ -139,6 +150,17 @@ const translations = {
         // Shared labels
         commonLoggingInLabel: 'Kirjaudutaan sisään',
         commonStepSchool: 'Koulu',
+        commonSchoolPage: 'Koulusi kirjautumissivu',
+        commonSlow: '{name} vastaa hitaasti.',
+        commonSignInMyself: 'Kirjaudun itse',
+        commonFailNoResponse: '{name} ei vastaa',
+        commonFailNoResponseBody: 'Kirjaudu tällä kertaa itse. Oikotie yrittää taas ensi kerralla.',
+        commonFailNotFound: 'Oikotie ei löytänyt seuraavaa kohtaa',
+        commonFailNotFoundBody: 'Sivu on ehkä muuttunut. Kirjaudu tällä kertaa itse.',
+        commonFailLoop: 'Kirjautuminen alkaa alusta yhä uudelleen',
+        commonFailLoopBody: 'Oikotie pysähtyi, ettei se toista samoja vaiheita. Kirjaudu tällä kertaa itse.',
+        commonClose: 'Sulje',
+        commonReportProblem: 'Ilmoita ongelmasta',
 
         // MPASS page
         mpassSchoolRequiredTitle: 'Valitse ensin koulusi',

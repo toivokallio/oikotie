@@ -38,6 +38,11 @@
         return { userField, passField, signInButton, form };
     }
 
+    function schoolShowsError() {
+        const error = document.querySelector('#errorText, #error, .error-message, [role="alert"]');
+        return Boolean(error && isVisible(error) && (error.textContent || '').trim());
+    }
+
     function getCredentialState() {
         const { userField, passField } = getAdfsElements();
         const userValue = (userField && userField.value || '').trim();
@@ -83,6 +88,18 @@
         if (!signInButton || !isVisible(signInButton) || signInButton.disabled) {
             return false;
         }
+
+        // The school already said no (wrong password, locked account): pressing
+        // Sign in again would only repeat it, and repeats can lock the account.
+        if (schoolShowsError()) {
+            return false;
+        }
+        // At most two automatic tries on this tab in a few minutes, for the same
+        // reason: a password the school keeps rejecting must not be retried.
+        if (!common.allowAutomatedClick({ limit: 2 })) {
+            return false;
+        }
+        common.markOverlayStepDone();
 
         try {
             if (isFirefoxLikeBrowser) {
@@ -180,6 +197,11 @@
             return;
         }
 
+        if (schoolShowsError()) {
+            console.log('Oikotie: The school login shows an error; leaving it to the user');
+            return;
+        }
+
         const uiLanguage = await getLanguage();
         if (isFirefoxLikeBrowser) {
             showLoadingOverlay(t(uiLanguage, 'commonLoggingInLabel'), { serviceId });
@@ -247,7 +269,7 @@
 
             if (maxAttempts && attempts >= maxAttempts) {
                 clearInterval(interval);
-                removeElementWithFade(LOADING_OVERLAY_ID);
+                common.hideLoadingOverlay();
                 const state = getCredentialState();
                 console.log('Oikotie: ADFS fields never became real input values in time; not clicking Sign in', {
                     userLength: state.userLength,

@@ -49,6 +49,22 @@ Each rule is checkable on a screenshot.
     for anything that can open in a tab. Motion is 180-240 ms, opacity and
     transform only, and stops under `prefers-reduced-motion`.
 
+## When a step goes wrong
+
+Every hop is someone else's server, so the sign-in panel has three more
+states (preview them in the gallery):
+
+- **Slow.** After 8 seconds on one step the panel names the site it is
+  waiting on ("MPASSid vastaa hitaasti.") and offers "Kirjaudun itse", which
+  closes it and keeps Oikotie off that tab for three minutes. Esc does the same.
+- **Failed.** When a step runs out of time the panel becomes a plain message
+  with no veil: the site isn't responding, or the page has changed. Oikotie
+  stops on that tab; it never just disappears.
+- **Loop.** More than six automatic clicks on one tab and site within three
+  minutes means the login is going round in circles: stop and say so. The
+  school's Sign in button gets at most two tries, and none at all once the
+  school shows an error, so a rejected password is never retried.
+
 ## Copy
 
 Short and plain. Lead with what the user gets. Verbs on buttons ("Valitse

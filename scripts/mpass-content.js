@@ -31,6 +31,9 @@
     // and enabled beats a fixed delay: the old 300 ms guess was fine locally
     // and too short as soon as the connection was not.
     function selectSchoolAndContinue(schoolItem) {
+        if (!common.allowAutomatedClick()) {
+            return;
+        }
         try {
             schoolItem.click();
         } catch (error) {
@@ -43,8 +46,12 @@
             const continueButton = document.querySelector('#continueButton');
             if (continueButton && !continueButton.disabled && common.isVisible(continueButton)) {
                 clearInterval(timer);
+                if (common.isAutomationPaused()) {
+                    return;
+                }
                 try {
                     continueButton.click();
+                    common.markOverlayStepDone();
                     console.log('Oikotie: Clicked continue after selecting school');
                 } catch (error) {
                     console.error('Oikotie: Failed to click continue', error);
@@ -55,7 +62,7 @@
             if (Date.now() - started > CONTINUE_TIMEOUT_MS) {
                 clearInterval(timer);
                 console.log('Oikotie: Continue button never became clickable');
-                common.hideLoadingOverlay();
+                common.failLoadingOverlay('notFound');
             }
         }, CONTINUE_POLL_INTERVAL_MS);
     }
@@ -152,7 +159,11 @@
         if (lastSelectedSchool) {
             if (matchesConfiguredSchool(lastSelectedSchool.textContent, searchTerm)) {
                 console.log('Oikotie: Found last selected school matching config, clicking it');
+                if (!common.allowAutomatedClick()) {
+                    return 'stopped';
+                }
                 lastSelectedSchool.click();
+                common.markOverlayStepDone();
                 return 'clicked_last_selected';
             }
         }
@@ -240,7 +251,8 @@
         if (lastNow && searchTerm) {
             if (matchesConfiguredSchool(lastNow.textContent, searchTerm)) {
                 console.log('Oikotie: Found last selected school matching config, clicking it');
-                try { lastNow.click(); } catch (e) { console.error('Error clicking last selected', e); }
+                if (!common.allowAutomatedClick()) return;
+                try { lastNow.click(); common.markOverlayStepDone(); } catch (e) { console.error('Error clicking last selected', e); }
                 return;
             }
         }
@@ -250,7 +262,8 @@
         if (observedLast && searchTerm) {
             if (matchesConfiguredSchool(observedLast.textContent, searchTerm)) {
                 console.log('Oikotie: Observed last selected school matching config, clicking');
-                try { observedLast.click(); } catch (e) { console.error('Error clicking observed element', e); }
+                if (!common.allowAutomatedClick()) return;
+                try { observedLast.click(); common.markOverlayStepDone(); } catch (e) { console.error('Error clicking observed element', e); }
                 return;
             }
         }
@@ -304,6 +317,10 @@
             const start = Date.now();
             let lastRetry = Date.now();
             const checkInterval = setInterval(() => {
+                if (common.isAutomationPaused()) {
+                    clearInterval(checkInterval);
+                    return;
+                }
                 const el = findSchoolByText(searchTerm);
                 if (el) {
                     clearInterval(checkInterval);
@@ -324,7 +341,7 @@
                 if (Date.now() - start > SCHOOL_SEARCH_TIMEOUT_MS) {
                     clearInterval(checkInterval);
                     console.log('Oikotie: School item not found after', SCHOOL_SEARCH_TIMEOUT_MS, 'ms');
-                    common.hideLoadingOverlay();
+                    common.failLoadingOverlay('notFound');
                 }
             }, SCHOOL_POLL_INTERVAL_MS);
 
@@ -336,7 +353,7 @@
             const started = Date.now();
             const interval = setInterval(async () => {
                 const retryResult = await handleMPassProxyStates();
-                if (retryResult !== 'unknown_state') {
+                if (retryResult !== 'unknown_state' || common.isAutomationPaused()) {
                     clearInterval(interval);
                     console.log('Oikotie: Successfully handled state on retry:', retryResult);
                     return;
@@ -344,7 +361,7 @@
                 if (Date.now() - started > SCHOOL_SEARCH_TIMEOUT_MS) {
                     clearInterval(interval);
                     console.log('Oikotie: Could not handle mpass-proxy state in time');
-                    common.hideLoadingOverlay();
+                    common.failLoadingOverlay();
                 }
             }, 1500);
         }

@@ -187,6 +187,100 @@
         return flow ? flow.service : null;
     }
 
+
+    // ---------------------------------------------------------------------
+    // Guard rails
+    //
+    // Every login hop depends on someone else's server. When one of them is
+    // slow, down or changed, Oikotie must say so and get out of the way, never
+    // sit on top of the page or keep clicking. Three rules:
+    //
+    //   - The panel says which site is slow after a few seconds and offers
+    //     "Sign in myself", which stops Oikotie on this tab for a while.
+    //   - A step that runs out of time turns the panel into a plain message
+    //     (no veil, nothing blocked) instead of vanishing without a word.
+    //   - A tab that keeps coming back to the same page is a loop (a login
+    //     that bounces, a password the school keeps rejecting): stop clicking.
+    //
+    // Timings can be shortened by tests through window.__oikotieTiming.
+    // ---------------------------------------------------------------------
+
+    const TIMING = Object.assign({
+        slowMs: 8000,
+        overlayMaxMs: 60000,
+        pauseMs: 3 * 60 * 1000,
+        loopWindowMs: 3 * 60 * 1000,
+        loopMaxClicks: 6
+    }, (typeof window !== 'undefined' && window.__oikotieTiming) || {});
+
+    const PAUSE_KEY = 'oikotie-paused-until';
+    const CLICKS_KEY = 'oikotie-clicks';
+    const REPORT_URL = 'https://forms.gle/bDJZyb3WbQ5Twrsr9';
+
+    let automationStopped = false;
+    const stopListeners = new Set();
+
+    function readSession(key) {
+        try { return window.sessionStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function writeSession(key, value) {
+        try { window.sessionStorage.setItem(key, value); } catch (e) {}
+    }
+
+    // Stopped on this page, or paused on this tab by "Sign in myself" or a
+    // failure a moment ago (sessionStorage is per tab and per site).
+    function isAutomationPaused() {
+        if (automationStopped) {
+            return true;
+        }
+        const until = Number(readSession(PAUSE_KEY) || 0);
+        return until > Date.now();
+    }
+
+    function onAutomationStop(listener) {
+        stopListeners.add(listener);
+        return () => stopListeners.delete(listener);
+    }
+
+    function stopAutomation({ pause = true } = {}) {
+        automationStopped = true;
+        if (pause) {
+            writeSession(PAUSE_KEY, String(Date.now() + TIMING.pauseMs));
+        }
+        for (const listener of Array.from(stopListeners)) {
+            try { listener(); } catch (e) {}
+        }
+        stopListeners.clear();
+    }
+
+    // Count Oikotie's own clicks on this tab and site. More than a normal login
+    // ever needs, inside a few minutes, means the flow is going round in
+    // circles. `limit` lets a page be stricter (the school's Sign in button:
+    // a rejected password must never be retried over and over).
+    function recentClickCount() {
+        let clicks = [];
+        try { clicks = JSON.parse(readSession(CLICKS_KEY) || '[]'); } catch (e) {}
+        const since = Date.now() - TIMING.loopWindowMs;
+        return clicks.filter((at) => typeof at === 'number' && at > since);
+    }
+
+    function allowAutomatedClick({ limit = TIMING.loopMaxClicks } = {}) {
+        if (isAutomationPaused()) {
+            return false;
+        }
+        const clicks = recentClickCount();
+        if (clicks.length >= limit) {
+            console.log('Oikotie: This tab keeps coming back to the same page; stopping');
+            stopAutomation();
+            failLoadingOverlay('loop');
+            return false;
+        }
+        clicks.push(Date.now());
+        writeSession(CLICKS_KEY, JSON.stringify(clicks));
+        return true;
+    }
+
     // ---------------------------------------------------------------------
     // Settings
     // ---------------------------------------------------------------------
@@ -225,6 +319,10 @@
     // last step, on the school's own login page, needs a known AD FS address,
     // and the background script registers that one for supported schools only.
     async function isAutomationEnabled(extensionApi, serviceId) {
+        if (isAutomationPaused()) {
+            console.log('Oikotie: Paused on this tab for a moment, leaving the page alone');
+            return false;
+        }
         const settings = await getSettings(extensionApi);
         if (!settings.autoLoginEnabled) {
             return false;
@@ -357,6 +455,17 @@
     // the URL used for the manual-navigation fallback (Kampus needs to carry
     // its `goto` parameter across as RelayState).
     function clickElement(element, { rewriteHref } = {}) {
+        if (!allowAutomatedClick()) {
+            return false;
+        }
+        const clicked = clickElementUnguarded(element, { rewriteHref });
+        if (clicked) {
+            markOverlayStepDone();
+        }
+        return clicked;
+    }
+
+    function clickElementUnguarded(element, { rewriteHref } = {}) {
         const target = findClickableAncestor(element);
         if (!target) {
             console.warn('Oikotie: No clickable ancestor found');
@@ -556,6 +665,10 @@
         overlayMessage = null,
         overlayMode = 'immediate'
     } = {}) {
+        if (isAutomationPaused()) {
+            return () => {};
+        }
+
         let overlayShown = false;
         let announcedTarget = false;
         const ensureOverlay = () => {
@@ -613,7 +726,9 @@
                     onGiveUp();
                 }
             }
-            removeElementWithFade(LOADING_OVERLAY_ID);
+            // Still here with the panel up: either the control never turned
+            // up or the click led nowhere. Say so rather than vanish.
+            failLoadingOverlay();
         }, timeoutMs);
 
         // Cancelling from outside means this step is obsolete - the app routed
@@ -623,6 +738,7 @@
             clearTimeout(giveUpTimer);
             stopWatching();
         };
+        onAutomationStop(cancel);
 
         const attempt = () => {
             if (tryClick()) {
@@ -690,11 +806,17 @@
             if (href === lastHandled) {
                 return;
             }
+            const isRouteChange = lastHandled !== null;
             lastHandled = href;
 
             if (typeof cancelCurrent === 'function') {
                 try { cancelCurrent(); } catch (e) {}
                 cancelCurrent = null;
+            }
+            if (isRouteChange) {
+                // An in-page route change is progress: restart the panel's
+                // clock and show where we are now.
+                refreshLoadingOverlay();
             }
 
             try {
@@ -868,7 +990,136 @@
     // that starts over on every page would read as going backwards.
     // `serviceId` names the flow on pages that do not belong to a service
     // (MPASSid, the school login); on a service's own pages it is inferred.
-    function showLoadingOverlay(message, { id = LOADING_OVERLAY_ID, zIndex = 2147483646, serviceId = null, previewStep } = {}) {
+    // The panel's state while it is up: which step it shows, its clocks, and
+    // whether it has turned into a failure message.
+    let loading = null;
+    let overlayLang = 'fi';
+    if (typeof getLanguage === 'function') {
+        getLanguage().then((lang) => { overlayLang = lang; }).catch(() => {});
+    }
+
+    function tr(key) {
+        return typeof t === 'function' ? t(overlayLang, key) : key;
+    }
+
+    // The site the user is waiting on, by name: the active step of the trail,
+    // else whatever this page is.
+    function waitingOnName() {
+        const trail = loading && loading.trail;
+        if (trail) {
+            return trail.activeStep >= trail.labels.length - 1 ? tr('commonSchoolPage') : trail.labels[trail.activeStep];
+        }
+        const host = (window.location.hostname || '').toLowerCase();
+        if (host === services.MPASS_PROXY_HOST) {
+            return 'MPASSid';
+        }
+        const service = typeof services.getServiceForHost === 'function' ? services.getServiceForHost(host) : null;
+        return service ? service.name : tr('commonSchoolPage');
+    }
+
+    function renderSteps() {
+        if (!loading) return;
+        const old = loading.card.querySelector('.steps');
+        if (old) old.remove();
+        const trail = loading.trail;
+        if (!trail) return;
+        const row = document.createElement('div');
+        row.className = 'steps';
+        trail.labels.forEach((text, index) => {
+            const state = index < trail.activeStep ? 'done' : index === trail.activeStep ? 'active' : 'pending';
+            const step = document.createElement('div');
+            step.className = `step ${state}`;
+            if (state === 'active') step.setAttribute('aria-current', 'step');
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            const stepLabel = document.createElement('div');
+            stepLabel.className = 'label';
+            stepLabel.textContent = text;
+            if (index === trail.labels.length - 1) translateLater(stepLabel, 'commonStepSchool');
+            step.append(bar, stepLabel);
+            row.appendChild(step);
+        });
+        loading.head.after(row);
+    }
+
+    function clearClocks() {
+        if (!loading) return;
+        clearTimeout(loading.slowTimer);
+        clearTimeout(loading.maxTimer);
+    }
+
+    function startClock() {
+        if (!loading) return;
+        clearClocks();
+        const slow = loading.card.querySelector('.slow');
+        if (slow) slow.remove();
+        loading.slowTimer = setTimeout(showSlowNote, TIMING.slowMs);
+        loading.maxTimer = setTimeout(() => failLoadingOverlay(), TIMING.overlayMaxMs);
+    }
+
+    function showSlowNote() {
+        if (!loading || loading.status !== 'loading' || loading.card.querySelector('.slow')) return;
+        const row = document.createElement('div');
+        row.className = 'slow';
+        const note = document.createElement('p');
+        note.className = 'description';
+        note.textContent = tr('commonSlow').replace('{name}', waitingOnName());
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'text-button';
+        button.textContent = tr('commonSignInMyself');
+        button.addEventListener('click', signInMyself);
+        row.append(note, button);
+        loading.card.appendChild(row);
+    }
+
+    // The user takes over: stop everything on this tab for a while and get
+    // out of the way.
+    function signInMyself() {
+        stopAutomation();
+        hideLoadingOverlay();
+    }
+
+    function onOverlayKey(event) {
+        if (event.key !== 'Escape' || !loading) return;
+        event.stopPropagation();
+        if (loading.status === 'failed') {
+            hideLoadingOverlay();
+        } else {
+            signInMyself();
+        }
+    }
+
+    // A click went through: the next site is the one we wait on now.
+    function markOverlayStepDone() {
+        if (!loading || loading.status !== 'loading') return;
+        loading.clicked = true;
+        const trail = loading.trail;
+        if (trail && trail.activeStep < trail.labels.length - 1) {
+            trail.activeStep += 1;
+            renderSteps();
+        }
+        startClock();
+    }
+
+    function refreshLoadingOverlay() {
+        if (!loading || loading.status !== 'loading') return;
+        loading.clicked = false;
+        loading.trail = getLoginTrail(loading.serviceId);
+        renderSteps();
+        startClock();
+    }
+
+    // The sign-in panel: the mark, one line saying what is happening, and the
+    // route as three steps. Past steps are filled, the current one fills
+    // slowly and settles, never loops: each hop is a fresh page, and a bar
+    // that starts over on every page would read as going backwards.
+    // `serviceId` names the flow on pages that do not belong to a service
+    // (MPASSid, the school login); on a service's own pages it is inferred.
+    function showLoadingOverlay(message, { id = LOADING_OVERLAY_ID, zIndex = 2147483646, serviceId = null, previewStep, force = false } = {}) {
+        if (!force && isAutomationPaused()) {
+            return false;
+        }
         try {
             const created = createShadowHost(id, { zIndex });
             if (!created) {
@@ -885,11 +1136,20 @@
                 '.step { display: flex; min-width: 0; flex-direction: column; gap: 8px; }',
                 '.bar { position: relative; height: 4px; overflow: hidden; border-radius: 2px; background: var(--o-track); }',
                 '.bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--o-fill); transform-origin: left center; transform: scaleX(0); }',
-                '.done .bar::after { transform: none; }',
+                '.done .bar::after { transform: none; transition: transform 200ms var(--o-ease); }',
                 '.active .bar::after { animation: o-fill 4s cubic-bezier(0.1, 0.6, 0.2, 1) 120ms forwards; }',
                 '@keyframes o-fill { to { transform: scaleX(0.82); } }',
                 '.label { overflow: hidden; color: var(--o-muted); font-size: 12px; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }',
                 '.active .label { color: var(--o-text); }',
+                '.slow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-top: 12px; border-top: 1px solid var(--o-line); }',
+                '.text-button { margin: 0 -8px 0 0; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--o-text); font-family: var(--o-font); font-size: 14px; font-weight: 600; line-height: 1.3; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }',
+                '.text-button:hover { background: var(--o-hover); }',
+                '.text-button:focus-visible, .link:focus-visible { outline: 2px solid var(--o-focus); outline-offset: 2px; }',
+                '.overlay.quiet { background: transparent; pointer-events: none; }',
+                '.overlay.quiet .card { pointer-events: auto; animation: none; }',
+                '.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }',
+                '.link { color: var(--o-muted); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; border-radius: 4px; }',
+                '.link:hover { color: var(--o-text); }',
                 '@media (prefers-reduced-motion: reduce) { .active .bar::after { animation: none; transform: scaleX(0.5); } }'
             ]);
 
@@ -907,37 +1167,92 @@
             head.append(createMarkSvg(28), label);
             card.appendChild(head);
 
-            const trail = getLoginTrail(serviceId, previewStep);
-            if (trail) {
-                const row = document.createElement('div');
-                row.className = 'steps';
-                trail.labels.forEach((text, index) => {
-                    const state = index < trail.activeStep ? 'done' : index === trail.activeStep ? 'active' : 'pending';
-                    const step = document.createElement('div');
-                    step.className = `step ${state}`;
-                    if (state === 'active') step.setAttribute('aria-current', 'step');
-                    const bar = document.createElement('div');
-                    bar.className = 'bar';
-                    const stepLabel = document.createElement('div');
-                    stepLabel.className = 'label';
-                    stepLabel.textContent = text;
-                    if (index === trail.labels.length - 1) translateLater(stepLabel, 'commonStepSchool');
-                    step.append(bar, stepLabel);
-                    row.appendChild(step);
-                });
-                card.appendChild(row);
-            }
-
             overlay.appendChild(card);
             shadowRoot.appendChild(overlay);
             document.documentElement.appendChild(host);
+
+            clearClocks();
+            loading = {
+                host, overlay, card, head, label, serviceId,
+                trail: getLoginTrail(serviceId, previewStep),
+                status: 'loading',
+                clicked: false
+            };
+            renderSteps();
+            document.addEventListener('keydown', onOverlayKey, true);
+            startClock();
             return true;
         } catch (e) {
             return false;
         }
     }
 
+    // Turn the panel into a plain message: what went wrong, in a line, and
+    // that the user can sign in themselves. No veil, nothing blocked, and
+    // Oikotie stays out of this tab for a few minutes. `kind`:
+    //   'noResponse' - a site did not answer (slow or down)
+    //   'notFound'   - the page loaded but the next control never appeared
+    //   'loop'       - the login keeps coming back to the same page
+    // Left out, it is worked out from what happened.
+    function failLoadingOverlay(kind) {
+        if (!loading || !document.getElementById(LOADING_OVERLAY_ID)) {
+            if (kind !== 'loop') {
+                return false;
+            }
+            // A loop is worth saying even when no panel was up.
+            if (!showLoadingOverlay('', { force: true })) return false;
+        }
+        if (loading.status === 'failed') {
+            return true;
+        }
+        if (!kind) {
+            kind = loading.clicked || document.readyState !== 'complete' ? 'noResponse' : 'notFound';
+        }
+        const name = waitingOnName();
+        clearClocks();
+        loading.status = 'failed';
+        stopAutomation();
+        console.log(`Oikotie: Stopping (${kind}) while waiting on ${name}`);
+
+        const titles = { noResponse: 'commonFailNoResponse', notFound: 'commonFailNotFound', loop: 'commonFailLoop' };
+        const bodies = { noResponse: 'commonFailNoResponseBody', notFound: 'commonFailNotFoundBody', loop: 'commonFailLoopBody' };
+
+        loading.host.style.pointerEvents = 'none';
+        loading.overlay.classList.add('quiet');
+        loading.card.setAttribute('role', 'alert');
+        loading.label.textContent = tr(titles[kind]).replace('{name}', name);
+        loading.card.querySelectorAll('.steps, .slow').forEach((node) => node.remove());
+
+        const body = document.createElement('p');
+        body.className = 'description';
+        body.textContent = tr(bodies[kind]).replace('{name}', name);
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'button';
+        close.textContent = tr('commonClose');
+        close.addEventListener('click', hideLoadingOverlay);
+        const report = document.createElement('a');
+        report.className = 'link';
+        report.href = REPORT_URL;
+        report.target = '_blank';
+        report.rel = 'noopener noreferrer';
+        report.textContent = tr('commonReportProblem');
+        actions.append(close, report);
+        if (kind === 'noResponse') {
+            report.remove();
+        }
+
+        loading.card.append(body, actions);
+        return true;
+    }
+
     function hideLoadingOverlay() {
+        clearClocks();
+        loading = null;
+        document.removeEventListener('keydown', onOverlayKey, true);
         return removeElementWithFade(LOADING_OVERLAY_ID);
     }
 
@@ -1127,6 +1442,11 @@
         appendShadowStyles,
         showLoadingOverlay,
         hideLoadingOverlay,
+        failLoadingOverlay,
+        markOverlayStepDone,
+        isAutomationPaused,
+        allowAutomatedClick,
+        stopAutomation,
         hideSchoolRequiredOverlay,
         showSchoolRequiredOverlay,
         showContinueHint,

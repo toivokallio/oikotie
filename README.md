@@ -69,6 +69,8 @@ Load `dist/chrome` via **Load unpacked** at `chrome://extensions/` with Develope
 
 These services change their markup without warning, which is by far the most likely way Oikotie breaks, so the tests drive a real Chrome against the real login pages. `npm test` runs the offline checks plus a live pass over every service; `npm run test:resilience` adds cold and warm sessions and a throttled connection. Set `CHROME_PATH` if Chrome isn't in the default location.
 
+`npm run test:guard` fakes the ways a login goes wrong (a slow page, a page that changed, MPASSid not answering, a login that loops, a school that rejects the password) and checks that Oikotie says what happened, stops clicking and gets out of the way.
+
 Tests stop at the password prompt — finishing a login needs real MPASSid credentials, so a fully rendered login form is the pass condition.
 
 ## Disclaimer
