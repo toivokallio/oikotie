@@ -26,49 +26,72 @@
     //
     // The overlays live inside shadow roots on pages we do not control, so they
     // cannot inherit anything and every value has to be restated. These mirror
-    // ui/brand.css; keeping them in one place is what stops the overlays
-    // drifting apart.
+    // ui/brand.css (rules in docs/DESIGN.md); change both together.
     //
     // "Oikotie Grotesk" is the brand face, registered on the page by
     // loadOverlayFont(). Until it arrives - or if it never does - the system
-    // stack takes over. Leaving out -apple-system there renders the overlays
-    // in a different fallback typeface from the popup on macOS.
+    // stack takes over.
     // ---------------------------------------------------------------------
 
     const OVERLAY_FONT_FAMILY = 'Oikotie Grotesk';
 
     const OVERLAY_TOKENS = [
-        `--oikotie-font: "${OVERLAY_FONT_FAMILY}", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;`,
-        '--oikotie-ink: #0f2e27;',
-        '--oikotie-ink-hover: #1a4038;',
-        '--oikotie-signal: #c6f24e;',
-        '--oikotie-text: #0f2e27;',
-        '--oikotie-muted: #4a5d57;',
-        '--oikotie-page: #f3f5f1;',
-        '--oikotie-raised: #ffffff;',
-        '--oikotie-border: #dce3de;',
-        '--oikotie-pending: #c3cfc9;',
-        '--oikotie-ring: rgba(15, 46, 39, 0.14);',
-        '--oikotie-scrim: rgba(15, 46, 39, 0.62);',
-        '--oikotie-radius-card: 20px;',
-        '--oikotie-radius-control: 12px;',
-        '--oikotie-shadow: 0 24px 60px rgba(4, 20, 16, 0.35);'
+        `--o-font: "${OVERLAY_FONT_FAMILY}", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;`,
+        '--o-panel: #ffffff;',
+        '--o-text: #0f2e27;',
+        '--o-muted: #4d6058;',
+        '--o-line: #d5ddd8;',
+        '--o-track: #e3e9e5;',
+        '--o-fill: #0f2e27;',
+        '--o-hover: rgba(15, 46, 39, 0.06);',
+        '--o-action: #0f2e27;',
+        '--o-action-hover: #1d4a40;',
+        '--o-action-text: #f4f6f3;',
+        '--o-focus: #0f2e27;',
+        '--o-veil: rgba(244, 246, 243, 0.72);',
+        '--o-shadow: 0 1px 2px rgba(15, 46, 39, 0.08), 0 12px 32px rgba(15, 46, 39, 0.14);',
+        '--o-ease: cubic-bezier(0.2, 0, 0, 1);'
+    ].join(' ');
+
+    const OVERLAY_DARK_TOKENS = [
+        '--o-panel: #1a362f;',
+        '--o-text: #e7eeea;',
+        '--o-muted: #9cb2a9;',
+        '--o-line: #2a4a42;',
+        '--o-track: #2a4a42;',
+        '--o-fill: #c6f24e;',
+        '--o-hover: rgba(231, 238, 234, 0.06);',
+        '--o-action: #c6f24e;',
+        '--o-action-hover: #d4f86e;',
+        '--o-action-text: #0f2e27;',
+        '--o-focus: #c6f24e;',
+        '--o-veil: rgba(11, 29, 25, 0.62);',
+        '--o-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.4);'
     ].join(' ');
 
     function overlayHostRule(zIndex, pointerEvents = 'auto') {
-        return `:host { all: initial; position: fixed; inset: 0; z-index: ${zIndex}; pointer-events: ${pointerEvents}; ${OVERLAY_TOKENS} }`;
+        return [
+            `:host { all: initial; position: fixed; inset: 0; z-index: ${zIndex}; pointer-events: ${pointerEvents}; ${OVERLAY_TOKENS} }`,
+            `@media (prefers-color-scheme: dark) { :host { ${OVERLAY_DARK_TOKENS} } }`
+        ].join('\n');
     }
 
-    // The scrim and card shared by every overlay. Anything specific to one
-    // overlay is appended after these.
+    // The veil and panel shared by every overlay. Anything specific to one
+    // overlay is appended after these. The veil only softens the page: it says
+    // "hands off for a moment" without hiding where you are.
     const OVERLAY_BASE_RULES = Object.freeze([
-        '.overlay { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--oikotie-scrim); box-sizing: border-box; }',
-        '.card { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; background: var(--oikotie-raised); color: var(--oikotie-text); border-radius: var(--oikotie-radius-card); box-shadow: var(--oikotie-shadow); font-family: var(--oikotie-font); text-align: center; -webkit-font-smoothing: antialiased; }',
-        '.title { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; color: var(--oikotie-text); }',
-        '.description { margin: 0; font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--oikotie-muted); }',
-        '.button { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 46px; padding: 0 16px; border: 0; border-radius: var(--oikotie-radius-control); background: var(--oikotie-ink); color: var(--oikotie-page); font-family: var(--oikotie-font); font-size: 15px; font-weight: 700; line-height: 1; cursor: pointer; transition: background-color 0.15s ease; }',
-        '.button:hover { background: var(--oikotie-ink-hover); }',
-        '.button:focus-visible { outline: 2px solid var(--oikotie-ink); outline-offset: 2px; }'
+        '.overlay { box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; width: 100vw; height: 100vh; padding: max(16px, 14vh) 16px 16px; background: var(--o-veil); }',
+        '.card { box-sizing: border-box; display: flex; flex-direction: column; width: min(360px, calc(100vw - 32px)); padding: 20px; border-radius: 16px; background: var(--o-panel); color: var(--o-text); box-shadow: var(--o-shadow); font-family: var(--o-font); font-size: 14px; line-height: 1.5; text-align: left; -webkit-font-smoothing: antialiased; animation: o-in 220ms var(--o-ease) both; }',
+        '.head { display: flex; align-items: center; gap: 12px; }',
+        '.head svg { display: block; flex: 0 0 auto; }',
+        '.title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: -0.005em; color: var(--o-text); }',
+        '.description { margin: 0; font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--o-muted); }',
+        '.button { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--o-action); color: var(--o-action-text); font-family: var(--o-font); font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color 160ms var(--o-ease); }',
+        '.button:hover { background: var(--o-action-hover); }',
+        '.button:focus-visible, .close-button:focus-visible { outline: 2px solid var(--o-focus); outline-offset: 2px; }',
+        '.card:focus { outline: none; }',
+        '@keyframes o-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }',
+        '@media (prefers-reduced-motion: reduce) { .card { animation: none; } }'
     ]);
 
     // Keyword weights for locating a service's MPASSid entry point when it has
@@ -755,17 +778,6 @@
         return svg;
     }
 
-    function createStrokeIcon(pathData, { size = 18, stroke = 'currentColor', strokeWidth = 2 } = {}) {
-        const svg = createSvg('svg', {
-            width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke,
-            'stroke-width': strokeWidth, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true'
-        });
-        for (const d of [].concat(pathData)) {
-            svg.appendChild(createSvg('path', { d }));
-        }
-        return svg;
-    }
-
     // Registers the brand face for the overlays. A FontFace added to the
     // document also applies inside shadow roots. The bytes come from the
     // background script (see getOverlayFont there) and are handed over as an
@@ -803,10 +815,23 @@
         } catch (e) {}
     }
 
+    // Material Symbols Rounded paths (Apache 2.0), as in ui/icons.js.
+    const ICON_PATHS = Object.freeze({
+        close: 'M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z',
+        arrow_forward: 'M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z',
+        ads_click: 'M480-640q-66 0-113 47t-47 113q0 45 22.5 83t62.5 59q16 8 22.5 23t-.5 30q-7 16-21.5 21.5T376-264q-61-28-98.5-85T240-480q0-100 70-170t170-70q74 0 133.5 41T700-571q6 15 0 30t-22 21q-15 6-30-.5T627-543q-20-44-59.5-70.5T480-640Zm0-160q-134 0-227 93t-93 227q0 124 81.5 214T444-162q16 2 26.5 13.5T480-120q0 17-11.5 28.5T441-81q-80-8-150-43.5T169-217q-52-57-80.5-130T60-480q0-83 31.5-156t85.5-127q54-54 127-85.5T460-880h20q166 0 286 116t134 282q2 17-10 29t-29 12q-17 0-28.5-11.5T817-481q-12-128-104.5-223.5T480-800Zm339 711L705-203l-36 109q-4 11-12.5 16.5T638-72q-10 0-19-6t-12-17l-88-292q-3-11 0-21.5t11-18.5q8-8 18.5-11t21.5 0l292 88q11 3 17 11.5t6 18.5q0 10-5.5 18.5T863-288l-109 36 114 114q11 11 11 28t-11 28l-21 21q-11 11-28 11t-28-11Z'
+    });
+
+    function createIcon(name, size = 20) {
+        const svg = createSvg('svg', { width: size, height: size, viewBox: '0 -960 960 960', 'aria-hidden': 'true', fill: 'currentColor' });
+        svg.appendChild(createSvg('path', { d: ICON_PATHS[name] }));
+        return svg;
+    }
+
     // Where the current page sits in the service -> MPASSid -> school login
     // route. Null when the service is unknown, in which case the overlay shows
-    // no trail rather than a wrong one.
-    function getLoginTrail(serviceId) {
+    // no trail rather than a wrong one. `forceStep` is for the preview page.
+    function getLoginTrail(serviceId, forceStep) {
         const host = (window.location.hostname || '').toLowerCase();
         const pageService = typeof services.getServiceForHost === 'function'
             ? services.getServiceForHost(host)
@@ -818,6 +843,9 @@
         } else if (pageService) {
             activeStep = 0;
         }
+        if (Number.isInteger(forceStep)) {
+            activeStep = forceStep;
+        }
 
         const service = (services.SERVICES || {})[serviceId] || pageService;
         if (!service) {
@@ -826,9 +854,22 @@
         return { activeStep, labels: [service.name, 'MPASSid', 'Koulu'] };
     }
 
+    function translateLater(node, key) {
+        // i18n.js is loaded ahead of this script in every content script.
+        if (typeof getLanguage === 'function' && typeof t === 'function') {
+            getLanguage().then((lang) => {
+                node.textContent = t(lang, key);
+            }).catch(() => {});
+        }
+    }
+
+    // The sign-in panel: the mark, one line saying what is happening, and the
+    // route as three steps. Past steps are filled, the current one fills
+    // slowly and settles, never loops: each hop is a fresh page, and a bar
+    // that starts over on every page would read as going backwards.
     // `serviceId` names the flow on pages that do not belong to a service
     // (MPASSid, the school login); on a service's own pages it is inferred.
-    function showLoadingOverlay(message, { id = LOADING_OVERLAY_ID, zIndex = 2147483646, serviceId = null } = {}) {
+    function showLoadingOverlay(message, { id = LOADING_OVERLAY_ID, zIndex = 2147483646, serviceId = null, previewStep } = {}) {
         try {
             const created = createShadowHost(id, { zIndex });
             if (!created) {
@@ -840,25 +881,17 @@
             appendShadowStyles(shadowRoot, [
                 overlayHostRule(zIndex),
                 ...OVERLAY_BASE_RULES,
-                '.card { width: min(380px, calc(100vw - 32px)); gap: 22px; padding: 24px 24px 26px; align-items: stretch; text-align: left; }',
-                '.card.compact { width: auto; padding: 20px 26px 20px 20px; }',
-                '.head { display: flex; align-items: center; gap: 12px; }',
-                '.head svg { display: block; flex: 0 0 auto; }',
-                '.trail { display: flex; align-items: flex-start; }',
-                '.step { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 8px; width: 76px; }',
-                '.dot { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--oikotie-raised); }',
-                '.done .dot { background: var(--oikotie-ink); }',
-                '.active .dot { border: 3px solid var(--oikotie-ink); }',
-                '.pending .dot { border: 2px solid var(--oikotie-pending); }',
-                '.step-label { max-width: 76px; overflow: hidden; color: var(--oikotie-text); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }',
-                '.pending .step-label { color: var(--oikotie-muted); font-weight: 600; }',
-                '.link { flex: 1; height: 3px; margin-top: 10px; border-radius: 2px; }',
-                '.link.done { background: var(--oikotie-ink); }',
-                '.link.next, .link.later { background-image: radial-gradient(circle, var(--dots) 1.5px, transparent 1.6px); background-size: 6px 3px; background-repeat: repeat-x; }',
-                '.link.next { --dots: #9db1aa; animation: oikotie-march 0.6s linear infinite; }',
-                '.link.later { --dots: var(--oikotie-pending); }',
-                '@keyframes oikotie-march { to { background-position: 6px 0; } }',
-                '@media (prefers-reduced-motion: reduce) { .link.next { animation: none; } }'
+                '.card { gap: 16px; }',
+                '.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }',
+                '.step { display: flex; min-width: 0; flex-direction: column; gap: 8px; }',
+                '.bar { position: relative; height: 4px; overflow: hidden; border-radius: 2px; background: var(--o-track); }',
+                '.bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--o-fill); transform-origin: left center; transform: scaleX(0); }',
+                '.done .bar::after { transform: none; }',
+                '.active .bar::after { animation: o-fill 4s cubic-bezier(0.1, 0.6, 0.2, 1) 120ms forwards; }',
+                '@keyframes o-fill { to { transform: scaleX(0.82); } }',
+                '.label { overflow: hidden; color: var(--o-muted); font-size: 12px; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }',
+                '.active .label { color: var(--o-text); }',
+                '@media (prefers-reduced-motion: reduce) { .active .bar::after { animation: none; transform: scaleX(0.5); } }'
             ]);
 
             const overlay = document.createElement('div');
@@ -869,51 +902,31 @@
 
             const head = document.createElement('div');
             head.className = 'head';
-            const label = document.createElement('div');
+            const label = document.createElement('p');
             label.className = 'title';
             label.textContent = message;
-            head.appendChild(createMarkSvg(32));
-            head.appendChild(label);
+            head.append(createMarkSvg(28), label);
             card.appendChild(head);
 
-            const trail = getLoginTrail(serviceId);
+            const trail = getLoginTrail(serviceId, previewStep);
             if (trail) {
                 const row = document.createElement('div');
-                row.className = 'trail';
-                row.setAttribute('aria-hidden', 'true');
+                row.className = 'steps';
                 trail.labels.forEach((text, index) => {
-                    if (index > 0) {
-                        const link = document.createElement('div');
-                        const linkIndex = index - 1;
-                        link.className = `link ${linkIndex < trail.activeStep ? 'done' : linkIndex === trail.activeStep ? 'next' : 'later'}`;
-                        row.appendChild(link);
-                    }
                     const state = index < trail.activeStep ? 'done' : index === trail.activeStep ? 'active' : 'pending';
                     const step = document.createElement('div');
                     step.className = `step ${state}`;
-                    const dot = document.createElement('div');
-                    dot.className = 'dot';
-                    if (state === 'done') {
-                        dot.appendChild(createStrokeIcon('m5 12 5 5 9-10', { size: 12, stroke: '#c6f24e', strokeWidth: 3.5 }));
-                    }
+                    if (state === 'active') step.setAttribute('aria-current', 'step');
+                    const bar = document.createElement('div');
+                    bar.className = 'bar';
                     const stepLabel = document.createElement('div');
-                    stepLabel.className = 'step-label';
+                    stepLabel.className = 'label';
                     stepLabel.textContent = text;
-                    step.appendChild(dot);
-                    step.appendChild(stepLabel);
+                    if (index === trail.labels.length - 1) translateLater(stepLabel, 'commonStepSchool');
+                    step.append(bar, stepLabel);
                     row.appendChild(step);
-
-                    // The last step is the only translated one; i18n.js is
-                    // loaded ahead of this script in every content script.
-                    if (index === trail.labels.length - 1 && typeof getLanguage === 'function') {
-                        getLanguage().then((lang) => {
-                            stepLabel.textContent = t(lang, 'commonStepSchool');
-                        }).catch(() => {});
-                    }
                 });
                 card.appendChild(row);
-            } else {
-                card.classList.add('compact');
             }
 
             overlay.appendChild(card);
@@ -945,41 +958,49 @@
             appendShadowStyles(shadowRoot, [
                 overlayHostRule(2147483647),
                 ...OVERLAY_BASE_RULES,
-                '.card { position: relative; width: min(380px, calc(100vw - 32px)); gap: 12px; padding: 28px 28px 24px; align-items: flex-start; text-align: left; }',
-                '.close-button { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 999px; background: transparent; color: var(--oikotie-muted); cursor: pointer; }',
-                '.close-button:hover { background: rgba(15, 46, 39, 0.06); color: var(--oikotie-text); }',
-                '.close-button:focus-visible { outline: 2px solid var(--oikotie-ink); outline-offset: 2px; }',
-                '.icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--oikotie-page); color: var(--oikotie-ink); }',
-                '.title { font-size: 19px; }',
-                '.button { margin-top: 8px; }'
+                '.card { position: relative; gap: 6px; padding: 20px 20px 20px; }',
+                '.head { padding-right: 32px; margin-bottom: 6px; }',
+                '.close-button { position: absolute; top: 12px; right: 12px; display: flex; width: 36px; height: 36px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--o-muted); cursor: pointer; }',
+                '.close-button:hover { background: var(--o-hover); color: var(--o-text); }',
+                '.button { align-self: flex-start; margin-top: 14px; }'
             ]);
 
             const overlay = document.createElement('div');
             overlay.className = 'overlay';
+            overlay.addEventListener('click', (event) => {
+                if (event.target === overlay) hideSchoolRequiredOverlay();
+            });
             const card = document.createElement('div');
             card.className = 'card';
+            card.setAttribute('role', 'dialog');
+            card.setAttribute('aria-modal', 'true');
+            card.tabIndex = -1;
+
             const closeButton = document.createElement('button');
             closeButton.type = 'button';
             closeButton.className = 'close-button';
             closeButton.setAttribute('aria-label', 'Close');
-            closeButton.appendChild(createStrokeIcon('M6 6l12 12M18 6 6 18', { strokeWidth: 2.2 }));
+            closeButton.appendChild(createIcon('close'));
             closeButton.addEventListener('click', hideSchoolRequiredOverlay);
-            const icon = document.createElement('div');
-            icon.className = 'icon';
-            icon.appendChild(createStrokeIcon(['M3 10 12 5l9 5-9 5-9-5Z', 'M7 12v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4'], { size: 22 }));
-            const title = document.createElement('div');
+
+            const head = document.createElement('div');
+            head.className = 'head';
+            const title = document.createElement('p');
             title.className = 'title';
             title.textContent = titleMessage;
-            const description = document.createElement('div');
+            head.append(createMarkSvg(28), title);
+            card.setAttribute('aria-label', titleMessage);
+
+            const description = document.createElement('p');
             description.className = 'description';
             description.textContent = descriptionMessage;
+
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'button';
             const buttonLabel = document.createElement('span');
             buttonLabel.textContent = actionLabel;
-            button.appendChild(buttonLabel);
-            button.appendChild(createStrokeIcon('M5 12h14M13 6l6 6-6 6', { size: 16, stroke: '#c6f24e', strokeWidth: 2.5 }));
+            button.append(buttonLabel, createIcon('arrow_forward', 18));
             button.addEventListener('click', () => {
                 try {
                     extensionApi.runtime.sendMessage({ action: 'openSetupPage' }, () => {
@@ -992,17 +1013,72 @@
                 }
             });
 
-            card.appendChild(closeButton);
-            card.appendChild(icon);
-            card.appendChild(title);
-            card.appendChild(description);
-            card.appendChild(button);
+            const onKey = (event) => {
+                if (event.key === 'Escape') {
+                    document.removeEventListener('keydown', onKey, true);
+                    hideSchoolRequiredOverlay();
+                }
+            };
+            document.addEventListener('keydown', onKey, true);
+
+            card.append(closeButton, head, description, button);
+            overlay.appendChild(card);
+            shadowRoot.appendChild(overlay);
+            document.documentElement.appendChild(host);
+            card.focus({ preventScroll: true });
+            return true;
+        } catch (error) {
+            console.error('Oikotie: Failed to show school-required overlay', error);
+            return false;
+        }
+    }
+
+    // On the school's login page Chrome holds back autofilled passwords until
+    // the page is used. This asks for one click or key press. It must not take
+    // that click itself, so the whole layer lets pointer events through, and
+    // it doesn't veil the page: the form is what the user is looking at.
+    function showContinueHint(titleMessage, detailMessage) {
+        try {
+            const created = createShadowHost(HINT_OVERLAY_ID, { zIndex: 2147483646, pointerEvents: 'none' });
+            if (!created) {
+                return false;
+            }
+            loadOverlayFont();
+
+            const { host, shadowRoot } = created;
+            appendShadowStyles(shadowRoot, [
+                overlayHostRule(2147483646, 'none'),
+                ...OVERLAY_BASE_RULES,
+                '.overlay { padding-top: 16px; background: transparent; }',
+                '.card { flex-direction: row; align-items: flex-start; gap: 12px; width: min(400px, calc(100vw - 32px)); padding: 14px 16px; }',
+                '.icon { display: flex; flex: 0 0 auto; width: 28px; height: 28px; align-items: center; justify-content: center; color: var(--o-text); }',
+                '.text { display: flex; min-width: 0; flex-direction: column; gap: 2px; }',
+                '.description { font-size: 13px; }'
+            ]);
+
+            const overlay = document.createElement('div');
+            overlay.className = 'overlay';
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.setAttribute('role', 'status');
+            const icon = document.createElement('div');
+            icon.className = 'icon';
+            icon.appendChild(createIcon('ads_click', 22));
+            const text = document.createElement('div');
+            text.className = 'text';
+            const title = document.createElement('p');
+            title.className = 'title';
+            title.textContent = titleMessage;
+            const detail = document.createElement('p');
+            detail.className = 'description';
+            detail.textContent = detailMessage;
+            text.append(title, detail);
+            card.append(icon, text);
             overlay.appendChild(card);
             shadowRoot.appendChild(overlay);
             document.documentElement.appendChild(host);
             return true;
-        } catch (error) {
-            console.error('Oikotie: Failed to show school-required overlay', error);
+        } catch (e) {
             return false;
         }
     }
@@ -1054,6 +1130,7 @@
         hideLoadingOverlay,
         hideSchoolRequiredOverlay,
         showSchoolRequiredOverlay,
+        showContinueHint,
         loadOverlayFont,
         createMarkSvg,
 

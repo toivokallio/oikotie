@@ -30,7 +30,16 @@
         lastError: null,
         getURL: (p) => new URL('/' + p.replace(/^\//, ''), location.origin).href,
         getManifest: () => ({ version: '3.1.0', optional_host_permissions: ['https://*/*'] }),
-        sendMessage(msg, cb) { if (msg?.action === 'openSetupPage') window.open('/ui/setup.html', '_blank'); cb && setTimeout(() => cb({ ok: true }), 0); return Promise.resolve({ ok: true }); },
+        sendMessage(msg, cb) {
+            if (msg?.action === 'getOverlayFont') {
+                fetch('/ui/fonts/schibsted-grotesk.woff2').then((r) => r.arrayBuffer()).then((buf) => {
+                    let bin = ''; const bytes = new Uint8Array(buf);
+                    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+                    cb && cb({ font: btoa(bin) });
+                });
+                return;
+            }
+            if (msg?.action === 'openSetupPage') window.open('/ui/setup.html', '_blank'); cb && setTimeout(() => cb({ ok: true }), 0); return Promise.resolve({ ok: true }); },
         openOptionsPage() { window.open('/ui/setup.html', '_blank'); return Promise.resolve(); }
     };
     globalThis.chrome = {

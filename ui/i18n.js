@@ -63,17 +63,17 @@ const translations = {
         popupFeedback: 'Give feedback',
 
         // Shared labels
-        commonLoggingInLabel: 'Logging in…',
+        commonLoggingInLabel: 'Signing you in',
         commonStepSchool: 'School',
 
         // MPASS page
-        mpassSchoolRequiredTitle: 'School selection required',
-        mpassSchoolRequiredDescription: 'Select a school in the extension settings so the login process can continue.',
+        mpassSchoolRequiredTitle: 'Choose your school first',
+        mpassSchoolRequiredDescription: 'Oikotie needs to know your school to pick it here.',
         mpassSchoolRequiredAction: 'Open settings',
 
         // ADFS page
-        adfsContinueTitle: 'Click anywhere or press any key to continue...',
-        adfsContinueDescription: 'Chrome protects autofilled passwords by not exposing them to the page until the login form is interacted with. Clicking anywhere or pressing any key lets the browser finish applying the saved credentials, so the extension can continue logging in.',
+        adfsContinueTitle: 'Click the page or press a key',
+        adfsContinueDescription: 'Your browser fills in the saved password only after you use the page.',
     },
     fi: {
         // Setup page
@@ -137,17 +137,17 @@ const translations = {
         popupFeedback: 'Anna palautetta',
 
         // Shared labels
-        commonLoggingInLabel: 'Kirjaudutaan…',
+        commonLoggingInLabel: 'Kirjaudutaan sisään',
         commonStepSchool: 'Koulu',
 
         // MPASS page
-        mpassSchoolRequiredTitle: 'Koulua ei ole valittu',
-        mpassSchoolRequiredDescription: 'Valitse koulu laajennuksen asetuksista jotta kirjautumisprosessi voi jatkua.',
+        mpassSchoolRequiredTitle: 'Valitse ensin koulusi',
+        mpassSchoolRequiredDescription: 'Oikotie tarvitsee koulusi, jotta se voi valita sen tässä.',
         mpassSchoolRequiredAction: 'Avaa asetukset',
 
         // ADFS page
-        adfsContinueTitle: 'Jatka klikkaamalla mistä tahansa tai painamalla mitä tahansa näppäintä...',
-        adfsContinueDescription: 'Chrome suojaa selaimen automaattisesti täyttämiä salasanoja eikä anna sivun nähdä niitä ennen kuin kirjautumislomaketta käytetään. Klikkaaminen tai näppäimen painaminen antaa selaimen viimeistellä tallennettujen tunnusten täyttämisen, jotta laajennus voi jatkaa kirjautumista.',
+        adfsContinueTitle: 'Klikkaa sivua tai paina näppäintä',
+        adfsContinueDescription: 'Selain täyttää tallennetun salasanan vasta, kun sivua on käytetty.',
     },
 };
 

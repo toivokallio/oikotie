@@ -6,159 +6,17 @@
 
     const browserApi = globalThis.browser || globalThis.chrome;
     const common = globalThis.OikotieContentCommon || {};
-    const createShadowHost = common.createShadowHost;
-    const appendShadowStyles = common.appendShadowStyles;
     const isVisible = common.isVisible;
     const showLoadingOverlay = common.showLoadingOverlay;
     const removeElementWithFade = common.removeElementWithFade;
     const HINT_OVERLAY_ID = common.HINT_OVERLAY_ID;
     const LOADING_OVERLAY_ID = common.LOADING_OVERLAY_ID;
     const isFirefoxLikeBrowser = /Firefox\//.test(navigator.userAgent || '');
-    const svgNamespace = 'http://www.w3.org/2000/svg';
 
-    function createSvgElement(tagName, attributes) {
-        const element = document.createElementNS(svgNamespace, tagName);
-        Object.entries(attributes || {}).forEach(([name, value]) => {
-            element.setAttribute(name, value);
-        });
-        return element;
-    }
-
-    function createAnimatedCircle({ strokeWidth, opacityValues, begin }) {
-        const circle = createSvgElement('circle', {
-            cx: '70',
-            cy: '70',
-            fill: 'none',
-            stroke: 'var(--oikotie-ink)',
-            'stroke-width': strokeWidth
-        });
-        circle.appendChild(createSvgElement('animate', {
-            attributeName: 'r',
-            values: '0;48',
-            dur: '1.8s',
-            begin,
-            repeatCount: 'indefinite',
-            calcMode: 'spline',
-            keySplines: '0.22 1 0.36 1'
-        }));
-        circle.appendChild(createSvgElement('animate', {
-            attributeName: 'opacity',
-            values: opacityValues,
-            dur: '1.8s',
-            begin,
-            repeatCount: 'indefinite',
-            calcMode: 'spline',
-            keySplines: '0.22 1 0.36 1'
-        }));
-        return circle;
-    }
-
-    function createCursorAnimationSvg() {
-        const svg = createSvgElement('svg', {
-            width: '104',
-            height: '104',
-            viewBox: '0 0 140 140',
-            xmlns: svgNamespace
-        });
-        svg.appendChild(createAnimatedCircle({
-            strokeWidth: '1.8',
-            opacityValues: '0.7;0',
-            begin: '0.85s'
-        }));
-        svg.appendChild(createAnimatedCircle({
-            strokeWidth: '1.2',
-            opacityValues: '0.42;0',
-            begin: '1.08s'
-        }));
-        svg.appendChild(createSvgElement('path', {
-            d: 'M70 70L70 112L80 102L86 118L92 115.5L86 100L99 100L70 70Z',
-            fill: 'var(--oikotie-signal)',
-            stroke: 'var(--oikotie-text)',
-            'stroke-width': '2',
-            'stroke-linejoin': 'round',
-            'stroke-linecap': 'round'
-        }));
-        return svg;
-    }
-
-    function showContinueHint(titleMessage, subtitleMessage) {
-        try {
-            const created = createShadowHost(HINT_OVERLAY_ID, {
-                zIndex: 2147483646,
-                pointerEvents: 'none'
-            });
-            if (!created) {
-                return;
-            }
-
-            const { host, shadowRoot } = created;
-            if (typeof common.loadOverlayFont === 'function') {
-                common.loadOverlayFont();
-            }
-            appendShadowStyles(shadowRoot, [
-                common.overlayHostRule(2147483646, 'none'),
-                ...common.OVERLAY_BASE_RULES,
-                '@keyframes clickCursor { 0%, 30% { transform: scale(1); } 45% { transform: scale(0.88); } 65%, 100% { transform: scale(1); } }',
-                '@keyframes fadeInScale { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }',
-                '.card { position: relative; gap: 14px; width: min(320px, calc(100vw - 32px)); padding: 22px 30px 26px; animation: fadeInScale 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }',
-                '.cursor-wrap { width: 104px; height: 104px; animation: clickCursor 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }',
-                '.cursor-wrap svg { display: block; width: 100%; height: 100%; }',
-                // One sentence of instruction rather than a heading, so it sits
-                // a step below the shared title weight.
-                '.title { max-width: 270px; font-size: 15px; font-weight: 500; line-height: 1.45; letter-spacing: 0.2px; }',
-                // Deliberately not a positioning context: the tooltip is sized
-                // and placed against the card instead. Anchored to this 18px
-                // button it hung off the card edge and covered the very
-                // sentence it was explaining.
-                '.info-wrap { position: static; display: inline-flex; align-items: center; margin-left: 5px; vertical-align: -3px; pointer-events: auto; }',
-                '.info-button { width: 18px; height: 18px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--oikotie-border); border-radius: 999px; background: var(--oikotie-raised); color: var(--oikotie-muted); font-family: var(--oikotie-font); font-size: 11px; font-weight: 700; line-height: 1; cursor: help; }',
-                '.info-button:hover { color: var(--oikotie-text); border-color: var(--oikotie-muted); }',
-                '.info-button:focus-visible { outline: 2px solid var(--oikotie-ink); outline-offset: 2px; }',
-                // A light panel, like every other surface in the extension. It
-                // used to be a dark tooltip, which was the only inverted
-                // surface anywhere and read as belonging to the host page.
-                '.tooltip { position: absolute; bottom: calc(100% + 10px); left: 0; right: 0; padding: 12px 14px; border: 1px solid var(--oikotie-border); border-radius: var(--oikotie-radius-control); background: var(--oikotie-raised); color: var(--oikotie-muted); font-family: var(--oikotie-font); font-size: 12.5px; font-weight: 400; line-height: 1.55; letter-spacing: 0; text-align: left; box-shadow: var(--oikotie-shadow); box-sizing: border-box; opacity: 0; transform: translateY(4px); transition: opacity 0.16s ease, transform 0.16s ease; pointer-events: none; visibility: hidden; }',
-                // Two stacked triangles so the arrow keeps the panel's border.
-                '.tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 7px solid transparent; border-top-color: var(--oikotie-border); }',
-                '.tooltip::before { content: ""; position: absolute; top: calc(100% - 1px); left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: var(--oikotie-raised); z-index: 1; }',
-                '.info-wrap:hover .tooltip, .info-wrap:focus-within .tooltip { opacity: 1; transform: translateY(0); visibility: visible; }',
-                '@media (prefers-reduced-motion: reduce) { .cursor-wrap { animation: none; } .card { animation: none; } }'
-            ]);
-
-            const overlay = document.createElement('div');
-            overlay.className = 'overlay';
-            const card = document.createElement('div');
-            card.className = 'card';
-            const cursorWrap = document.createElement('div');
-            cursorWrap.className = 'cursor-wrap';
-            cursorWrap.setAttribute('aria-hidden', 'true');
-            cursorWrap.appendChild(createCursorAnimationSvg());
-            const title = document.createElement('p');
-            title.className = 'title';
-            const titleText = document.createElement('span');
-            titleText.textContent = titleMessage;
-            const infoWrap = document.createElement('span');
-            infoWrap.className = 'info-wrap';
-            const tooltip = document.createElement('div');
-            tooltip.className = 'tooltip';
-            tooltip.setAttribute('role', 'tooltip');
-            tooltip.textContent = subtitleMessage;
-            const infoButton = document.createElement('button');
-            infoButton.type = 'button';
-            infoButton.className = 'info-button';
-            infoButton.setAttribute('aria-label', subtitleMessage);
-            infoButton.textContent = 'i';
-
-            infoWrap.appendChild(tooltip);
-            infoWrap.appendChild(infoButton);
-            title.appendChild(titleText);
-            title.appendChild(infoWrap);
-            card.appendChild(cursorWrap);
-            card.appendChild(title);
-            overlay.appendChild(card);
-            shadowRoot.appendChild(overlay);
-            document.documentElement.appendChild(host);
-        } catch (e) {}
+    function showContinueHint(titleMessage, detailMessage) {
+        if (typeof common.showContinueHint === 'function') {
+            common.showContinueHint(titleMessage, detailMessage);
+        }
     }
 
     async function isAutofillAutoContinueEnabled() {
