@@ -1,9 +1,11 @@
 # Oikotie design
 
 Oikotie is a small tool that should feel like a well-made one: quiet, exact,
-and finished in every state. The brand stays as it is (spruce, the lime signal,
-Schibsted Grotesk, the cut-corner O). What changed in the December 2026 refresh
-is how strictly it is applied.
+and finished in every state. The look is "paper": white surfaces, near-black
+ink and one spruce green accent. The brand marks stay as they were (the
+cut-corner O with its lime stroke, Schibsted Grotesk); lime lives only in the
+logo. Picked in December 2026 over a spruce-and-lime look and a system-font
+look.
 
 Every surface shares the tokens in [ui/brand.css](../ui/brand.css). The in-page
 overlays restate them in `OVERLAY_TOKENS` in
@@ -25,19 +27,20 @@ Each rule is checkable on a screenshot.
    13 label, 12 meta. Site: 56/40 hero, 32 section, 19 lede, 17 body, 14 meta.
 4. **Sentence case labels.** No small uppercase letter-spaced eyebrows, no
    "1 ·" step numbers in front of section titles.
-5. **One accent, two roles.** Spruce is the primary action on light surfaces;
-   lime is the primary action on spruce and the signal for "on" and "done"
-   (switch knobs, checks, the mark). Lime never sits on white as text or as a
-   thin line. Red only for errors, always with words.
+5. **Ink for actions, one green for state.** Primary buttons are near-black
+   ink (light ink in dark mode). Spruce green `#0f5a48` (`#4fb894` in dark) is
+   the only colour, and it means "on" or "done": switches, progress, focus,
+   the selected option. Lime appears only inside the logo. Red only for
+   errors, always with words.
    *(WCAG 2.2 1.4.11: 3:1 for controls; 1.4.3: 4.5:1 for text)*
-6. **Light and dark, following the device.** Dark is spruce-based and designed:
+6. **Light and dark, following the device.** Dark is a neutral near-black, designed:
    surfaces get lighter as they rise (page, raised, overlay). Both themes pass
    4.5:1 for text and 3:1 for borders and controls.
 7. **Flat.** No gradients, no tilted or 3D devices, no glow, no stacked cards.
    Hairlines separate rows; one border or one shadow per surface, never both.
    Real screenshots shown flat and at a size where they are readable.
-8. **One radius per component type.** 16 large surfaces and dialogs, 12 menus
-   and grouped lists, 10 buttons and inputs, full round for switches.
+8. **One radius per component type.** 14 large surfaces and dialogs, 10 menus
+   and grouped lists, 8 buttons and inputs, full round for switches.
 9. **Material Symbols Rounded, inline SVG.** No home-made icons and no emoji.
    Sizes 16, 20, 24. Brand marks (the O, GitHub, browser logos) are the only
    exceptions.
