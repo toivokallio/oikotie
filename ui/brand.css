@@ -353,3 +353,10 @@ a {
 :root[data-look="c"] .setup-title {
     letter-spacing: -0.01em;
 }
+
+/* The mark's spruce tile would sink into the dark page: lift it a step. */
+@media (prefers-color-scheme: dark) {
+    .mark rect {
+        fill: #1d4a40;
+    }
+}
