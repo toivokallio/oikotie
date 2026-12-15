@@ -57,9 +57,13 @@ npm run build:icons   # PNG icons from ui/icons/*.svg
 npm run build:store   # store screenshot, promo tile and marquee -> dist/store/{fi,en}/
 npm run build:tiles   # real login-page captures for the promo collage -> dist/store/tiles/
 npm test           # see below
+npm run preview    # every UI surface in a plain tab, extension APIs stubbed -> http://localhost:3123/
+npm run shots      # screenshots of every state, light and dark -> .scratch/shots/ (needs CHROME_PATH)
 ```
 
-The store listing images are a small [Remotion](https://www.remotion.dev/) project in `promo/`, kept separate so its dependencies stay out of the extension; run `npm install` there once. `npm run build:store` renders, for each language, the screenshot of the whole login flow (1280×800 for Chrome, 2400×1500 for AMO), the promo tile and the marquee. The flow is built from the captures in `promo/public/tiles/`: `npm run build:tiles` refreshes the login pages, and `dashboard.png`, the signed-in Kampus page it ends on, is captured by hand. `npm run studio` in `promo/` edits the layout and copy live.
+Design rules for the popup, settings, overlays, site and store art are in [docs/DESIGN.md](docs/DESIGN.md).
+
+The store listing images are a small [Remotion](https://www.remotion.dev/) project in `promo/`, kept separate so its dependencies stay out of the extension; run `npm install` there once. `npm run build:store` renders, for each language, four screenshots (1280×800 for Chrome, 2400×1500 for AMO), the promo tile and the marquee. They are built from the captures in `promo/public/tiles/`: `npm run build:tiles` refreshes the login pages; `dashboard.png`, the signed-in Kampus page, is captured by hand with the name replaced; `popup.png` and `popup-en.png` are the popup from `npm run preview`. `npm run studio` in `promo/` edits the layout and copy live.
 
 Load `dist/chrome` via **Load unpacked** at `chrome://extensions/` with Developer mode on. For Firefox, `npm run dev:firefox` opens a temporary profile with the extension loaded; `npm run lint:firefox` validates the build before an AMO upload.
 
