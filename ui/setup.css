@@ -6,6 +6,18 @@
     flex-direction: column;
 }
 
+/* Shown once the saved school is in place, so nothing moves under a finger.
+   The animation shows it after a second even if loading fails. */
+.loading .page,
+.loading .foot {
+    visibility: hidden;
+    animation: reveal 0s 1s forwards;
+}
+
+@keyframes reveal {
+    to { visibility: visible; }
+}
+
 /* ---- Top bar --------------------------------------------------------------- */
 
 .top {
@@ -464,6 +476,9 @@
 }
 
 .foot a {
+    display: inline-flex;
+    min-height: 28px;
+    align-items: center;
     color: var(--muted);
     text-decoration: none;
 }
@@ -472,6 +487,18 @@
     color: var(--text);
     text-decoration: underline;
     text-underline-offset: 2px;
+}
+
+/* A finger needs more than a line of 13px text. */
+@media (pointer: coarse), (max-width: 800px) {
+    .foot {
+        gap: 0 20px;
+        align-items: center;
+    }
+
+    .foot a {
+        min-height: 44px;
+    }
 }
 
 @media (max-width: 480px) {

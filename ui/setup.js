@@ -593,6 +593,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     let currentLang = await getLanguage();
     setRadioValue('lang', currentLang);
+    applyTranslations(currentLang);
 
     let storageResult = { schoolName: '', adfsDomain: '' };
     try {
@@ -614,8 +615,6 @@ document.addEventListener('DOMContentLoaded', async function () {
         selected: Boolean((storageResult.schoolName || '').trim())
     });
 
-    applyTranslations(currentLang);
-
     if (versionDisplay) {
         const version = extensionApi.runtime.getManifest()?.version || '';
         versionDisplay.textContent = version ? `Oikotie v${version}` : 'Oikotie';
@@ -623,6 +622,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // Initialize school selector
     const selector = await initSchoolSelector(() => currentLang);
+    document.body.classList.remove('loading');
     const knownSchools = new Map((selector?.schoolNames || []).map((name) => [normalizeSchoolSearchValue(name), name]));
 
     async function switchLanguage(lang) {

@@ -11,7 +11,7 @@
     align-items: center;
     gap: 10px;
     height: 52px;
-    padding: 0 8px 0 16px;
+    padding: 0 4px 0 16px;
 }
 
 .mark {
@@ -29,8 +29,8 @@
 
 .icon-button {
     display: grid;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     place-items: center;
     border: 0;
     border-radius: var(--radius-sm);
@@ -195,7 +195,7 @@
 
 .button-primary {
     display: inline-flex;
-    height: 40px;
+    height: 44px;
     align-items: center;
     justify-content: center;
     gap: 8px;

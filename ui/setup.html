@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="brand.css">
     <link rel="stylesheet" href="setup.css">
 </head>
-<body class="settings">
+<body class="settings loading">
     <header class="top">
         <div class="lockup">
             <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -25,7 +25,7 @@
 
     <main class="page">
         <h1 class="page-title" data-i18n="setupPageTitle">Asetukset</h1>
-        <p class="page-lede" data-i18n="setupBrandBody"></p>
+        <p class="page-lede" data-i18n="setupBrandBody">Valitse koulusi kerran. Oikotie klikkaa Kampuksen, Novan ja Studeon välivaiheet puolestasi.</p>
 
         <form id="setupForm" class="form" novalidate>
             <section class="section">
@@ -47,39 +47,39 @@
             </section>
 
             <fieldset class="section">
-                <legend class="section-title" data-i18n="setupNovaRoleLabel">Nova</legend>
-                <p class="section-hint" data-i18n="setupNovaRoleHint"></p>
+                <legend class="section-title" data-i18n="setupNovaRoleLabel">Kuka olet Novassa?</legend>
+                <p class="section-hint" data-i18n="setupNovaRoleHint">Nova kysyy tätä ennen kirjautumista. Oikotie vastaa puolestasi.</p>
                 <div class="choices">
                     <label class="choice">
                         <input type="radio" name="novaRole" value="student">
-                        <span class="choice-text"><span class="choice-title" data-i18n="setupNovaRoleStudent">Opiskelija</span><span class="choice-detail" data-i18n="setupNovaRoleStudentDetail"></span></span>
+                        <span class="choice-text"><span class="choice-title" data-i18n="setupNovaRoleStudent">Opiskelija</span><span class="choice-detail" data-i18n="setupNovaRoleStudentDetail">Lukio tai aikuisopiskelu</span></span>
                         <span class="choice-mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
                         <input type="radio" name="novaRole" value="pupil">
-                        <span class="choice-text"><span class="choice-title" data-i18n="setupNovaRolePupil">Oppilas</span><span class="choice-detail" data-i18n="setupNovaRolePupilDetail"></span></span>
+                        <span class="choice-text"><span class="choice-title" data-i18n="setupNovaRolePupil">Oppilas</span><span class="choice-detail" data-i18n="setupNovaRolePupilDetail">Alakoulu tai yläkoulu</span></span>
                         <span class="choice-mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
                         <input type="radio" name="novaRole" value="teacher">
-                        <span class="choice-text"><span class="choice-title" data-i18n="setupNovaRoleTeacher">Opettaja</span><span class="choice-detail" data-i18n="setupNovaRoleTeacherDetail"></span></span>
+                        <span class="choice-text"><span class="choice-title" data-i18n="setupNovaRoleTeacher">Opettaja</span><span class="choice-detail" data-i18n="setupNovaRoleTeacherDetail">Tai muu koulun henkilökunta</span></span>
                         <span class="choice-mark" aria-hidden="true"></span>
                     </label>
                 </div>
             </fieldset>
 
             <fieldset class="section">
-                <legend class="section-title" data-i18n="setupStudeoLevelLabel">Studeo</legend>
-                <p class="section-hint" data-i18n="setupStudeoLevelHint"></p>
+                <legend class="section-title" data-i18n="setupStudeoLevelLabel">Kouluasteesi Studeossa</legend>
+                <p class="section-hint" data-i18n="setupStudeoLevelHint">Studeo kysyy tätä matkalla MPASSidiin. Oikotie vastaa puolestasi.</p>
                 <div class="choices">
                     <label class="choice">
                         <input type="radio" name="studeoLevel" value="secondary">
-                        <span class="choice-text"><span class="choice-title" data-i18n="setupStudeoLevelSecondary">Yläkoulu tai lukio</span><span class="choice-detail" data-i18n="setupStudeoLevelSecondaryDetail"></span></span>
+                        <span class="choice-text"><span class="choice-title" data-i18n="setupStudeoLevelSecondary">Yläkoulu tai lukio</span><span class="choice-detail" data-i18n="setupStudeoLevelSecondaryDetail">Luokat 7–9 ja lukio</span></span>
                         <span class="choice-mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
                         <input type="radio" name="studeoLevel" value="elementary">
-                        <span class="choice-text"><span class="choice-title" data-i18n="setupStudeoLevelElementary">Alakoulu</span><span class="choice-detail" data-i18n="setupStudeoLevelElementaryDetail"></span></span>
+                        <span class="choice-text"><span class="choice-title" data-i18n="setupStudeoLevelElementary">Alakoulu</span><span class="choice-detail" data-i18n="setupStudeoLevelElementaryDetail">Luokat 1–6</span></span>
                         <span class="choice-mark" aria-hidden="true"></span>
                     </label>
                 </div>
@@ -96,7 +96,7 @@
 
         <p class="privacy">
             <svg data-icon="lock"></svg>
-            <span data-i18n="setupPasswordNote"></span>
+            <span data-i18n="setupPasswordNote">Oikotie ei koskaan käsittele salasanaasi. Se käyttää selaimen omaa automaattista täyttöä.</span>
         </p>
     </main>
 

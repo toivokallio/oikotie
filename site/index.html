@@ -94,7 +94,7 @@
 
         /* TEMPORARY: looks B and C, see ui/brand.css. */
         :root[data-look="b"] { --page: #fff; --raised: #fff; --sunken: #f2f3f1; --text: #141a18; --muted: #5a625f; --line: #dfe2e0; --line-soft: #eceeed; --action: #141a18; --action-hover: #2b3330; --action-text: #fff; --fill: #0f5a48; --track: #eceeed; --focus: #0f5a48; }
-        :root[data-look="c"] { --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; --page: #f2f2f4; --raised: #fff; --sunken: #e8e8ec; --text: #1c1c1e; --muted: #6b6b70; --line: #dcdce0; --line-soft: #e9e9ec; --action: #145c4b; --action-hover: #0f4a3c; --action-text: #fff; --fill: #1f8a6d; --track: #e9e9ec; --focus: #1f8a6d; }
+        :root[data-look="c"] { --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; --page: #f2f2f4; --raised: #fff; --sunken: #e8e8ec; --text: #1c1c1e; --muted: #64646a; --line: #dcdce0; --line-soft: #e9e9ec; --action: #145c4b; --action-hover: #0f4a3c; --action-text: #fff; --fill: #1f8a6d; --track: #e9e9ec; --focus: #1f8a6d; }
         @media (prefers-color-scheme: dark) {
             :root[data-look="b"] { --page: #121413; --raised: #181b1a; --sunken: #0d0f0e; --text: #eceeed; --muted: #9aa29f; --line: #2c3130; --line-soft: #222625; --action: #eceeed; --action-hover: #fff; --action-text: #121413; --fill: #4fb894; --track: #2c3130; --focus: #4fb894; }
             :root[data-look="c"] { --page: #1c1c1e; --raised: #2c2c2e; --sunken: #161618; --text: #f2f2f7; --muted: #a1a1a6; --line: #3a3a3c; --line-soft: #333336; --action: #34b48f; --action-hover: #45c49e; --action-text: #0b1f1a; --fill: #34b48f; --track: #48484a; --focus: #34b48f; }
@@ -248,6 +248,7 @@
 
 
         .source { margin-top: 16px; font-size: 16px; font-weight: 500; }
+        .source a, footer nav a { display: inline-flex; min-height: 28px; align-items: center; }
         .source a { text-underline-offset: 3px; }
         footer { margin-top: 112px; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
         .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
@@ -262,7 +263,7 @@
             .columns { grid-template-columns: 1fr; gap: 24px; }
             .block { padding-top: 72px; }
             .window { border-radius: 12px; }
-            .window-bar { height: 36px; }
+            .window-bar { height: 42px; }
             .address { height: 24px; font-size: 12px; }
             .panel { top: 8%; padding: 12px 14px; transform-origin: top center; }
             .panel-head { gap: 8px; font-size: 13px; }
@@ -293,6 +294,11 @@
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { transition-duration: 0.01ms !important; }
+        }
+
+        /* A finger needs more than one line of text. */
+        @media (pointer: coarse) {
+            .source a, footer nav a, .nav .lockup, .lang button { min-height: 44px; }
         }
     </style>
 </head>
