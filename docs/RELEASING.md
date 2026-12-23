@@ -42,7 +42,8 @@ and `npm run build:store` renders the images into `dist/store/{fi,en}/`.
   alone. `--images` replaces them, deleting the ones on the page.
 - **Chrome:** no API for the page. Paste the description and upload the
   440x280 tile and the 1400x560 marquee in the dashboard. The one screenshot
-  is the original image already on the page; keep it. The name and short description come from the package.
+  is the original tilted-panel image, in the version with a made-up name and
+  school. The name and short description come from the package.
 
 ## Before a release, in real browsers
 
