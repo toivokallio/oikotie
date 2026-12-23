@@ -24,7 +24,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     const settings = await loadSettings();
     const hasSchool = Boolean((settings.schoolName || '').trim());
     setupState.hidden = hasSchool;
-    readyState.hidden = !hasSchool;
+
+    // Without site access nothing works, so "Oikotie on päällä" would be a lie.
+    let missingSites = [];
+    async function renderAccess() {
+        missingSites = hasSchool ? await siteAccess.missing(settings.adfsDomain) : [];
+        el('accessState').hidden = !missingSites.length;
+        readyState.hidden = !hasSchool || missingSites.length > 0;
+    }
+    await renderAccess();
+    siteAccess.onChange(renderAccess);
+    el('allowAccess').addEventListener('click', async () => {
+        await siteAccess.request(missingSites);
+        await renderAccess();
+    });
 
     toggle.checked = settings.autoLoginEnabled;
     autofillToggle.checked = settings.autoFillCredentialsEnabled;

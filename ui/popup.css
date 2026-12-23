@@ -245,6 +245,7 @@
 }
 
 .setup-body {
+    text-wrap: balance;
     color: var(--muted);
     font-size: 14px;
     line-height: 1.5;

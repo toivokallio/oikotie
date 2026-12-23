@@ -94,6 +94,25 @@ async function syncAdfsContentScript() {
     }]);
 }
 
+// Without access to the login sites nothing can show on the pages themselves,
+// so the toolbar icon carries a mark; the popup says what to do.
+async function updateAccessBadge() {
+    const origins = [...(extensionApi.runtime.getManifest().host_permissions || [])];
+    const { adfsDomain } = await extensionApi.storage.sync.get({ adfsDomain: '' });
+    if (adfsDomain) origins.push(getAdfsPattern(adfsDomain));
+    const allowed = await extensionApi.permissions.contains({ origins });
+    await extensionApi.action.setBadgeBackgroundColor({ color: '#a12020' });
+    await extensionApi.action.setBadgeText({ text: allowed ? '' : '!' });
+}
+
+function onAccessChange() {
+    runSync('permissions');
+    updateAccessBadge().catch((error) => console.error('Oikotie: could not update the badge', error));
+}
+
+extensionApi.permissions.onAdded.addListener(onAccessChange);
+extensionApi.permissions.onRemoved.addListener(onAccessChange);
+
 function runSync(context) {
     syncAdfsContentScript().catch((error) => {
         console.error(`Oikotie: Failed to sync ADFS content script (${context})`, error);
@@ -101,7 +120,7 @@ function runSync(context) {
 }
 
 extensionApi.runtime.onInstalled.addListener((details) => {
-    runSync('onInstalled');
+    onAccessChange();
 
     if (details.reason === 'install') {
         openSetupPage().catch((error) => {
@@ -111,7 +130,7 @@ extensionApi.runtime.onInstalled.addListener((details) => {
 });
 
 if (extensionApi.runtime.onStartup) {
-    extensionApi.runtime.onStartup.addListener(() => runSync('onStartup'));
+    extensionApi.runtime.onStartup.addListener(onAccessChange);
 }
 
 if (extensionApi.storage?.onChanged) {

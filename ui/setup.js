@@ -225,12 +225,16 @@ function setDomainFieldVisible(domainInput, visible) {
     }
 }
 
+// Login sites the browser keeps Oikotie off. Known before Save is pressed,
+// because nothing can be awaited between the click and the question.
+let missingSites = [];
+
 // Says beforehand that Save brings up the browser's own permission question,
 // only when it really will.
 async function updatePermissionHint(domainInput, domain) {
     const hint = document.getElementById('permissionHint');
-    hint.hidden = true;
-    if (!domain) return;
+    hint.hidden = !missingSites.length;
+    if (!domain || missingSites.length) return;
 
     const optionalOrigins = extensionApi.runtime.getManifest()?.optional_host_permissions || [];
     if (!optionalOrigins.includes('https://*/adfs/ls/*')) return;
@@ -283,24 +287,17 @@ function applySchoolDomainRules(schoolName, domainInput, { selected = false } = 
     return false;
 }
 
-async function ensureAdfsPermission(domain) {
+async function ensurePermissions(domain) {
+    const origins = [...missingSites];
     const optionalOrigins = extensionApi.runtime.getManifest()?.optional_host_permissions || [];
     const supportsOptionalAdfs = optionalOrigins.includes('https://*/adfs/ls/*');
 
-    if (!supportsOptionalAdfs || !extensionApi.permissions?.request) {
-        return true;
+    if (domain && supportsOptionalAdfs) {
+        origins.push(getAdfsPattern(domain));
     }
-
-    const pattern = getAdfsPattern(domain);
-    try {
-        // Firefox/Zen requires permissions.request() to stay directly tied to
-        // the Save click. A permissions.contains() await before this can cause
-        // the prompt to fail without appearing.
-        return await extensionApi.permissions.request({ origins: [pattern] });
-    } catch (error) {
-        console.error('Oikotie: Failed to request ADFS permission', error);
-        return false;
-    }
+    const granted = await siteAccess.request(origins);
+    if (granted) missingSites = [];
+    return granted;
 }
 
 function buildSchoolNamesFromMpassGroups(groups) {
@@ -625,6 +622,12 @@ document.addEventListener('DOMContentLoaded', async function () {
         console.error('Error loading settings:', e);
     }
 
+    missingSites = await siteAccess.missing();
+    siteAccess.onChange(async () => {
+        missingSites = await siteAccess.missing();
+        updatePermissionHint(domainInput, domainInput.dataset.lockedDomain || '');
+    });
+
     await initPreconfiguredSchoolDomains();
     applySchoolDomainRules(storageResult.schoolName, domainInput, {
         selected: Boolean((storageResult.schoolName || '').trim())
@@ -684,13 +687,10 @@ document.addEventListener('DOMContentLoaded', async function () {
         hideFormError();
         saveBtn.disabled = true;
         try {
-            if (schoolSupported) {
-                const granted = await ensureAdfsPermission(domain);
-                if (!granted) {
-                    showFormError(t(currentLang, 'setupPermissionRequired'));
-                    saveBtn.disabled = false;
-                    return;
-                }
+            if (!await ensurePermissions(domain)) {
+                showFormError(t(currentLang, 'setupPermissionRequired'));
+                saveBtn.disabled = false;
+                return;
             }
 
             await extensionApi.storage.sync.set({

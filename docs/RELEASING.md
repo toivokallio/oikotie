@@ -43,3 +43,10 @@ and `npm run build:store` renders the images into `dist/store/{fi,en}/`.
 - **Chrome:** no API for the page. Paste the description and upload the
   1280x800 screenshots, the 440x280 tile and the 1400x560 marquee in the
   dashboard. The name and short description come from the package.
+
+## Before a release, in a real Firefox
+
+The login tests run in Chrome. `FIREFOX_PATH=/path/to/firefox npm run test:firefox`
+checks what only Firefox does: it can drop Oikotie's access to the login sites.
+The toolbar icon then shows "!", the popup asks for permission, and one press
+brings it back. The test also runs Nova up to the school's login page.

@@ -31,6 +31,13 @@
         </button>
     </section>
 
+    <!-- The browser won't let Oikotie run on the login sites. -->
+    <section class="setup" id="accessState" hidden>
+        <h2 class="setup-title" data-i18n="popupAccessTitle">Oikotie tarvitsee luvan</h2>
+        <p class="setup-body" data-i18n="popupAccessBody">Selain ei nyt päästä Oikotietä kirjautumissivuille. Paina nappia ja valitse Salli.</p>
+        <button type="button" class="button-primary" id="allowAccess" data-i18n="popupAccessAction">Anna lupa</button>
+    </section>
+
     <main id="readyState" hidden>
         <section class="status">
             <label class="status-row">
@@ -70,6 +77,7 @@
 
     <script src="../scripts/services.js"></script>
     <script src="i18n.js"></script>
+    <script src="permissions.js"></script>
     <script src="icons.js"></script>
     <script src="popup.js"></script>
 </body>

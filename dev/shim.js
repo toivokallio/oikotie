@@ -28,7 +28,7 @@
     const runtime = {
         lastError: null,
         getURL: (p) => new URL('/' + p.replace(/^\//, ''), location.origin).href,
-        getManifest: () => ({ version: '3.2', optional_host_permissions: ['https://*/adfs/ls/*'] }),
+        getManifest: () => ({ version: '3.2', host_permissions: ['https://nova.otava.fi/*'], optional_host_permissions: ['https://*/adfs/ls/*'] }),
         sendMessage(msg, cb) {
             if (msg?.action === 'getOverlayFont') {
                 fetch('/ui/fonts/schibsted-grotesk.woff2').then((r) => r.arrayBuffer()).then((buf) => {
@@ -44,7 +44,11 @@
     globalThis.chrome = {
         storage: { sync: area('sync'), local: area('local'), onChanged: { addListener: (fn) => listeners.push(fn), removeListener() {} } },
         runtime,
-        permissions: { request: async () => true, contains: async () => Boolean(load().sync.adfsDomain) },
+        permissions: {
+            request: async () => { const s = load(); s.sync.noAccess = false; save(s); return true; },
+            // state.noAccess: the browser keeps Oikotie off the login sites
+            contains: async ({ origins }) => origins.every((o) => o.includes('/adfs/')) ? Boolean(load().sync.adfsDomain) : !load().sync.noAccess
+        },
         tabs: { create: async ({ url }) => window.open(url, '_blank'), query: async () => [] }
     };
 })();

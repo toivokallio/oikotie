@@ -21,6 +21,7 @@ const shots = [
     ['popup', 'popup-paused', 'Popup, paused', '/ui/popup.html' + q({ ...school, autoLoginEnabled: false }), 360, 600, { clip: 'body' }],
     ['popup', 'popup-unsupported', 'Popup, unsupported school', '/ui/popup.html' + q({ schoolName: 'Kauniaisten lukio', adfsDomain: '', schoolSupported: false }), 360, 600, { clip: 'body' }],
     ['popup', 'popup-en-longname', 'Popup, English and a long school name', '/ui/popup.html' + q({ ...school, language: 'en', schoolName: 'Helsingin kaupungin Aleksis Kiven peruskoulu ja lukio' }), 360, 600, { clip: 'body' }],
+    ['popup', 'popup-no-access', 'Popup, the browser blocks the login sites', '/ui/popup.html' + q({ ...school, noAccess: true }), 360, 600, { clip: 'body' }],
     ['popup', 'popup-info', 'Popup, explanation open', '/ui/popup.html' + q(school), 360, 600, { clip: 'body', hover: '#autofillInfo button' }],
     ['popup', 'popup-info-en', 'Popup, explanation open, English', '/ui/popup.html' + q({ ...school, language: 'en' }), 360, 600, { clip: 'body', hover: '#autofillInfo button' }],
     ['setup', 'setup-first-desktop', 'Settings, first run', '/ui/setup.html' + q({}), 1280, 820, { full: true }],

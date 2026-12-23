@@ -186,6 +186,10 @@ async function releaseFirefox(notes) {
 async function updateFirefoxListing() {
     const text = (lang) => readFileSync(join(root, `docs/store/description.${lang}.txt`), 'utf8').trim();
     await amo('', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        // Most users are Finnish: anyone whose browser isn't in English or
+        // Finnish gets the Finnish page too.
+        default_locale: 'fi',
+        name: { fi: 'Oikotie', 'en-US': 'Oikotie' },
         summary: { fi: SUMMARY.fi, 'en-US': SUMMARY.en },
         description: { fi: text('fi'), 'en-US': text('en') }
     }) });
