@@ -28,6 +28,8 @@ const shots = [
     ['setup', 'setup-first-phone', 'Settings, narrow window', '/ui/setup.html' + q({}), 390, 844, { full: true }],
     ['setup', 'setup-search-desktop', 'Settings, searching for a school', '/ui/setup.html' + q({}), 1280, 820, { type: ['#schoolSearch', 'otan'] }],
     ['setup', 'setup-supported-desktop', 'Settings, supported school picked', '/ui/setup.html' + q({}), 1280, 820, { full: true, type: ['#schoolSearch', 'Otaniemen lukio'], pick: true }],
+    ['setup', 'setup-just-saved-desktop', 'Settings, just saved', '/ui/setup.html' + q(school), 1280, 820, { full: true, click: '#saveBtn' }],
+    ['setup', 'setup-just-saved-phone', 'Settings, just saved, narrow window', '/ui/setup.html' + q(school), 390, 844, { full: true, click: '#saveBtn' }],
     ['setup', 'setup-unsupported-desktop', 'Settings, unsupported school', '/ui/setup.html' + q({}), 1280, 820, { full: true, type: ['#schoolSearch', 'Kauniaisten lukio'], pick: true }],
     ['overlay', 'overlay-loading-0', 'Signing in, step 1', '/dev/overlay.html?kind=loading&step=0', 800, 560],
     ['overlay', 'overlay-loading-2', 'Signing in, school login', '/dev/overlay.html?kind=loading&step=2', 800, 560],
@@ -65,6 +67,7 @@ for (const [group, name, , path, width, height, opts = {}] of shots) {
             await new Promise((r) => setTimeout(r, 400));
             if (opts.pick) { await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await new Promise((r) => setTimeout(r, 300)); }
         }
+        if (opts.click) await page.click(opts.click);
         if (opts.hover) await page.hover(opts.hover);
         await new Promise((r) => setTimeout(r, 500));
         const file = `${out}/${name}-${theme}.png`;

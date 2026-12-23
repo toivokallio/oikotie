@@ -1,18 +1,8 @@
 // Setup page – user enters their municipality's ADFS domain and selects school
 // Uses extensionApi from i18n.js (loaded first)
 
-async function closeSetupTab() {
-    try {
-        window.close();
-    } catch (e) {}
-
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    if (!window.closed && !document.hidden) {
-        throw new Error('Window did not close');
-    }
-}
-
-// Saving turns the button into its own confirmation, then the tab closes.
+// Saving turns the button into its own confirmation, with a line beside it
+// saying the tab can be closed. Both stay until something is changed.
 function showSaved(button, message) {
     button.classList.add('is-saved');
     const label = button.querySelector('.save-label');
@@ -398,6 +388,7 @@ async function initSchoolSelector(getCurrentLang) {
         updateUnsupportedSchoolMessage(schoolName, unsupportedSchoolMessage, getCurrentLang(), { selected: true });
         hideErrorMessage();
         setOpen(false);
+        searchInput.dispatchEvent(new Event('schoolpicked', { bubbles: true }));
     }
 
     function clearDropdown() {
@@ -598,6 +589,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     const form = document.getElementById('setupForm');
     const saveBtn = document.getElementById('saveBtn');
     const successMsg = document.getElementById('successMsg');
+    const savedNote = document.getElementById('savedNote');
     const versionDisplay = document.getElementById('versionDisplay');
     const services = globalThis.OikotieServices || {};
 
@@ -610,6 +602,15 @@ document.addEventListener('DOMContentLoaded', async function () {
         successMsg.classList.remove('show');
         successMsg.textContent = '';
     }
+
+    function markUnsaved() {
+        if (!saveBtn.classList.contains('is-saved')) return;
+        resetSaved(saveBtn, t(currentLang, 'setupSaveBtn'));
+        savedNote.textContent = '';
+    }
+
+    form.addEventListener('input', markUnsaved);
+    form.addEventListener('schoolpicked', markUnsaved);
 
     let currentLang = await getLanguage();
     setRadioValue('lang', currentLang);
@@ -653,6 +654,10 @@ document.addEventListener('DOMContentLoaded', async function () {
             console.error('Error saving language:', e);
         }
         applyTranslations(currentLang);
+        if (saveBtn.classList.contains('is-saved')) {
+            showSaved(saveBtn, t(currentLang, 'setupSuccessMsg'));
+            savedNote.textContent = t(currentLang, 'setupSavedNote');
+        }
         updateUnsupportedSchoolMessage(
             schoolNameHidden.value,
             document.getElementById('unsupportedSchoolMessage'),
@@ -687,6 +692,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
 
         hideFormError();
+        markUnsaved();
         saveBtn.disabled = true;
         try {
             if (schoolSupported) {
@@ -711,16 +717,8 @@ document.addEventListener('DOMContentLoaded', async function () {
                 // storage.onChanged in the background script covers this as a fallback.
             }
             showSaved(saveBtn, t(currentLang, 'setupSuccessMsg'));
-            setTimeout(() => {
-                closeSetupTab().catch(() => {
-                    // Opened as a normal tab the page can't close itself; it
-                    // stays, with the saved state shown on the button.
-                    setTimeout(() => {
-                        resetSaved(saveBtn, t(currentLang, 'setupSaveBtn'));
-                        saveBtn.disabled = false;
-                    }, 1200);
-                });
-            }, 900);
+            savedNote.textContent = t(currentLang, 'setupSavedNote');
+            saveBtn.disabled = false;
         } catch (err) {
             console.error('Error saving:', err);
             showFormError(t(currentLang, 'setupSaveError'));

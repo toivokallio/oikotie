@@ -435,6 +435,16 @@
     cursor: default;
 }
 
+.saved-note {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.saved-note:empty {
+    display: none;
+}
+
 .saved-icon {
     display: none;
     color: var(--action-icon);
