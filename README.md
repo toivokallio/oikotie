@@ -53,6 +53,7 @@ It asks for access to the login pages of the supported services, plus the one sc
 npm install
 npm run build      # -> dist/chrome/ and dist/firefox/
 npm run package    # -> dist/releases/*.zip
+npm run release    # check, test and package; add -- --publish to submit to both stores
 npm run build:icons   # PNG icons from ui/icons/*.svg
 npm run build:store   # store screenshot, promo tile and marquee -> dist/store/{fi,en}/
 npm run build:tiles   # real login-page captures for the promo collage -> dist/store/tiles/
@@ -60,6 +61,8 @@ npm test           # see below
 npm run preview    # every UI surface in a plain tab, extension APIs stubbed -> http://localhost:3123/
 npm run shots      # screenshots of every state, light and dark -> .scratch/shots/ (needs CHROME_PATH)
 ```
+
+Releasing is one command, described in [docs/RELEASING.md](docs/RELEASING.md).
 
 Design rules for the popup, settings, overlays, site and store art are in [docs/DESIGN.md](docs/DESIGN.md).
 

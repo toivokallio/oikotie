@@ -1,4 +1,4 @@
-# Store listing copy — Oikotie v3.1
+# Store listing copy — Oikotie
 
 Copy for the Chrome Web Store and Firefox Add-ons (AMO) listings. Keep this in
 sync with the manifest and README when the extension changes.
@@ -112,6 +112,10 @@ Jos koulullesi ei vielä ole täyttä tukea, Oikotie vie sinut silti koulusi kir
 
 ---
 
+Release notes from 3.2 on live in [release-notes.json](release-notes.json), which `npm run release` sends to AMO.
+
+---
+
 ## Release notes — v3.1
 
 **English**
@@ -187,7 +191,7 @@ Certify: does not sell data · does not use data for unrelated purposes · does 
 - **Categories:** Other. (Not Privacy & Security — it isn't a privacy tool, and reviewers dislike category padding.)
 - **Email:** leave empty; the Google Forms handle support and a listed address attracts spam.
 - **Description markup:** AMO accepts `<b> <i> <a> <ul> <ol> <li>` — use them for the headings and lists; plain Markdown is not rendered.
-- **Release notes:** the English notes for the current version above, without any Chrome re-approval paragraph — Firefox grants new host permissions on update without disabling the add-on.
+- **Release notes:** sent by `npm run release` from [release-notes.json](release-notes.json), without any Chrome re-approval paragraph — Firefox grants new host permissions on update without disabling the add-on.
 - **Support site:** https://github.com/toivokallio/oikotie/issues
 - **Homepage:** https://github.com/toivokallio/oikotie
 - **License:** GNU General Public License v3.0

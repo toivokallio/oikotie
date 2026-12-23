@@ -1,0 +1,40 @@
+# Releasing Oikotie
+
+1. Raise `version` in `manifests/base.json` (and in `package.json`).
+2. Add English and Finnish notes for it to `docs/release-notes.json`.
+3. Run `npm run release`. It builds, tests, lints and packages, and uploads
+   nothing. Merge to `main` when it passes.
+4. On `main`, run `npm run release -- --publish`. It repeats the checks and
+   submits the version to the Chrome Web Store and Firefox Add-ons.
+5. `npm run release -- --status` shows how far the reviews are. Each store
+   publishes the update by itself once it is approved.
+
+If one store fails, fix the cause and run step 4 again: a version already
+submitted to a store is skipped there.
+
+## Keys, once
+
+The script reads these from the environment, or from a `KEY=value` file named
+in `OIKOTIE_KEYS`. Never commit them.
+
+**Firefox** (`AMO_API_KEY`, `AMO_API_SECRET`): generate credentials at
+https://addons.mozilla.org/developers/addon/api/key/. The key is the "JWT
+issuer", the secret is the "JWT secret".
+
+**Chrome** (`CWS_PUBLISHER_ID`, `CWS_SERVICE_ACCOUNT_JSON`):
+
+1. In a Google Cloud project, turn on the Chrome Web Store API:
+   https://console.cloud.google.com/apis/library/chromewebstore.googleapis.com
+2. Create a service account, with no roles:
+   https://console.cloud.google.com/iam-admin/serviceaccounts. Under its Keys
+   tab, add a JSON key. The whole file is `CWS_SERVICE_ACCOUNT_JSON`.
+3. In the developer dashboard, https://chrome.google.com/webstore/devconsole,
+   add the service account's email address under Account. The publisher ID is
+   on the Publisher > Settings page.
+
+## Store images
+
+`npm run build:store` renders them into `dist/store/{fi,en}/`. On Firefox,
+`npm run release -- --publish --images` replaces the screenshots. Chrome has
+no API for images: upload the 1280x800 screenshots, the 440x280 tile and the
+1400x560 marquee in the dashboard.

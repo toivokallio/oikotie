@@ -28,7 +28,7 @@
     const runtime = {
         lastError: null,
         getURL: (p) => new URL('/' + p.replace(/^\//, ''), location.origin).href,
-        getManifest: () => ({ version: '3.1.0', optional_host_permissions: ['https://*/*'] }),
+        getManifest: () => ({ version: '3.2', optional_host_permissions: ['https://*/*'] }),
         sendMessage(msg, cb) {
             if (msg?.action === 'getOverlayFont') {
                 fetch('/ui/fonts/schibsted-grotesk.woff2').then((r) => r.arrayBuffer()).then((buf) => {
