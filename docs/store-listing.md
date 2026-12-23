@@ -12,103 +12,20 @@ to live in the descriptions. AMO lets you edit the name; keep it `Oikotie`.
 
 ## Short description / summary
 
-**Chrome (≤132):**
+> Painaa Kampuksen, Novan ja Studeon kirjautumisnapit puolestasi.
 
-> Automate the repetitive login process for Kampus, Nova and Studeo.
+> Presses the Kampus, Nova and Studeo sign-in buttons for you.
 
-**AMO summary (≤250) — as published:**
-
-> Automate the repetitive login process for Kampus, Nova and Studeo.
-
-**AMO description — as published.** Deliberately a store blurb, not the README.
-
-> Tired of manually logging in to Kampus, Nova and Studeo again and again? Oikotie saves time by automating the repetitive parts of the login flow. It clicks through each service's MPASSid login, selects your school, and continues once your browser has filled in your saved credentials. Your password is never stored or sent anywhere.
->
-> Looking for the Chrome version?
->
-> If you are using Google Chrome or a Chromium-based browser, you can install [Oikotie for Chrome](https://chromewebstore.google.com/detail/kampus-auto-login/jnlidjmljocgjaapbnmfjbkcmghmogkd) directly from the official Chrome Web Store.
+Chrome takes it from the manifest (Finnish); `npm run release -- --publish
+--listing` sends both to AMO.
 
 The Chrome link keeps the old `kampus-auto-login` slug on purpose: Chrome resolves by the ID alone and the slug is cosmetic, so it never needs updating.
 
 ---
 
-## Long description — English (reference; the stores use the short copy above)
+## Long descriptions
 
-Tired of clicking through the same login screens every lesson? Oikotie automates the repetitive sign-in steps for the learning platforms Finnish schools actually use — **Kampus** (Sanoma Pro), **Nova** (Otava) and **Studeo** — and takes you from the front page to the password prompt without a single click.
-
-**What it does**
-
-All three services sign you in through MPASSid and then through your own school's login page. Oikotie clicks the buttons you would have clicked:
-
-- Kampus — the MPASSid button
-- Nova — your role, then "MPASSid:llä"
-- Studeo — through to the app, MPASSid, then your grade level
-
-From there it selects your school on MPASSid, hands off to your school's login page, and continues once your browser has filled in your saved credentials.
-
-**Oikotie never saves your password.** It waits for your browser's own autofill and presses the button you would have pressed. Nothing is collected, and nothing is sent anywhere — the extension makes no network requests of its own.
-
-**It stays out of the way**
-
-- Already signed in? Nothing happens — no spinner over a page you're using.
-- Only landing pages redirect. Pricing, blog and support pages are left alone.
-- Reached MPASSid from a site Oikotie doesn't handle? It leaves the page alone.
-- Each service can be switched off on its own from the popup.
-
-**Setup**
-
-1. Click the extension icon and open Settings.
-2. Pick your school from the list. If it's fully supported, its login address fills in automatically.
-3. Choose your Nova user type and Studeo grade level.
-4. Save, and allow the permission prompt for your school's login address.
-
-If your school isn't fully supported yet, Oikotie still takes you as far as your school's login page, where you sign in yourself. You can request full support from the settings page.
-
-**Open source** — GPL-3.0. Read the code, report bugs or suggest schools: https://github.com/toivokallio/oikotie
-
-**Cross-store link** (each listing points at the other; use the permanent URLs):
-- On AMO: *Looking for the Chrome version? If you use Google Chrome or another Chromium-based browser, install [Oikotie for Chrome](https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd) from the Chrome Web Store.*
-- On Chrome: *Using Firefox? Install [Oikotie for Firefox](https://addons.mozilla.org/firefox/addon/2983122/) from Firefox Add-ons.*
-
-*Oikotie is an unofficial extension. It is not affiliated with, endorsed by, or supported by Sanoma Pro, Otava, Studeo, MPASSid, or any school or municipality, and it is unrelated to the classifieds site at oikotie.fi. Previously published as Kampus Auto Login.*
-
----
-
-## Detailed description — Suomeksi
-
-Kyllästynyt klikkailemaan samat kirjautumisruudut läpi joka tunnilla? Oikotie automatisoi toistuvat kirjautumisvaiheet suomalaisten koulujen oppimisalustoille — **Kampus** (Sanoma Pro), **Nova** (Otava) ja **Studeo** — ja vie sinut etusivulta salasanakenttään ilman yhtäkään klikkausta.
-
-**Mitä se tekee**
-
-Kaikki kolme palvelua kirjaavat sinut sisään MPASSid:n ja sen jälkeen oman koulusi kirjautumissivun kautta. Oikotie painaa ne napit, jotka olisit painanut itse:
-
-- Kampus — MPASSid-painike
-- Nova — käyttäjätyyppi, sitten "MPASSid:llä"
-- Studeo — sovellukseen, MPASSid, sitten kouluaste
-
-Sen jälkeen se valitsee koulusi MPASSid:ssä, siirtyy koulusi kirjautumissivulle ja jatkaa, kun selain on täyttänyt tallennetut tunnuksesi.
-
-**Oikotie ei tallenna salasanaasi.** Se odottaa selaimen omaa automaattitäyttöä ja painaa vasta sitten Kirjaudu. Mitään ei kerätä eikä lähetetä minnekään — laajennus ei tee omia verkkopyyntöjä.
-
-**Pysyy poissa tieltä**
-
-- Oletko jo kirjautunut? Mitään ei tapahdu — ei latauskuvaketta käytössä olevan sivun päälle.
-- Vain etusivut ohjaavat eteenpäin. Hinnasto-, blogi- ja tukisivut jätetään rauhaan.
-- Päädyitkö MPASSid:iin muualta? Oikotie ei puutu siihen.
-- Jokaisen palvelun voi kytkeä erikseen pois ponnahdusikkunasta.
-
-**Käyttöönotto**
-
-1. Klikkaa laajennuksen kuvaketta ja avaa Asetukset.
-2. Valitse koulusi listasta. Jos koulu on tuettu, kirjautumisosoite täyttyy itsestään.
-3. Valitse Nova-käyttäjätyyppi ja Studeon kouluaste.
-4. Tallenna ja hyväksy koulusi kirjautumisosoitteen käyttöoikeus.
-
-Jos koulullesi ei vielä ole täyttä tukea, Oikotie vie sinut silti koulusi kirjautumissivulle asti, jossa kirjaudut itse. Täyttä tukea voi ehdottaa asetuksista.
-
-**Avoin lähdekoodi** — GPL-3.0. Lue koodi, ilmoita ongelmista tai ehdota kouluja: https://github.com/toivokallio/oikotie
-
-*Oikotie on epävirallinen laajennus. Se ei ole Sanoma Pron, Otavan, Studeon, MPASSid:n eikä minkään koulun tai kunnan tekemä, tukema tai hyväksymä, eikä se liity oikotie.fi-palveluun. Julkaistiin aiemmin nimellä Kampus Auto Login.*
+In [store/description.fi.txt](store/description.fi.txt) and [store/description.en.txt](store/description.en.txt), plain text ready to paste.
 
 ---
 

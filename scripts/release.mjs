@@ -7,6 +7,8 @@
 //
 //   --only chrome|firefox   one store
 //   --images                also replace the screenshots on Firefox Add-ons
+//   --listing               also update the whole Firefox page: short and long
+//                           description, icon and screenshots
 //   --skip-tests            only when this exact commit has just passed them
 //
 // Keys come from the environment or from the file named by OIKOTIE_KEYS
@@ -24,8 +26,13 @@ const CHROME_ID = 'jnlidjmljocgjaapbnmfjbkcmghmogkd';
 const AMO = 'https://addons.mozilla.org/api/v5/addons/addon/oikotie/';
 const CWS = 'https://chromewebstore.googleapis.com';
 
+const SUMMARY = {
+    fi: 'Painaa Kampuksen, Novan ja Studeon kirjautumisnapit puolestasi.',
+    en: 'Presses the Kampus, Nova and Studeo sign-in buttons for you.'
+};
+
 const args = process.argv.slice(2);
-const known = ['--publish', '--status', '--only', '--images', '--skip-tests'];
+const known = ['--publish', '--status', '--only', '--images', '--listing', '--skip-tests'];
 const has = (flag) => args.includes(flag);
 const only = has('--only') ? args[args.indexOf('--only') + 1] : null;
 const unknown = args.filter((a, i) => !known.includes(a) && args[i - 1] !== '--only');
@@ -155,7 +162,7 @@ function amoAuth() {
     return `JWT ${unsigned}.${createHmac('sha256', env.AMO_API_SECRET).update(unsigned).digest('base64url')}`;
 }
 
-const amo = (path, options = {}) => request(AMO + path, { what: `Firefox Add-ons ${path || 'listing'}`, ...options, headers: { authorization: amoAuth() } });
+const amo = (path, options = {}) => request(AMO + path, { what: `Firefox Add-ons ${path || 'listing'}`, ...options, headers: { ...options.headers, authorization: amoAuth() } });
 
 async function releaseFirefox(notes) {
     const { status } = await amo(`versions/v${version}/`, { allow: [404] });
@@ -171,7 +178,21 @@ async function releaseFirefox(notes) {
             '--artifacts-dir', 'dist/releases', '--amo-metadata', metadata, '--approval-timeout', '0', '--no-input'],
         { WEB_EXT_API_KEY: env.AMO_API_KEY, WEB_EXT_API_SECRET: env.AMO_API_SECRET })]);
     }
-    if (has('--images')) await replaceFirefoxImages();
+    if (has('--listing')) await updateFirefoxListing();
+    if (has('--images') || has('--listing')) await replaceFirefoxImages();
+}
+
+// Chrome has no API for its page; docs/store/ holds the same texts to paste.
+async function updateFirefoxListing() {
+    const text = (lang) => readFileSync(join(root, `docs/store/description.${lang}.txt`), 'utf8').trim();
+    await amo('', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        summary: { fi: SUMMARY.fi, 'en-US': SUMMARY.en },
+        description: { fi: text('fi'), 'en-US': text('en') }
+    }) });
+    const form = new FormData();
+    form.set('icon', new File([readFileSync(join(root, 'ui/icons/icon128.png'))], 'icon128.png', { type: 'image/png' }));
+    await amo('', { method: 'PATCH', body: form });
+    console.log('  Firefox: descriptions and icon updated');
 }
 
 const IMAGES = ['01-flow', '02-school', '03-signed-in', '04-popup'].map((name) => join(root, `dist/store/fi/${name}-2400x1500.png`));
@@ -225,7 +246,7 @@ if (has('--publish')) {
     git('fetch', '-q', 'origin', 'main');
     if (git('rev-parse', 'HEAD') !== git('rev-parse', 'origin/main')) fail('this is not the commit on GitHub main; merge first');
 }
-if (has('--images')) {
+if (has('--images') || has('--listing')) {
     const gone = IMAGES.filter((file) => !existsSync(file));
     if (gone.length) fail('the store images are missing; run npm run build:store');
 }

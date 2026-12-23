@@ -32,9 +32,14 @@ issuer", the secret is the "JWT secret".
    add the service account's email address under Account. The publisher ID is
    on the Publisher > Settings page.
 
-## Store images
+## Store pages
 
-`npm run build:store` renders them into `dist/store/{fi,en}/`. On Firefox,
-`npm run release -- --publish --images` replaces the screenshots. Chrome has
-no API for images: upload the 1280x800 screenshots, the 440x280 tile and the
-1400x560 marquee in the dashboard.
+The long descriptions are in `docs/store/`, the icon is `ui/icons/icon128.png`,
+and `npm run build:store` renders the images into `dist/store/{fi,en}/`.
+
+- **Firefox:** `npm run release -- --publish --listing` updates the
+  descriptions, icon and screenshots along with the version. `--images`
+  replaces only the screenshots.
+- **Chrome:** no API for the page. Paste the description and upload the
+  1280x800 screenshots, the 440x280 tile and the 1400x560 marquee in the
+  dashboard. The name and short description come from the package.
