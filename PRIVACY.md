@@ -1,12 +1,14 @@
 # Privacy policy — Oikotie
 
-*Last updated 2026-12-23*
+*Last updated 2026-12-24*
 
 Oikotie is a browser extension that automates the repetitive steps of signing in to Kampus, Nova and Studeo. This is everything it does with data.
 
 ## What is stored
 
-Only the settings you choose: your school, its login address, your interface language, and which services are switched on. They are kept in your browser's extension storage. If you have browser sync enabled, your browser may sync them between your own devices; Oikotie itself does not.
+The settings you choose: your school, its login address, your role and school level, your interface language, and what is switched on. They are kept in your browser's extension storage. If you have browser sync enabled, your browser may sync them between your own devices; Oikotie itself does not.
+
+While a sign-in is under way, Oikotie also keeps a temporary note on your own device of which sign-in it is and how far it has got, so it can continue from one page to the next.
 
 ## What is not stored
 
