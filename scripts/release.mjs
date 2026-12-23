@@ -185,7 +185,17 @@ async function releaseFirefox(notes) {
 // Chrome has no API for its page; docs/store/ holds the same texts to paste.
 async function updateFirefoxListing() {
     const text = (lang) => readFileSync(join(root, `docs/store/description.${lang}.txt`), 'utf8').trim();
+    // Finnish can only be the default once these have a Finnish value too: the
+    // ones already on the page serve both languages.
+    const page = (await amo('')).body;
+    const contact = {};
+    for (const field of ['support_email', 'support_url', 'homepage']) {
+        const now = page[field]?.url ?? page[field];
+        const value = now?.fi || now?.['en-US'];
+        if (value) contact[field] = { fi: value, 'en-US': now['en-US'] || value };
+    }
     await amo('', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        ...contact,
         // Most users are Finnish: anyone whose browser isn't in English or
         // Finnish gets the Finnish page too.
         default_locale: 'fi',
