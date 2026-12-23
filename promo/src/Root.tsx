@@ -41,9 +41,9 @@ const SHOTS: { id: string; props: Record<Lang, ShotProps> }[] = [
   {
     id: 'popup',
     props: {
-      fi: { headline: 'Salasanasi ei kuulu Oikotielle.', sub: 'Sen täyttää selaimesi. Oikotie ei tallenna sitä eikä lähetä sitä minnekään.',
+      fi: { headline: 'Salasanasi ei kuulu Oikotielle.', sub: 'Oikotie ei tallenna sitä eikä lähetä sitä minnekään.',
         screen: { kind: 'popup', src: 'tiles/popup.png' } },
-      en: { headline: 'Your password is none of Oikotie’s business.', sub: 'Your browser fills it in. Oikotie never saves it or sends it anywhere.',
+      en: { headline: 'Your password is none of Oikotie’s business.', sub: 'Oikotie never saves it or sends it anywhere.',
         screen: { kind: 'popup', src: 'tiles/popup-en.png' } },
     },
   },
