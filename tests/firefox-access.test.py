@@ -103,12 +103,16 @@ ALLOW = '''const prompt = Services.wm.getMostRecentWindow("navigator:browser").P
 BAR = '''const label = document.querySelector("#oikotie-autologin-overlay")?.shadowRoot?.querySelector(".active .label");
     return [location.href, label && label.textContent]'''
 
+TABS = 'return [...Services.wm.getMostRecentWindow("navigator:browser").gBrowser.browsers].map((b) => b.currentURI.spec)'
+
 firefox = Firefox()
 try:
     firefox.send('WebDriver:NewWindow', type='tab')
     firefox.load()
     sites = firefox.browser(ACCESS)
     check('a fresh install may run on the login sites', sites == 8, sites)
+    tabs = firefox.browser(TABS)
+    check('a fresh install opens the settings page', any('/ui/setup.html' in t for t in tabs), tabs)
 
     # Loading it a second time after a removal is where Firefox forgets.
     firefox.load()

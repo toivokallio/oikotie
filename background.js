@@ -48,7 +48,18 @@ async function getRegisteredAdfsScript() {
     return scripts[0] || null;
 }
 
-async function syncAdfsContentScript() {
+// Saving the settings reports itself several ways at once (the message, the
+// storage change, the new permission). One run at a time: two together would
+// both find no script and both register it, and the second one fails.
+let lastSync = Promise.resolve();
+
+function syncAdfsContentScript() {
+    const run = lastSync.then(applyAdfsContentScript);
+    lastSync = run.catch(() => {});
+    return run;
+}
+
+async function applyAdfsContentScript() {
     if (!extensionApi.scripting?.registerContentScripts) {
         return;
     }

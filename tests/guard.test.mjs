@@ -290,6 +290,28 @@ CASES.push(
     }
 );
 
+CASES.push({
+    name: 'Typing the password by hand: Sign in is left to the user, and the hint goes away',
+    async run(browser) {
+        const { page, clicks } = await openPage(browser, {
+            url: `https://${TEST_ADFS_DOMAIN}/adfs/ls/?client-request-id=x`, body: adfsPage().replace('value="salasana"', ''),
+            script: 'scripts/adfs-content.js',
+            local: { loginFlow: { service: 'kampus', startedAt: Date.now() } }
+        });
+        const hint = () => page.evaluate(() => Boolean(document.getElementById('oikotie-autologin-hint')));
+        await wait(500);
+        const before = await hint();
+        await page.type('#passwordInput', 'sala', { delay: 150 });
+        await wait(1500);
+        const after = await hint();
+        await page.close();
+        if (!before) return 'the hint never showed';
+        if (clicks.some((c) => /Kirjaudu|submitted/.test(c))) return `sent a half-typed password: ${clicks.join(', ')}`;
+        if (after) return 'the hint stayed up while typing';
+        return null;
+    }
+});
+
 const browser = await launchBrowser();
 let failures = 0;
 for (const testCase of CASES) {

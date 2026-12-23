@@ -17,6 +17,7 @@
     "test:options": "node tests/service-options.test.mjs",
     "test:guard": "node tests/guard.test.mjs",
     "test:flows": "node tests/login-flows.test.mjs",
+    "test:chrome": "node tests/chrome-extension.test.mjs",
     "test:firefox": "python3 tests/firefox-access.test.py",
     "test:resilience": "node tests/resilience.test.mjs",
     "lint:firefox": "web-ext lint --source-dir dist/firefox",

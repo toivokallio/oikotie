@@ -1433,10 +1433,25 @@
         }
     }
 
+    // A pointer that keeps pressing, with rings spreading from its tip.
+    function createClickSvg() {
+        const svg = createSvg('svg', { class: 'click', width: 88, height: 88, viewBox: '0 0 88 88', 'aria-hidden': 'true' });
+        for (const name of ['ring', 'ring late']) {
+            svg.appendChild(createSvg('circle', { class: name, cx: 38, cy: 34, r: 30 }));
+        }
+        svg.appendChild(createSvg('path', {
+            class: 'pointer',
+            d: 'M38 34L38 70L46.6 61.4L51.7 75L57 72.9L51.7 59.7L62.9 59.7Z'
+        }));
+        return svg;
+    }
+
     // On the school's login page Chrome holds back autofilled passwords until
-    // the page is used. This asks for one click or key press. It must not take
-    // that click itself, so the whole layer lets pointer events through, and
-    // it doesn't veil the page: the form is what the user is looking at.
+    // the page is used. This asks for one click. It must not take that click
+    // itself, so the whole layer lets pointer events through, and it doesn't
+    // veil the page: the form is what the user is looking at. It sits where
+    // the sign-in panel was, or at the bottom of a narrow window, where the
+    // form fills the middle.
     function showContinueHint(titleMessage, detailMessage) {
         try {
             const created = createShadowHost(HINT_OVERLAY_ID, { zIndex: 2147483646, pointerEvents: 'none' });
@@ -1449,11 +1464,19 @@
             appendShadowStyles(shadowRoot, [
                 overlayHostRule(2147483646, 'none'),
                 ...OVERLAY_BASE_RULES,
-                '.overlay { padding-top: 16px; background: transparent; }',
-                '.card { flex-direction: row; align-items: flex-start; gap: 12px; width: min(400px, calc(100vw - 32px)); padding: 14px 16px; }',
-                '.icon { display: flex; flex: 0 0 auto; width: 28px; height: 28px; align-items: center; justify-content: center; color: var(--o-text); }',
-                '.text { display: flex; min-width: 0; flex-direction: column; gap: 2px; }',
-                '.description { font-size: 13px; }'
+                '.overlay { background: transparent; }',
+                '.card { align-items: center; gap: 4px; padding: 16px 24px 24px; text-align: center; }',
+                '.click { display: block; margin-bottom: 4px; overflow: visible; }',
+                '.pointer { fill: var(--o-text); stroke: var(--o-panel); stroke-width: 2; stroke-linejoin: round; transform-origin: 38px 34px; animation: o-press 1.8s var(--o-ease) infinite; }',
+                '.ring { fill: none; stroke: var(--o-fill); stroke-width: 2.5; opacity: 0; transform-origin: 38px 34px; animation: o-ring 1.8s ease-out infinite; }',
+                '.ring.late { stroke-width: 1.5; animation-name: o-ring-late; }',
+                '@keyframes o-press { 0%, 28% { transform: none; } 42% { transform: scale(0.84); } 60%, 100% { transform: none; } }',
+                '@keyframes o-ring { 0%, 40% { opacity: 0; transform: scale(0.15); } 44% { opacity: 0.9; } 88%, 100% { opacity: 0; transform: scale(1); } }',
+                '@keyframes o-ring-late { 0%, 52% { opacity: 0; transform: scale(0.15); } 56% { opacity: 0.6; } 100% { opacity: 0; transform: scale(1); } }',
+                '.title { font-size: 17px; }',
+                '.description { text-wrap: balance; }',
+                '@media (max-width: 800px) { .overlay { align-items: flex-end; padding-top: 16px; } }',
+                '@media (prefers-reduced-motion: reduce) { .pointer, .ring { animation: none; } .ring { opacity: 0.5; transform: scale(0.6); } .ring.late { opacity: 0; } }'
             ]);
 
             const overlay = document.createElement('div');
@@ -1461,19 +1484,13 @@
             const card = document.createElement('div');
             card.className = 'card';
             card.setAttribute('role', 'status');
-            const icon = document.createElement('div');
-            icon.className = 'icon';
-            icon.appendChild(createMarkSvg(28));
-            const text = document.createElement('div');
-            text.className = 'text';
             const title = document.createElement('p');
             title.className = 'title';
             title.textContent = titleMessage;
             const detail = document.createElement('p');
             detail.className = 'description';
             detail.textContent = detailMessage;
-            text.append(title, detail);
-            card.append(icon, text);
+            card.append(createClickSvg(), title, detail);
             overlay.appendChild(card);
             shadowRoot.appendChild(overlay);
             document.documentElement.appendChild(host);

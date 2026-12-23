@@ -44,9 +44,14 @@ and `npm run build:store` renders the images into `dist/store/{fi,en}/`.
   1280x800 screenshots, the 440x280 tile and the 1400x560 marquee in the
   dashboard. The name and short description come from the package.
 
-## Before a release, in a real Firefox
+## Before a release, in real browsers
 
-The login tests run in Chrome. `FIREFOX_PATH=/path/to/firefox npm run test:firefox`
-checks what only Firefox does: it can drop Oikotie's access to the login sites.
-The toolbar icon then shows "!", the popup asks for permission, and one press
-brings it back. The test also runs Nova up to the school's login page.
+The login tests inject the scripts into a page, so they never see the popup
+window, the background script or site access. Two tests load the built extension:
+
+- `CHROME_TESTING_PATH=/path/to/chrome npm run test:chrome` (Chrome for Testing:
+  `npx @puppeteer/browsers install chrome@stable`): the popup's width, an empty
+  error list, and asking for the login sites when Chrome holds them back.
+- `FIREFOX_PATH=/path/to/firefox npm run test:firefox`: settings open on
+  install, lost site access is noticed and given back with one press, and Nova
+  runs up to the school's login page.

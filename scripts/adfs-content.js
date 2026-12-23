@@ -226,6 +226,8 @@
                 if (state.actuallyFilled && clickSignInButton()) {
                     finished = true;
                     removeElementWithFade(HINT_OVERLAY_ID);
+                    // Back to the panel while the school answers.
+                    showLoadingOverlay(t(uiLanguage, 'commonLoggingInLabel'), { serviceId });
                     return true;
                 }
                 return false;
@@ -233,6 +235,25 @@
                 attemptingContinue = false;
             }
         };
+
+        // Someone typing their password by hand isn't done at the first
+        // letter: a half-typed password must never be sent. From the first
+        // key in a field, signing in is theirs.
+        const leaveToUser = (event) => {
+            const typed = event.type === 'paste'
+                || event.key === 'Backspace' || event.key === 'Delete'
+                || (event.key?.length === 1 && !event.ctrlKey && !event.metaKey);
+            if (finished || !typed) return;
+            finished = true;
+            removeElementWithFade(HINT_OVERLAY_ID);
+            common.hideLoadingOverlay();
+            console.log('Oikotie: The user is typing; leaving Sign in to them');
+        };
+        const { userField, passField } = getAdfsElements();
+        for (const field of [userField, passField].filter(Boolean)) {
+            field.addEventListener('keydown', leaveToUser, true);
+            field.addEventListener('paste', leaveToUser, true);
+        }
 
         installFieldWatchers(() => {
             tryContinue();

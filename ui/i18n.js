@@ -93,8 +93,8 @@ const translations = {
         mpassSchoolRequiredAction: 'Open settings',
 
         // ADFS page
-        adfsContinueTitle: 'Click the page or press a key',
-        adfsContinueDescription: 'Your browser fills in the saved password only after that.',
+        adfsContinueTitle: 'Click anywhere on the page',
+        adfsContinueDescription: 'Your browser only hands over the password then. Oikotie does the rest.',
     },
     fi: {
         // Setup page
@@ -188,8 +188,8 @@ const translations = {
         mpassSchoolRequiredAction: 'Avaa asetukset',
 
         // ADFS page
-        adfsContinueTitle: 'Klikkaa sivua tai paina näppäintä',
-        adfsContinueDescription: 'Selain täyttää tallennetun salasanan vasta sen jälkeen.',
+        adfsContinueTitle: 'Klikkaa mitä tahansa kohtaa sivulla',
+        adfsContinueDescription: 'Selain luovuttaa salasanan vasta sitten. Oikotie hoitaa loput.',
     },
 };
 

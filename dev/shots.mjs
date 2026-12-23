@@ -42,6 +42,7 @@ const shots = [
     ['overlay', 'overlay-failed-loop-phone', 'The login loops, narrow window', '/dev/overlay.html?kind=failed&step=0&fail=loop', 390, 700],
     ['overlay', 'overlay-school', 'No school chosen', '/dev/overlay.html?kind=school', 800, 560],
     ['overlay', 'overlay-hint', 'Click to continue', '/dev/overlay.html?kind=hint', 800, 560],
+    ['overlay', 'overlay-hint-phone', 'Click to continue, narrow window', '/dev/overlay.html?kind=hint', 390, 700],
     ['site', 'site-desktop', 'Website', '/site/', 1280, 820, { full: true }],
     ['site', 'site-phone', 'Website, phone', '/site/', 390, 844, { full: true }],
 ];
