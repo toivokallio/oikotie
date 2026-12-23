@@ -1,20 +1,6 @@
 // Setup page – user enters their municipality's ADFS domain and selects school
 // Uses extensionApi from i18n.js (loaded first)
 
-// Saving turns the button into its own confirmation, with a line beside it
-// saying the tab can be closed. Both stay until something is changed.
-function showSaved(button, message) {
-    button.classList.add('is-saved');
-    const label = button.querySelector('.save-label');
-    if (label) label.textContent = message;
-}
-
-function resetSaved(button, message) {
-    button.classList.remove('is-saved');
-    const label = button.querySelector('.save-label');
-    if (label) label.textContent = message;
-}
-
 // The language, Nova role and Studeo level pickers are radio groups.
 function getRadioValue(name, fallback) {
     const checked = document.querySelector(`input[name="${name}"]:checked`);
@@ -388,7 +374,6 @@ async function initSchoolSelector(getCurrentLang) {
         updateUnsupportedSchoolMessage(schoolName, unsupportedSchoolMessage, getCurrentLang(), { selected: true });
         hideErrorMessage();
         setOpen(false);
-        searchInput.dispatchEvent(new Event('schoolpicked', { bubbles: true }));
     }
 
     function clearDropdown() {
@@ -589,7 +574,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     const form = document.getElementById('setupForm');
     const saveBtn = document.getElementById('saveBtn');
     const successMsg = document.getElementById('successMsg');
-    const savedNote = document.getElementById('savedNote');
+    const settingsView = document.getElementById('settingsView');
+    const savedView = document.getElementById('savedView');
     const versionDisplay = document.getElementById('versionDisplay');
     const services = globalThis.OikotieServices || {};
 
@@ -603,14 +589,22 @@ document.addEventListener('DOMContentLoaded', async function () {
         successMsg.textContent = '';
     }
 
-    function markUnsaved() {
-        if (!saveBtn.classList.contains('is-saved')) return;
-        resetSaved(saveBtn, t(currentLang, 'setupSaveBtn'));
-        savedNote.textContent = '';
+    // Once saved, the page shows only that, and how to get back here later.
+    function showSavedView(saved) {
+        settingsView.hidden = saved;
+        savedView.hidden = !saved;
+        const title = document.querySelector('title');
+        title.dataset.i18n = saved ? 'setupSavedTitle' : 'setupPageTitle';
+        title.textContent = t(currentLang, title.dataset.i18n);
+        window.scrollTo(0, 0);
+        // Screen readers read the new heading; without this focus is lost.
+        (saved ? savedView : settingsView).querySelector('h1').focus();
     }
 
-    form.addEventListener('input', markUnsaved);
-    form.addEventListener('schoolpicked', markUnsaved);
+    document.getElementById('editSettings').addEventListener('click', () => {
+        updatePermissionHint(domainInput, domainInput.dataset.lockedDomain || '');
+        showSavedView(false);
+    });
 
     let currentLang = await getLanguage();
     setRadioValue('lang', currentLang);
@@ -654,10 +648,6 @@ document.addEventListener('DOMContentLoaded', async function () {
             console.error('Error saving language:', e);
         }
         applyTranslations(currentLang);
-        if (saveBtn.classList.contains('is-saved')) {
-            showSaved(saveBtn, t(currentLang, 'setupSuccessMsg'));
-            savedNote.textContent = t(currentLang, 'setupSavedNote');
-        }
         updateUnsupportedSchoolMessage(
             schoolNameHidden.value,
             document.getElementById('unsupportedSchoolMessage'),
@@ -692,7 +682,6 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
 
         hideFormError();
-        markUnsaved();
         saveBtn.disabled = true;
         try {
             if (schoolSupported) {
@@ -716,8 +705,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             } catch (e) {
                 // storage.onChanged in the background script covers this as a fallback.
             }
-            showSaved(saveBtn, t(currentLang, 'setupSuccessMsg'));
-            savedNote.textContent = t(currentLang, 'setupSavedNote');
+            showSavedView(true);
             saveBtn.disabled = false;
         } catch (err) {
             console.error('Error saving:', err);

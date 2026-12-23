@@ -23,8 +23,8 @@
         </div>
     </header>
 
-    <main class="page">
-        <h1 class="page-title" data-i18n="setupPageTitle">Asetukset</h1>
+    <main class="page" id="settingsView">
+        <h1 class="page-title" tabindex="-1" data-i18n="setupPageTitle">Asetukset</h1>
         <p class="page-lede" data-i18n="setupBrandBody">Kerro nämä kerran, niin Oikotie painaa kirjautumisen napit puolestasi tästä eteenpäin.</p>
 
         <form id="setupForm" class="form" novalidate>
@@ -88,10 +88,8 @@
 
             <div class="actions">
                 <button type="submit" class="button-primary" id="saveBtn">
-                    <svg data-icon="check" class="saved-icon"></svg>
                     <span class="save-label" data-i18n="setupSaveBtn">Tallenna</span>
                 </button>
-                <p class="saved-note" id="savedNote" role="status"></p>
                 <p class="field-message is-error" id="successMsg" role="alert"></p>
             </div>
         </form>
@@ -100,6 +98,33 @@
             <svg data-icon="lock"></svg>
             <span data-i18n="setupPasswordNote">Oikotie ei tallenna salasanaasi eikä lähetä sitä minnekään.</span>
         </p>
+    </main>
+
+    <!-- Takes the page's place once the settings are saved. -->
+    <main class="page saved" id="savedView" hidden>
+        <svg data-icon="check_circle" class="saved-mark"></svg>
+        <h1 class="page-title" tabindex="-1" data-i18n="setupSavedTitle">Asetukset on tallennettu</h1>
+        <p class="saved-lede" data-i18n="setupSavedNote">Voit nyt sulkea tämän välilehden.</p>
+
+        <h2 class="section-title" data-i18n="setupSavedLaterTitle">Voit muuttaa asetuksia milloin vain</h2>
+        <ol class="later">
+            <li>
+                <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                    <rect width="32" height="32" rx="8" fill="#0f2e27"/>
+                    <path d="M16 7.5A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#f4f6f3" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M16 7.5L24.5 16" stroke="#c6f24e" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+                <span>
+                    <span class="later-step" data-i18n="setupSavedStepIcon">Klikkaa Oikotien kuvaketta selaimen yläreunassa.</span>
+                    <span class="later-detail" data-i18n="setupSavedStepIconDetail">Jos et näe sitä, klikkaa ensin palapelin palaa.</span>
+                </span>
+            </li>
+            <li>
+                <svg data-icon="tune"></svg>
+                <span class="later-step" data-i18n="setupSavedStepSettings">Avaa asetukset tästä kuvakkeesta.</span>
+            </li>
+        </ol>
+        <button type="button" class="button-quiet" id="editSettings" data-i18n="setupSavedEdit">Takaisin asetuksiin</button>
     </main>
 
     <footer class="foot">
