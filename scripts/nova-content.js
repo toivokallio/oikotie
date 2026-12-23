@@ -165,6 +165,7 @@
             {
                 overlayMessage: t(uiLanguage, 'commonLoggingInLabel'),
                 overlayMode: 'onFound',
+                leavesSite: false,
                 timeoutMs: LANDING_SETTLE_MS,
                 onTargetFound: () => { common.markLoginFlow(extensionApi, SERVICE_ID); },
                 onGiveUp: () => {

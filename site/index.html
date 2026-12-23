@@ -199,6 +199,13 @@
         .demo.is-busy .veil { opacity: 1; }
         .demo.is-busy .panel { opacity: 1; transform: translate(-50%, 0); }
         .panel-head { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
+        .dots { display: inline-flex; align-self: baseline; align-items: baseline; gap: 3px; margin-left: -7px; }
+        .dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.25; }
+        .demo.is-playing .dots i { animation: dot 1.2s ease-in-out infinite; }
+        .demo.is-playing .dots i:nth-child(2) { animation-delay: 160ms; }
+        .demo.is-playing .dots i:nth-child(3) { animation-delay: 320ms; }
+        @keyframes dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { .demo.is-playing .dots i { animation: none; opacity: 0.6; } }
         .panel-head svg { width: 28px; height: 28px; flex: 0 0 auto; }
         .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
         .step { display: flex; min-width: 0; flex-direction: column; gap: 8px; }
@@ -351,7 +358,7 @@
                         <div class="panel">
                             <div class="panel-head">
                                 <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0f2e27"/><path d="M16 7.5A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#f4f6f3" stroke-width="4" stroke-linecap="round"/><path d="M16 7.5L24.5 16" stroke="#c6f24e" stroke-width="4" stroke-linecap="round"/></svg>
-                                <span data-i18n="panelTitle">Kirjaudutaan sisään</span>
+                                <span data-i18n="panelTitle">Kirjaudutaan sisään</span><span class="dots"><i></i><i></i><i></i></span>
                             </div>
                             <div class="steps">
                                 <div class="step active"><div class="bar"></div><div class="label">Kampus</div></div>
@@ -513,11 +520,12 @@
                 if (reduce) { show(3); replay.disabled = false; return; }
                 show(0);
                 demo.classList.remove('is-busy');
+                demo.classList.add('is-playing');
                 timers = [
                     setTimeout(function () { show(0); }, 500),
                     setTimeout(function () { show(1); }, 2100),
                     setTimeout(function () { show(2); }, 3700),
-                    setTimeout(function () { show(3); replay.disabled = false; }, 5300)
+                    setTimeout(function () { show(3); replay.disabled = false; demo.classList.remove('is-playing'); }, 5300)
                 ];
             }
 

@@ -10,7 +10,14 @@ export const Panel: React.FC<{ title: string; labels: [string, string, string]; 
     <div style={{ width: s(360), padding: s(20), borderRadius: s(16), background: T.raised, color: T.text, boxShadow: `0 ${s(1)}px ${s(2)}px rgba(15,46,39,.08), 0 ${s(12)}px ${s(32)}px rgba(15,46,39,.16)` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: s(12), fontSize: s(15), fontWeight: 600 }}>
         <Mark size={s(28)} />
-        <span>{title}</span>
+        <span>
+          {title}
+          <span style={{ display: 'inline-flex', gap: s(3), marginLeft: s(5) }}>
+            {[1, 0.6, 0.3].map((o) => (
+              <i key={o} style={{ width: s(4), height: s(4), borderRadius: '50%', background: T.text, opacity: o }} />
+            ))}
+          </span>
+        </span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: s(6), marginTop: s(16) }}>
         {labels.map((label, i) => (

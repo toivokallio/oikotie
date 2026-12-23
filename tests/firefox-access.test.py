@@ -100,6 +100,9 @@ REMOVE = f'''const {{ AddonManager }} = ChromeUtils.importESModule("resource://g
 ALLOW = '''const prompt = Services.wm.getMostRecentWindow("navigator:browser").PopupNotifications.panel.firstElementChild;
     if (!prompt) return false; prompt.button.click(); return true'''
 
+BAR = '''const label = document.querySelector("#oikotie-autologin-overlay")?.shadowRoot?.querySelector(".active .label");
+    return [location.href, label && label.textContent]'''
+
 firefox = Firefox()
 try:
     firefox.send('WebDriver:NewWindow', type='tab')
@@ -141,13 +144,20 @@ try:
     check('the popup is back to normal', firefox.page('return document.getElementById("readyState").offsetHeight > 0'))
 
     firefox.send('WebDriver:Navigate', url='https://nova.otava.fi/')
-    url = ''
-    for _ in range(40):
-        time.sleep(0.5)
-        url = firefox.page('return location.href')
+    url, seen = '', []
+    for _ in range(200):
+        time.sleep(0.1)
+        try:
+            url, step = firefox.page(BAR) or ('', None)
+        except RuntimeError:
+            continue  # between two pages
+        if step and seen[-1:] != [step]:
+            seen.append(step)
         if SCHOOL['adfsDomain'] in url:
             break
     check('Nova goes on to the school\'s login page', SCHOOL['adfsDomain'] in url, url.split('?')[0])
+    route = ['Nova', 'MPASSid', 'Koulu']
+    check('the bar only moves forward', seen and seen == sorted(set(seen), key=route.index), seen)
     time.sleep(1)
     check('Oikotie runs there too', firefox.page('return !!document.querySelector("[id^=oikotie]")'))
 finally:

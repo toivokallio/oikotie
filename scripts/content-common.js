@@ -188,6 +188,64 @@
     }
 
 
+    // How far this login has come: 0 the service, 1 MPASSid, 2 the school. The
+    // panel's bar only ever moves forward, but the route does not: Nova and
+    // Studeo change views in place, and after the school the browser passes
+    // through MPASSid and the service once more on the way back. So the
+    // furthest step is remembered across pages, with the time it was reached,
+    // which lets the bar carry on filling where the last page left it.
+    //
+    // Coming back to the service within half a minute of the last page is the
+    // way back. Later than that it is a new login, which starts over.
+    const RETURN_MAX_AGE_MS = 30 * 1000;
+    let progress = null;
+
+    function progressKey(serviceId) {
+        return `loginProgress_${serviceId}`;
+    }
+
+    // Where the page itself sits on the route.
+    function getPageStep() {
+        const host = (window.location.hostname || '').toLowerCase();
+        if (host === services.MPASS_PROXY_HOST) return 1;
+        return services.getServiceForHost?.(host) ? 0 : 2;
+    }
+
+    async function loadProgress(extensionApi, serviceId) {
+        if (!serviceId) return;
+        try {
+            const key = progressKey(serviceId);
+            const saved = (await extensionApi.storage.local.get({ [key]: null }))[key];
+            const maxAge = getPageStep() === 0 ? RETURN_MAX_AGE_MS : FLOW_MAX_AGE_MS;
+            const current = saved && Date.now() - saved.touchedAt < maxAge
+                ? { step: saved.step, stepAt: saved.stepAt }
+                : null;
+            // A view change with the panel up: what it shows already is newer.
+            if (loading && progress && progress.step >= (current ? current.step : 0)) return;
+            progress = current;
+        } catch (e) {}
+    }
+
+    function storeProgress(serviceId, value) {
+        try {
+            const api = globalThis.browser || globalThis.chrome;
+            Promise.resolve(api.storage.local.set({ [progressKey(serviceId)]: value })).catch(() => {});
+        } catch (e) {}
+    }
+
+    function advanceProgress(serviceId, step) {
+        if (!progress || step > progress.step) {
+            progress = { step, stepAt: Date.now() };
+        }
+        storeProgress(serviceId, { ...progress, touchedAt: Date.now() });
+        return progress.step;
+    }
+
+    function resetProgress() {
+        progress = null;
+        if (loading && loading.trail) storeProgress(loading.trail.serviceId, null);
+    }
+
     // ---------------------------------------------------------------------
     // Guard rails
     //
@@ -330,6 +388,7 @@
         if (serviceId && settings.servicesEnabled[serviceId] === false) {
             return false;
         }
+        await loadProgress(extensionApi, serviceId);
         return true;
     }
 
@@ -454,13 +513,15 @@
     // Click `element` the way a user would. `rewriteHref` lets a caller adjust
     // the URL used for the manual-navigation fallback (Kampus needs to carry
     // its `goto` parameter across as RelayState).
-    function clickElement(element, { rewriteHref } = {}) {
+    // `leavesSite` is false for a control that only opens the next view of the
+    // same service.
+    function clickElement(element, { rewriteHref, leavesSite = true } = {}) {
         if (!allowAutomatedClick()) {
             return false;
         }
         const clicked = clickElementUnguarded(element, { rewriteHref });
         if (clicked) {
-            markOverlayStepDone();
+            markOverlayStepDone({ leavesSite });
         }
         return clicked;
     }
@@ -660,6 +721,7 @@
         timeoutMs = DEDICATED_PAGE_TIMEOUT_MS,
         pollIntervalMs = 500,
         rewriteHref,
+        leavesSite = true,
         onGiveUp,
         onTargetFound,
         overlayMessage = null,
@@ -697,7 +759,7 @@
                 return false;
             }
             ensureOverlay();
-            return clickElement(target, { rewriteHref });
+            return clickElement(target, { rewriteHref, leavesSite });
         };
 
         const clicked = tryClick();
@@ -958,21 +1020,19 @@
             ? services.getServiceForHost(host)
             : null;
 
-        let activeStep = 2;
-        if (host === services.MPASS_PROXY_HOST) {
-            activeStep = 1;
-        } else if (pageService) {
-            activeStep = 0;
-        }
-        if (Number.isInteger(forceStep)) {
-            activeStep = forceStep;
-        }
-
-        const service = (services.SERVICES || {})[serviceId] || pageService;
+        const id = (services.SERVICES || {})[serviceId] ? serviceId : pageService && pageService.id;
+        const service = (services.SERVICES || {})[id] || pageService;
         if (!service) {
             return null;
         }
-        return { activeStep, labels: [service.name, 'MPASSid', 'Koulu'] };
+        // `at` is the site being waited on, `activeStep` what the bar shows:
+        // on the way back from the school they differ.
+        const labels = [service.name, 'MPASSid', 'Koulu'];
+        if (Number.isInteger(forceStep)) {
+            return { serviceId: null, at: forceStep, activeStep: forceStep, labels };
+        }
+        const at = getPageStep();
+        return { serviceId: id, at, activeStep: advanceProgress(id, at), labels };
     }
 
     function translateLater(node, key) {
@@ -1007,7 +1067,7 @@
     function waitingOnName() {
         const trail = loading && loading.trail;
         if (trail) {
-            return trail.activeStep >= trail.labels.length - 1 ? tr('commonSchoolPage') : trail.labels[trail.activeStep];
+            return trail.at >= trail.labels.length - 1 ? tr('commonSchoolPage') : trail.labels[trail.at];
         }
         const host = (window.location.hostname || '').toLowerCase();
         if (host === services.MPASS_PROXY_HOST) {
@@ -1032,6 +1092,10 @@
             if (state === 'active') step.setAttribute('aria-current', 'step');
             const bar = document.createElement('div');
             bar.className = 'bar';
+            if (state === 'active' && trail.serviceId && progress) {
+                // Pick the fill up where the last page left it.
+                bar.style.setProperty('--o-delay', `${120 - (Date.now() - progress.stepAt)}ms`);
+            }
             const stepLabel = document.createElement('div');
             stepLabel.className = 'label';
             stepLabel.textContent = text;
@@ -1040,6 +1104,21 @@
             row.appendChild(step);
         });
         loading.head.after(row);
+    }
+
+    // Three dots taking turns: something is happening. Timed off the clock, so
+    // the next page's panel picks the rhythm up instead of starting it over.
+    function createDots() {
+        const dots = document.createElement('span');
+        dots.className = 'dots';
+        dots.setAttribute('aria-hidden', 'true');
+        const offset = Date.now() % 1200;
+        for (let i = 0; i < 3; i++) {
+            const dot = document.createElement('i');
+            dot.style.animationDelay = `${i * 160 - offset - 1200}ms`;
+            dots.appendChild(dot);
+        }
+        return dots;
     }
 
     function clearClocks() {
@@ -1076,6 +1155,7 @@
     // The user takes over: stop everything on this tab for a while and get
     // out of the way.
     function signInMyself() {
+        resetProgress();
         stopAutomation();
         hideLoadingOverlay();
     }
@@ -1090,13 +1170,15 @@
         }
     }
 
-    // A click went through: the next site is the one we wait on now.
-    function markOverlayStepDone() {
+    // A click went through: the next site is the one we wait on now, unless
+    // the click only opened another view of this one.
+    function markOverlayStepDone({ leavesSite = true } = {}) {
         if (!loading || loading.status !== 'loading') return;
         loading.clicked = true;
         const trail = loading.trail;
-        if (trail && trail.activeStep < trail.labels.length - 1) {
-            trail.activeStep += 1;
+        if (trail && trail.serviceId && leavesSite) {
+            trail.at = Math.min(getPageStep() + 1, trail.labels.length - 1);
+            trail.activeStep = advanceProgress(trail.serviceId, trail.at);
             renderSteps();
         }
         startClock();
@@ -1112,8 +1194,7 @@
 
     // The sign-in panel: the mark, one line saying what is happening, and the
     // route as three steps. Past steps are filled, the current one fills
-    // slowly and settles, never loops: each hop is a fresh page, and a bar
-    // that starts over on every page would read as going backwards.
+    // slowly and settles, never loops, and never moves back (see `progress`).
     // `serviceId` names the flow on pages that do not belong to a service
     // (MPASSid, the school login); on a service's own pages it is inferred.
     function showLoadingOverlay(message, { id = LOADING_OVERLAY_ID, zIndex = 2147483646, serviceId = null, previewStep, force = false } = {}) {
@@ -1137,8 +1218,11 @@
                 '.bar { position: relative; height: 4px; overflow: hidden; border-radius: 2px; background: var(--o-track); }',
                 '.bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--o-fill); transform-origin: left center; transform: scaleX(0); }',
                 '.done .bar::after { transform: none; transition: transform 200ms var(--o-ease); }',
-                '.active .bar::after { animation: o-fill 4s cubic-bezier(0.1, 0.6, 0.2, 1) 120ms forwards; }',
+                '.active .bar::after { animation: o-fill 4s cubic-bezier(0.1, 0.6, 0.2, 1) var(--o-delay, 120ms) forwards; }',
                 '@keyframes o-fill { to { transform: scaleX(0.82); } }',
+                '.dots { display: inline-flex; gap: 3px; margin-left: 5px; }',
+                '.dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.25; animation: o-dot 1.2s ease-in-out infinite; }',
+                '@keyframes o-dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }',
                 '.label { overflow: hidden; color: var(--o-muted); font-size: 12px; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }',
                 '.active .label { color: var(--o-text); }',
                 '.slow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-top: 12px; border-top: 1px solid var(--o-line); }',
@@ -1150,7 +1234,7 @@
                 '.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }',
                 '.link { color: var(--o-muted); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; border-radius: 4px; }',
                 '.link:hover { color: var(--o-text); }',
-                '@media (prefers-reduced-motion: reduce) { .active .bar::after { animation: none; transform: scaleX(0.5); } }'
+                '@media (prefers-reduced-motion: reduce) { .active .bar::after { animation: none; transform: scaleX(0.5); } .dots i { animation: none; opacity: 0.6; } }'
             ]);
 
             const overlay = document.createElement('div');
@@ -1164,6 +1248,7 @@
             const label = document.createElement('p');
             label.className = 'title';
             label.textContent = message;
+            if (message) label.appendChild(createDots());
             head.append(createMarkSvg(28), label);
             card.appendChild(head);
 
@@ -1211,6 +1296,7 @@
         const name = waitingOnName();
         clearClocks();
         loading.status = 'failed';
+        resetProgress();
         stopAutomation();
         console.log(`Oikotie: Stopping (${kind}) while waiting on ${name}`);
 

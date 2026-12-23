@@ -228,6 +228,68 @@ const CASES = [
     }
 ];
 
+// The bar shows the furthest step reached, whatever page the route is on now.
+const barCase = ({ name, url, body = NOVA_ROLE_PAGE_EMPTY, script, saved, expect, slowName }) => ({
+    name,
+    async run(browser) {
+        const now = Date.now();
+        const { page } = await openPage(browser, {
+            url, body, script,
+            local: {
+                loginFlow: { service: 'nova', startedAt: now },
+                loginProgress_nova: { step: 2, stepAt: now - saved, touchedAt: now - saved }
+            }
+        });
+        await wait(900);
+        const p = await panel(page);
+        await page.close();
+        if (!p) return 'no panel';
+        if (p.active !== expect) return `active step was ${p.active}`;
+        if (!(p.slow || '').startsWith(slowName)) return `slow note was "${p.slow}"`;
+        return null;
+    }
+});
+
+CASES.push(
+    barCase({
+        name: 'Back through MPASSid after the school: the bar stays on the school, the slow note names MPASSid',
+        url: 'https://mpass-proxy.csc.fi/idp/profile/oidc/authorize?execution=e1s2', script: 'scripts/mpass-content.js',
+        saved: 60000, expect: 'Koulu', slowName: 'MPASSid'
+    }),
+    barCase({
+        name: 'Back on the service right after: the bar still stays on the school',
+        url: 'https://nova.otava.fi/login/student', script: 'scripts/nova-content.js',
+        saved: 5000, expect: 'Koulu', slowName: 'Nova'
+    }),
+    barCase({
+        name: 'A new login later on starts the bar over',
+        url: 'https://nova.otava.fi/login/student', script: 'scripts/nova-content.js',
+        saved: 60000, expect: 'Nova', slowName: 'Nova'
+    }),
+    {
+        name: 'Changing views inside Nova: the bar waits on Nova, moves to MPASSid once, and never back',
+        async run(browser) {
+            // The role link opens the role page in place, like the real Nova.
+            const body = `<!doctype html><html lang="fi"><body><a href="login/student" id="role">Opiskelija</a><script>
+                document.getElementById('role').addEventListener('click', function (e) {
+                    e.preventDefault();
+                    history.pushState({}, '', '/login/student');
+                    setTimeout(function () { document.body.innerHTML = '<button type="button">Käytä MPASSid:tä</button>'; }, 900);
+                });
+            </script></body></html>`;
+            const { page } = await openPage(browser, { url: 'https://nova.otava.fi/', body, script: 'scripts/nova-content.js' });
+            const seen = [];
+            for (let i = 0; i < 40; i++) {
+                const p = await panel(page);
+                if (p && p.active && seen[seen.length - 1] !== p.active) seen.push(p.active);
+                await wait(50);
+            }
+            await page.close();
+            return seen.join(' > ') === 'Nova > MPASSid' ? null : `bar went ${seen.join(' > ')}`;
+        }
+    }
+);
+
 const browser = await launchBrowser();
 let failures = 0;
 for (const testCase of CASES) {

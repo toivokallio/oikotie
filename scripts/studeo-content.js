@@ -165,6 +165,7 @@
             {
                 overlayMessage: t(uiLanguage, 'commonLoggingInLabel'),
                 overlayMode: onDedicatedLoginPage ? 'immediate' : 'onFound',
+                leavesSite: false,
                 timeoutMs: onDedicatedLoginPage
                     ? common.DEDICATED_PAGE_TIMEOUT_MS
                     : common.AMBIGUOUS_PAGE_TIMEOUT_MS,
