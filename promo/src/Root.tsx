@@ -1,5 +1,6 @@
 import React from 'react';
 import { Still } from 'remotion';
+import { Listing, ListingProps } from './Listing';
 import { Shot, ShotProps } from './Shot';
 import { Tile } from './Tile';
 
@@ -49,6 +50,12 @@ const SHOTS: { id: string; props: Record<Lang, ShotProps> }[] = [
   },
 ];
 
+// The one image on the store pages.
+const LISTING: Record<Lang, ListingProps> = {
+  fi: { highlight: 'suoraan sisään.', size: 56, sub: 'Kampus, Nova ja Studeo: Oikotie painaa kirjautumisnapit puolestasi.' },
+  en: { highlight: 'Straight in.', size: 64, sub: 'Kampus, Nova and Studeo: Oikotie clicks through the login steps for you.' },
+};
+
 const TAGLINE: Record<Lang, string> = {
   fi: 'Kirjautuminen ilman kiertoteitä.\nKampus · Nova · Studeo',
   en: 'Sign in without the detours.\nKampus · Nova · Studeo',
@@ -59,6 +66,7 @@ export const SHOT_IDS = SHOTS.map((shot, i) => `${String(i + 1).padStart(2, '0')
 export const RemotionRoot: React.FC = () => (
   <>
     {(['fi', 'en'] as Lang[]).flatMap((lang) => [
+      <Still key={`listing-${lang}`} id={`00-listing-${lang}`} component={Listing} width={1280} height={800} defaultProps={LISTING[lang]} />,
       ...SHOTS.map((shot, i) => (
         <Still key={`${shot.id}-${lang}`} id={`${SHOT_IDS[i]}-${lang}`}
           component={Shot} width={1280} height={800} defaultProps={shot.props[lang]} />

@@ -199,7 +199,7 @@ async function updateFirefoxListing() {
     console.log('  Firefox: descriptions and icon updated');
 }
 
-const IMAGES = ['01-flow', '02-school', '03-signed-in', '04-popup'].map((name) => join(root, `dist/store/fi/${name}-2400x1500.png`));
+const IMAGES = ['00-listing'].map((name) => join(root, `dist/store/fi/${name}-2400x1500.png`));
 
 // The new ones go up before the old ones come down, so the listing is never
 // without a picture.

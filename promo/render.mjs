@@ -4,7 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 
-const SHOTS = ['01-flow', '02-school', '03-signed-in', '04-popup', 'promo-tile', 'marquee'];
+const SHOTS = ['00-listing', '01-flow', '02-school', '03-signed-in', '04-popup', 'promo-tile', 'marquee'];
 const SIZES = { 'promo-tile': '440x280', marquee: '1400x560' };
 const filter = process.argv[2] || '';
 

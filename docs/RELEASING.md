@@ -39,11 +39,10 @@ and `npm run build:store` renders the images into `dist/store/{fi,en}/`.
 
 - **Firefox:** `npm run release -- --publish --listing` updates the
   descriptions and icon along with the version, and leaves the screenshots
-  alone. `--images` replaces them, deleting the ones on the page.
+  alone. `--images` replaces them with `00-listing`, deleting the ones on the page.
 - **Chrome:** no API for the page. Paste the description and upload the
   440x280 tile and the 1400x560 marquee in the dashboard. The one screenshot
-  is the original tilted-panel image, in the version with a made-up name and
-  school. The name and short description come from the package.
+  is `dist/store/fi/00-listing-1280x800.png`, the tilted panel. The name and short description come from the package.
 
 ## Before a release, in real browsers
 
