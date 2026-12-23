@@ -5,62 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Oikotie UI gallery</title>
     <style>
-        body { margin: 0; padding: 32px; font: 14px/1.5 system-ui, sans-serif; background: #e9ece9; color: #0f2e27; }
+        body { margin: 0; padding: 24px; font: 14px/1.5 system-ui, sans-serif; background: #d9dbda; color: #1b1f1e; }
         h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
-        h2 { margin: 40px 0 12px; font-size: 15px; font-weight: 600; }
-        p { margin: 0; color: #4a5d57; }
-        .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-        figure { margin: 0; }
-        figcaption { margin-top: 8px; font-size: 12px; color: #4a5d57; }
-        iframe { display: block; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-        a { color: inherit; }
+        h2 { margin: 36px 0 10px; font-size: 15px; font-weight: 600; }
+        p { margin: 0; color: #474d4b; }
+        header button { margin-top: 12px; min-height: 44px; padding: 0 16px; border: 1px solid #8b918f; border-radius: 8px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+        .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+        .row a { display: block; color: inherit; text-decoration: none; }
+        .row span { display: block; margin-bottom: 6px; font-size: 13px; }
+        .row a:hover span { text-decoration: underline; }
+        .shot { max-height: 760px; overflow: hidden; border-radius: 8px; }
+        img { display: block; width: 100%; height: auto; }
+        @media (max-width: 700px) {
+            body { padding: 16px; }
+            .row { grid-template-columns: repeat(3, 80vw); gap: 12px; overflow-x: auto; }
+        }
     </style>
 </head>
 <body>
-    <h1>Oikotie UI gallery</h1>
-    <p>Every surface in its main states. Open any frame on its own with the link under it.</p>
-    <div id="root"></div>
+    <header>
+        <h1>Oikotie UI gallery</h1>
+        <p>Screenshots of every screen in the three looks. Click one to open the real page.</p>
+        <button id="theme" type="button">Show dark</button>
+    </header>
+    <main id="root"></main>
     <script>
-        const school = { schoolName: 'Otaniemen lukio', adfsDomain: 'sts.edu.espoo.fi', schoolSupported: true, novaRole: 'student', studeoLevel: 'secondary' };
-        const q = (state, extra = '') => '?state=' + encodeURIComponent(JSON.stringify(state)) + extra;
-        const groups = [
-            ['Popup', 340, 460, [
-                ['Set up', '/ui/popup.html' + q({ ...school })],
-                ['First run, no school', '/ui/popup.html' + q({})],
-                ['Paused', '/ui/popup.html' + q({ ...school, autoLoginEnabled: false })],
-                ['Unsupported school', '/ui/popup.html' + q({ schoolName: 'Kauniaisten lukio', adfsDomain: '', schoolSupported: false })],
-                ['English', '/ui/popup.html' + q({ ...school, language: 'en' })],
-            ]],
-            ['Settings', 1280, 820, [
-                ['First run', '/ui/setup.html' + q({})],
-                ['Saved', '/ui/setup.html' + q({ ...school })],
-            ]],
-            ['Settings on a phone-width window', 390, 820, [
-                ['First run', '/ui/setup.html' + q({})],
-            ]],
-            ['In-page overlays', 640, 480, [
-                ['Signing in, on the service', '/dev/overlay.html?kind=loading&step=0'],
-                ['Signing in, on MPASSid', '/dev/overlay.html?kind=loading&step=1'],
-                ['Signing in, school login', '/dev/overlay.html?kind=loading&step=2'],
-                ['Slow: MPASSid takes long', '/dev/overlay.html?kind=slow&step=1'],
-                ['Failed: a site is down', '/dev/overlay.html?kind=failed&step=1&fail=noResponse'],
-                ['Failed: page changed', '/dev/overlay.html?kind=failed&step=0&fail=notFound'],
-                ['Failed: login loops', '/dev/overlay.html?kind=failed&step=0&fail=loop'],
-                ['No school chosen', '/dev/overlay.html?kind=school'],
-                ['Click to continue', '/dev/overlay.html?kind=hint'],
-            ]],
-            ['Website', 1280, 820, [['oikotie.app', '/site/']]],
-        ];
+        // Screenshots, not iframes: the preview proxy sends X-Frame-Options: DENY.
+        // Refresh them with: LOOKS=a,b,c node dev/shots.mjs dev/shots
+        const looks = [['a', 'A Kuusi'], ['b', 'B Paperi'], ['c', 'C Järjestelmä']];
         const root = document.getElementById('root');
-        for (const [title, w, h, frames] of groups) {
-            const h2 = document.createElement('h2'); h2.textContent = title; root.append(h2);
-            const row = document.createElement('div'); row.className = 'row'; root.append(row);
-            for (const [label, src] of frames) {
-                const fig = document.createElement('figure');
-                fig.innerHTML = `<iframe src="${src}" width="${w}" height="${h}" loading="lazy"></iframe><figcaption>${label} · <a href="${src}" target="_blank">open</a></figcaption>`;
-                row.append(fig);
+        const button = document.getElementById('theme');
+        let theme = 'light';
+        const src = (name, look) => `/dev/shots/${name}-${look}-${theme}.png`;
+        button.onclick = () => {
+            theme = theme === 'light' ? 'dark' : 'light';
+            button.textContent = theme === 'light' ? 'Show dark' : 'Show light';
+            for (const img of root.querySelectorAll('img')) img.src = src(img.dataset.name, img.dataset.look);
+        };
+        fetch('/dev/shots/index.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((shots) => {
+            for (const { name, label, path, width } of shots) {
+                const h2 = document.createElement('h2'); h2.textContent = label;
+                const row = document.createElement('div'); row.className = 'row';
+                for (const [look, title] of looks) {
+                    const a = document.createElement('a');
+                    a.href = path + (path.includes('?') ? '&' : '?') + 'look=' + look;
+                    a.target = '_blank';
+                    a.innerHTML = `<span>${title}</span><div class="shot" style="max-width:${width}px"><img alt="${label}, ${title}" loading="lazy" data-name="${name}" data-look="${look}" src="${src(name, look)}"></div>`;
+                    row.append(a);
+                }
+                root.append(h2, row);
             }
-        }
+        }).catch(() => { root.textContent = 'No screenshots yet. Run: LOOKS=a,b,c node dev/shots.mjs dev/shots'; });
     </script>
 </body>
 </html>

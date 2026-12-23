@@ -71,5 +71,7 @@ main screens. Finnish first; English mirrors it.
 ## Checking it
 
 `npm run preview` serves every surface with the extension APIs stubbed:
-http://localhost:3123/ is a gallery of all states. `node dev/shots.mjs` writes
-screenshots of each state in light and dark to `.scratch/shots/`.
+http://localhost:3123/ is a gallery of screenshots of all states, in light and
+dark; each opens the live page. It uses screenshots because the preview proxy
+forbids iframes. Make or refresh them with
+`LOOKS=a,b,c node dev/shots.mjs dev/shots`.
