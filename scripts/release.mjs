@@ -192,7 +192,8 @@ async function updateFirefoxListing() {
     for (const field of ['support_email', 'support_url', 'homepage']) {
         const now = page[field]?.url ?? page[field];
         const value = now?.fi || now?.['en-US'];
-        if (value) contact[field] = { fi: value, 'en-US': now['en-US'] || value };
+        // null clears an empty leftover, which the default-locale check trips on.
+        contact[field] = value ? { fi: value, 'en-US': now['en-US'] || value } : null;
     }
     await amo('', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
         ...contact,
