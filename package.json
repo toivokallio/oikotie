@@ -10,7 +10,7 @@
     "build:icons": "node scripts/build-icons.mjs",
     "build:store": "node scripts/build-store-assets.mjs",
     "build:tiles": "node scripts/build-promo-tiles.mjs",
-    "package": "node scripts/package-variants.mjs",
+    "package": "node scripts/build-variants.mjs && node scripts/package-variants.mjs",
     "release": "node scripts/release.mjs",
     "test": "node tests/gating.test.mjs && node tests/service-options.test.mjs && node tests/guard.test.mjs && node tests/login-flows.test.mjs",
     "test:gating": "node tests/gating.test.mjs",
