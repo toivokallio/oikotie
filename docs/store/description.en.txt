@@ -1,6 +1,6 @@
-The same buttons, every single lesson. Oikotie presses them for you.
+Tired of clicking the same sign-in buttons every lesson? Oikotie does it for you.
 
-When you open Kampus, Nova or Studeo, Oikotie takes care of the sign-in buttons, finds your school in the list and takes you to your school's login page. Your browser fills in your password if you have saved it. At some schools you still press Sign in yourself.
+When you open Kampus, Nova or Studeo, Oikotie takes care of the sign-in for you, without you having to touch the computer. You save about 10 seconds every time you sign in!
 
 GETTING STARTED
 1. Add Oikotie to your browser.
@@ -12,6 +12,7 @@ YOUR PASSWORD IS NONE OF OIKOTIE'S BUSINESS
 Oikotie never saves your password or sends your details anywhere. It only remembers your school and your choices.
 
 GOOD TO KNOW
+• Your browser fills in your password if you have saved it. At some schools you still press Sign in yourself.
 • You can turn Oikotie off at any time, even for just one service.
 • If a page is slow or not responding, Oikotie tells you and you can carry on yourself.
 • Oikotie is free.
