@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Oikotie – kirjautuminen ilman kiertoteitä</title>
-    <meta name="description" content="Oikotie on ilmainen selainlaajennus, joka hoitaa Kampuksen, Novan ja Studeon kirjautumisen välivaiheet puolestasi MPASSidin kautta.">
+    <meta name="description" content="Oikotie on ilmainen lisäosa selaimeen. Se painaa Kampuksen, Novan ja Studeon kirjautumisnapit puolestasi.">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#121413" media="(prefers-color-scheme: dark)">
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://oikotie.app/">
     <meta property="og:title" content="Oikotie – kirjautuminen ilman kiertoteitä">
-    <meta property="og:description" content="Selainlaajennus, joka hoitaa Kampuksen, Novan ja Studeon kirjautumisen välivaiheet puolestasi.">
+    <meta property="og:description" content="Ilmainen lisäosa selaimeen. Se painaa Kampuksen, Novan ja Studeon kirjautumisnapit puolestasi.">
     <meta property="og:image" content="https://oikotie.app/assets/og.png">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -269,11 +269,17 @@
             .steps { margin-top: 8px; }
         }
 
+        @media (max-width: 240px) {
+            .panel { width: calc(100% - 16px); padding: 8px 10px; }
+            .panel-head { font-size: 11px; white-space: nowrap; }
+            .panel-head svg { display: none; }
+        }
+
         /* Very narrow, or large text on a phone: the buttons come straight
            after the headline so they stay on the first screen. */
         @media (max-width: 340px) {
             .hero { display: flex; flex-direction: column; padding-top: 16px; }
-            h1 { font-size: 28px; }
+            h1 { font-size: clamp(18px, 11.6vw, 28px); }
             .btn { height: 44px; }
             .cta { gap: 8px; }
             .cta { order: 1; margin-top: 20px; }
@@ -316,12 +322,12 @@
     <main>
         <section class="wrap hero">
             <h1 data-i18n="heroTitle">Kirjautuminen ilman kiertoteitä.</h1>
-            <p class="lede" data-i18n="heroLede">Oikotie on ilmainen selainlaajennus, joka klikkaa Kampuksen, Novan ja Studeon kirjautumisen välivaiheet puolestasi. Sinä kirjoitat korkeintaan salasanan.</p>
+            <p class="lede" data-i18n="heroLede">Kampus, Nova ja Studeo kyselevät samat asiat joka kerta. Oikotie on ilmainen lisäosa selaimeesi, joka vastaa ja painaa napit puolestasi.</p>
             <div class="cta">
                 <a class="btn btn-primary" data-store="chrome" href="https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd" data-i18n="ctaChrome">Lisää Chromeen</a>
                 <a class="btn btn-secondary" data-store="firefox" href="https://addons.mozilla.org/firefox/addon/2983122/" data-i18n="ctaFirefox">Lisää Firefoxiin</a>
             </div>
-            <p class="cta-note" data-i18n="ctaNote">Toimii myös Edgessä, Bravessa ja Zenissä. Ilmainen, ei tiliä.</p>
+            <p class="cta-note" data-i18n="ctaNote">Toimii myös Edgessä. Ilmainen, eikä taas yhtä uutta tunnusta.</p>
 
             <figure class="demo is-busy" id="demo" aria-labelledby="demoCaption">
                 <div class="window">
@@ -356,7 +362,7 @@
                     </div>
                 </div>
                 <figcaption class="demo-foot">
-                    <span id="demoCaption" data-i18n="demoCaption">Kampuksen etusivulta omalle sivulle: Oikotie hoitaa välivaiheet, selain täyttää salasanan.</span>
+                    <span id="demoCaption" data-i18n="demoCaption">Avaat Kampuksen ja nojaat taaksepäin. Oikotie painaa napit, selain täyttää salasanan.</span>
                     <button type="button" class="replay" id="replay" disabled>
                         <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-80q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-440q0-17 11.5-28.5T160-480q17 0 28.5 11.5T200-440q0 117 81.5 198.5T480-160q117 0 198.5-81.5T760-440q0-117-81.5-198.5T480-720h-6l34 34q12 12 11.5 28T508-630q-12 12-28.5 12.5T451-629L348-732q-12-12-12-28t12-28l103-103q12-12 28.5-11.5T508-891q11 12 11.5 28T508-835l-34 35h6q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-440q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-80Z"/></svg>
                         <span data-i18n="replay">Toista</span>
@@ -366,28 +372,28 @@
         </section>
 
         <section class="wrap block" aria-labelledby="how">
-            <h2 id="how" data-i18n="howTitle">Oikotie tuntee reitin ja kulkee sen puolestasi.</h2>
-            <p class="section-lede" data-i18n="howLede">Kampus, Nova ja Studeo kirjautuvat kaikki saman MPASSid-palvelun ja koulusi oman kirjautumissivun kautta.</p>
+            <h2 id="how" data-i18n="howTitle">Sinä avaat, Oikotie painaa.</h2>
+            <p class="section-lede" data-i18n="howLede">Samat napit, joka ikinen tunti. Nyt joku muu painaa ne.</p>
             <ol class="columns">
                 <li>
-                    <h3 data-i18n="step1Title">Palvelu</h3>
-                    <p data-i18n="step1Body">Avaat Kampuksen, Novan tai Studeon. Oikotie painaa MPASSid-painiketta ja vastaa Novan ja Studeon kysymyksiin.</p>
+                    <h3 data-i18n="step1Title">Avaa palvelu</h3>
+                    <p data-i18n="step1Body">Kampus, Nova tai Studeo, ihan niin kuin ennenkin.</p>
                 </li>
                 <li>
-                    <h3>MPASSid</h3>
-                    <p data-i18n="step2Body">Oikotie hakee koulusi listasta ja valitsee sen. Ei kirjoittamista, ei väärää koulua.</p>
+                    <h3 data-i18n="step2Title">Oikotie hoitaa napit</h3>
+                    <p data-i18n="step2Body">Se etsii koulusi listasta ja vastaa kysymyksiin puolestasi. Joka kerta samalla innolla.</p>
                 </li>
                 <li>
-                    <h3 data-i18n="step3Title">Koulusi kirjautumissivu</h3>
-                    <p data-i18n="step3Body">Selaimesi täyttää tallennetut tunnuksesi. Tuetuilla kouluilla Oikotie painaa vielä Kirjaudu-painiketta.</p>
+                    <h3 data-i18n="step3Title">Olet perillä</h3>
+                    <p data-i18n="step3Body">Selain täyttää tallennetun salasanasi. Joissain kouluissa painat vielä itse Kirjaudu.</p>
                 </li>
             </ol>
         </section>
 
         <section class="wrap block" aria-labelledby="trust">
-            <h2 id="trust" data-i18n="trustTitle">Salasanasi pysyy selaimessasi.</h2>
-            <p class="section-lede" data-i18n="trustBody">Oikotie ei lue eikä tallenna tunnuksiasi, eikä se lähetä mitään minnekään. Koulusi ja kielesi pysyvät selaimessasi.</p>
-            <p class="source"><a href="https://github.com/toivokallio/oikotie" data-i18n="trustLink">Koko koodi on GitHubissa</a></p>
+            <h2 id="trust" data-i18n="trustTitle">Salasanasi ei kuulu Oikotielle.</h2>
+            <p class="section-lede" data-i18n="trustBody">Sen täyttää selaimesi. Oikotie ei tallenna salasanaasi eikä lähetä tietojasi minnekään. Se muistaa vain koulusi ja valintasi.</p>
+            <p class="source"><a href="https://github.com/toivokallio/oikotie" data-i18n="trustLink">Etkö usko? Kuka tahansa saa tutkia, miten Oikotie toimii</a></p>
         </section>
     </main>
 
@@ -402,40 +408,40 @@
                     <a href="https://forms.gle/bDJZyb3WbQ5Twrsr9" data-i18n="footerBug">Ilmoita ongelmasta</a>
                 </nav>
             </div>
-            <p class="disclaimer" data-i18n="disclaimer">Oikotie on epävirallinen laajennus. Se ei ole Sanoma Pron, Otavan, Studeon, MPASSidin tai minkään koulun tai kunnan tekemä tai tukema, eikä se liity asuntoilmoitussivusto oikotie.fi:hin.</p>
+            <p class="disclaimer" data-i18n="disclaimer">Oikotie on epävirallinen lisäosa. Se ei ole Sanoma Pron, Otavan, Studeon, MPASSidin tai minkään koulun tai kunnan tekemä tai tukema, eikä se liity asuntoilmoitussivusto oikotie.fi:hin.</p>
         </div>
     </footer>
 
     <script>
         // Finnish is in the markup; English is swapped in on request. The
-        // choice is remembered per browser, and a first visit from an
-        // English-language browser starts in English.
+        // choice is remembered per browser. Everyone starts in Finnish.
         (function () {
             var en = {
                 heroTitle: 'Sign in without the detours.',
-                heroLede: 'Oikotie is a free browser extension that clicks through the in-between steps of signing in to Kampus, Nova and Studeo. You type your password at most.',
+                heroLede: 'Kampus, Nova and Studeo ask you the same things every time. Oikotie is a free add-on for your browser that answers and presses the buttons for you.',
                 ctaChrome: 'Add to Chrome',
                 ctaFirefox: 'Add to Firefox',
-                ctaNote: 'Also works in Edge, Brave and Zen. Free, no account.',
+                ctaNote: 'Works in Edge too. Free, and not yet another account.',
                 panelTitle: 'Signing you in',
                 panelSchool: 'School',
-                demoCaption: 'From the Kampus front page to your own page: Oikotie handles the steps in between, your browser fills in the password.',
+                demoCaption: 'Open Kampus and lean back. Oikotie presses the buttons, your browser fills in the password.',
                 replay: 'Replay',
-                howTitle: 'Oikotie knows the route and walks it for you.',
-                howLede: 'Kampus, Nova and Studeo all sign you in through the same MPASSid service and then your school’s own login page.',
-                step1Title: 'The service',
-                step1Body: 'You open Kampus, Nova or Studeo. Oikotie presses the MPASSid button and answers the questions Nova and Studeo ask.',
-                step2Body: 'Oikotie finds your school in the list and picks it. No typing, no wrong school.',
-                step3Title: 'Your school’s login page',
-                step3Body: 'Your browser fills in your saved credentials. For fully supported schools, Oikotie then presses Sign in too.',
-                trustTitle: 'Your password stays in your browser.',
-                trustBody: 'Oikotie never reads or stores your credentials, and it sends nothing anywhere. Your school and language stay in your browser.',
-                trustLink: 'All of the code is on GitHub',
+                howTitle: 'You open it, Oikotie clicks.',
+                howLede: 'The same buttons, every single lesson. Now someone else presses them.',
+                step1Title: 'Open the service',
+                step1Body: 'Kampus, Nova or Studeo, just like before.',
+                step2Title: 'Oikotie does the clicking',
+                step2Body: 'It finds your school in the list and answers the questions for you. With the same enthusiasm every time.',
+                step3Title: 'You’re in',
+                step3Body: 'Your browser fills in your saved password. At some schools you still press Sign in yourself.',
+                trustTitle: 'Your password is none of Oikotie’s business.',
+                trustBody: 'Your browser fills it in. Oikotie never saves your password or sends your details anywhere. It only remembers your school and your choices.',
+                trustLink: 'Not convinced? Anyone can look at how Oikotie works',
                 footerLabel: 'Links',
                 footerPrivacy: 'Privacy',
                 footerFeedback: 'Give feedback',
                 footerBug: 'Report a bug',
-                disclaimer: 'Oikotie is an unofficial extension. It is not made or endorsed by Sanoma Pro, Otava, Studeo, MPASSid or any school or municipality, and it is unrelated to the classifieds site oikotie.fi.'
+                disclaimer: 'Oikotie is an unofficial add-on. It is not made or endorsed by Sanoma Pro, Otava, Studeo, MPASSid or any school or municipality, and it is unrelated to the classifieds site oikotie.fi.'
             };
             var fi = {};
             var nodes = document.querySelectorAll('[data-i18n], [data-i18n-aria]');
@@ -458,7 +464,7 @@
             }
             var saved = null;
             try { saved = localStorage.getItem('oikotie-lang'); } catch (e) {}
-            var initial = saved || (/^en\b/i.test(navigator.language || '') ? 'en' : 'fi');
+            var initial = saved === 'en' ? 'en' : 'fi';
             if (initial === 'en') apply('en');
             document.querySelectorAll('.lang button').forEach(function (b) {
                 b.addEventListener('click', function () {

@@ -1,6 +1,6 @@
 {
   "3.2": {
-    "en": "A calmer, simpler look for the popup, the settings and the sign-in panel, in light and dark.\n\nOikotie now tells you when Kampus, Nova, Studeo or MPASSid is slow or not responding, and lets you take over with \"Sign in myself\". It also stops by itself if a sign-in goes round in circles, and doesn't keep retrying a password your school has rejected.",
-    "fi": "Rauhallisempi ja selkeämpi ulkoasu ponnahdusikkunaan, asetuksiin ja kirjautumispaneeliin, vaaleana ja tummana.\n\nOikotie kertoo nyt, jos Kampus, Nova, Studeo tai MPASSid on hidas tai ei vastaa, ja voit jatkaa itse painamalla \"Kirjaudun itse\". Se myös pysähtyy, jos kirjautuminen jää kiertämään kehää, eikä jää yrittämään uudelleen salasanaa, jonka koulu on hylännyt."
+    "en": "A fresh, simpler look, in light and dark.\n\nOikotie now tells you when Kampus, Nova, Studeo or MPASSid is slow or not responding, and you can always take over yourself. If signing in starts going in circles, Oikotie stops instead of clicking away.",
+    "fi": "Uusi, selkeämpi ulkoasu, vaaleana ja tummana.\n\nOikotie kertoo nyt, jos Kampus, Nova, Studeo tai MPASSid on hidas tai ei vastaa, ja voit aina jatkaa itse. Jos kirjautuminen alkaa kiertää kehää, Oikotie pysähtyy eikä jää hakkaamaan nappeja."
   }
 }

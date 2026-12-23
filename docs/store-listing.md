@@ -46,7 +46,7 @@ All three services sign you in through MPASSid and then through your own school'
 
 From there it selects your school on MPASSid, hands off to your school's login page, and continues once your browser has filled in your saved credentials.
 
-**Oikotie never handles your password.** It waits for your browser's own autofill and presses the button you would have pressed. Nothing is collected, and nothing is sent anywhere — the extension makes no network requests of its own.
+**Oikotie never saves your password.** It waits for your browser's own autofill and presses the button you would have pressed. Nothing is collected, and nothing is sent anywhere — the extension makes no network requests of its own.
 
 **It stays out of the way**
 
@@ -68,7 +68,7 @@ If your school isn't fully supported yet, Oikotie still takes you as far as your
 
 **Cross-store link** (each listing points at the other; use the permanent URLs):
 - On AMO: *Looking for the Chrome version? If you use Google Chrome or another Chromium-based browser, install [Oikotie for Chrome](https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd) from the Chrome Web Store.*
-- On Chrome: *Using Firefox or Zen? Install [Oikotie for Firefox](https://addons.mozilla.org/firefox/addon/2983122/) from Firefox Add-ons.*
+- On Chrome: *Using Firefox? Install [Oikotie for Firefox](https://addons.mozilla.org/firefox/addon/2983122/) from Firefox Add-ons.*
 
 *Oikotie is an unofficial extension. It is not affiliated with, endorsed by, or supported by Sanoma Pro, Otava, Studeo, MPASSid, or any school or municipality, and it is unrelated to the classifieds site at oikotie.fi. Previously published as Kampus Auto Login.*
 
@@ -88,7 +88,7 @@ Kaikki kolme palvelua kirjaavat sinut sisään MPASSid:n ja sen jälkeen oman ko
 
 Sen jälkeen se valitsee koulusi MPASSid:ssä, siirtyy koulusi kirjautumissivulle ja jatkaa, kun selain on täyttänyt tallennetut tunnuksesi.
 
-**Oikotie ei koske salasanaasi.** Se odottaa selaimen omaa automaattitäyttöä ja painaa vasta sitten Kirjaudu. Mitään ei kerätä eikä lähetetä minnekään — laajennus ei tee omia verkkopyyntöjä.
+**Oikotie ei tallenna salasanaasi.** Se odottaa selaimen omaa automaattitäyttöä ja painaa vasta sitten Kirjaudu. Mitään ei kerätä eikä lähetetä minnekään — laajennus ei tee omia verkkopyyntöjä.
 
 **Pysyy poissa tieltä**
 
@@ -196,4 +196,4 @@ Certify: does not sell data · does not use data for unrelated purposes · does 
 - **Homepage:** https://github.com/toivokallio/oikotie
 - **License:** GNU General Public License v3.0
 - **Slug:** `oikotie` (change from `kampus-auto-login` **before** sharing any link)
-- **Notes to reviewer:** Open source at the homepage URL. The extension automates button clicks on three specific Finnish school-platform login flows; it never reads or stores credentials, and makes no network requests. Test account: none needed to see the flow up to the credential prompt — visiting nova.otava.fi with a school configured shows the automation.
+- **Notes to reviewer:** Open source at the homepage URL. The extension automates button clicks on three specific Finnish school-platform login flows; it never stores or transmits credentials (it only checks that the browser has filled in the fields), and makes no network requests. Test account: none needed to see the flow up to the credential prompt — visiting nova.otava.fi with a school configured shows the automation.

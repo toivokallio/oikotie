@@ -91,7 +91,7 @@ const CASES = [
             const p = await panel(page);
             await page.close();
             if (!p) return 'no panel';
-            if (!/Nova vastaa hitaasti/.test(p.slow || '')) return `slow note was "${p.slow}"`;
+            if (!/Nova ei pidä kiirettä/.test(p.slow || '')) return `slow note was "${p.slow}"`;
             return null;
         }
     },
@@ -112,7 +112,7 @@ const CASES = [
             await wait(1500);
             await page.close();
             if (!p) return 'panel vanished without a word';
-            if (!/ei löytänyt seuraavaa kohtaa/.test(p.title || '')) return `title was "${p.title}"`;
+            if (!/Oikotie eksyi/.test(p.title || '')) return `title was "${p.title}"`;
             if (p.blocking) return 'failed panel still blocks the page';
             if (p.role !== 'alert') return `role was ${p.role}`;
             if (clicks.length) return `clicked after giving up: ${clicks.join(', ')}`;
@@ -132,7 +132,7 @@ const CASES = [
             await page.close();
             if (clicks.length !== 1) return `expected one click, got ${clicks.length}`;
             if (!during || during.active !== 'MPASSid') return `active step during the wait was ${during && during.active}`;
-            if (!/MPASSid vastaa hitaasti/.test(during.slow || '')) return `slow note was "${during.slow}"`;
+            if (!/MPASSid ei pidä kiirettä/.test(during.slow || '')) return `slow note was "${during.slow}"`;
             if (!after || !/MPASSid ei vastaa/.test(after.title || '')) return `title after was "${after && after.title}"`;
             return null;
         }
@@ -178,7 +178,7 @@ const CASES = [
             const p = await panel(page);
             await page.close();
             if (clicks.length) return `clicked ${clicks.length} time(s) inside a loop`;
-            if (!p || !/alkaa alusta/.test(p.title || '')) return `title was "${p && p.title}"`;
+            if (!p || !/kiertää kehää/.test(p.title || '')) return `title was "${p && p.title}"`;
             return null;
         }
     },

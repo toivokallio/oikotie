@@ -272,8 +272,8 @@
                 common.hideLoadingOverlay();
                 const state = getCredentialState();
                 console.log('Oikotie: ADFS fields never became real input values in time; not clicking Sign in', {
-                    userLength: state.userLength,
-                    passLength: state.passLength,
+                    userFilled: state.userLength > 0,
+                    passFilled: state.passLength > 0,
                     browser: isFirefoxLikeBrowser ? 'firefox-like' : 'chromium-like'
                 });
             }

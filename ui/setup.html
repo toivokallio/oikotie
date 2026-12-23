@@ -25,7 +25,7 @@
 
     <main class="page">
         <h1 class="page-title" data-i18n="setupPageTitle">Asetukset</h1>
-        <p class="page-lede" data-i18n="setupBrandBody">Valitse koulusi kerran. Oikotie klikkaa Kampuksen, Novan ja Studeon välivaiheet puolestasi.</p>
+        <p class="page-lede" data-i18n="setupBrandBody">Kerro nämä kerran, niin Oikotie painaa kirjautumisen napit puolestasi tästä eteenpäin.</p>
 
         <form id="setupForm" class="form" novalidate>
             <section class="section">
@@ -39,8 +39,8 @@
                 <p id="schoolErrorMessage" class="field-message is-error" role="alert"></p>
                 <div class="form-group school-confirm" hidden>
                     <svg data-icon="check_circle"></svg>
-                    <span data-i18n="setupSupportedSchool">Täysi tuki</span>
-                    <input type="text" id="adfsDomain" class="domain mono" required autocomplete="off" readonly tabindex="-1" aria-label="Kirjautumisosoite">
+                    <span data-i18n="setupSupportedSchool">Oikotie osaa tämän koulun reitin alusta loppuun.</span>
+                    <input type="hidden" id="adfsDomain">
                 </div>
                 <div id="unsupportedSchoolMessage" class="notice"></div>
                 <input type="hidden" id="schoolName">
@@ -69,8 +69,8 @@
             </fieldset>
 
             <fieldset class="section">
-                <legend class="section-title" data-i18n="setupStudeoLevelLabel">Kouluasteesi Studeossa</legend>
-                <p class="section-hint" data-i18n="setupStudeoLevelHint">Studeo kysyy tätä matkalla MPASSidiin. Oikotie vastaa puolestasi.</p>
+                <legend class="section-title" data-i18n="setupStudeoLevelLabel">Missä koulussa olet Studeossa?</legend>
+                <p class="section-hint" data-i18n="setupStudeoLevelHint">Studeo kysyy tätä kirjautuessa. Oikotie vastaa puolestasi.</p>
                 <div class="choices">
                     <label class="choice">
                         <input type="radio" name="studeoLevel" value="secondary">
@@ -96,13 +96,12 @@
 
         <p class="privacy">
             <svg data-icon="lock"></svg>
-            <span data-i18n="setupPasswordNote">Oikotie ei koskaan käsittele salasanaasi. Se käyttää selaimen omaa automaattista täyttöä.</span>
+            <span data-i18n="setupPasswordNote">Salasanasi täyttää selaimesi, ei Oikotie. Oikotie ei tallenna sitä eikä lähetä sitä minnekään.</span>
         </p>
     </main>
 
     <footer class="foot">
         <span id="versionDisplay">Oikotie</span>
-        <a href="https://github.com/toivokallio/oikotie" target="_blank" rel="noopener noreferrer" data-i18n="setupSourceCode">Lähdekoodi</a>
         <a href="https://forms.gle/6USnxpRyRLnYk7R28" target="_blank" rel="noopener noreferrer" data-i18n="popupFeedback">Anna palautetta</a>
         <a href="https://forms.gle/bDJZyb3WbQ5Twrsr9" target="_blank" rel="noopener noreferrer" data-i18n="popupReportBug">Ilmoita ongelmasta</a>
     </footer>

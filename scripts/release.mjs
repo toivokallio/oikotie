@@ -165,7 +165,7 @@ async function releaseFirefox(notes) {
         const metadata = join(root, 'dist/amo-metadata.json');
         writeFileSync(metadata, JSON.stringify({ version: {
             release_notes: { 'en-US': notes.en, fi: notes.fi },
-            approval_notes: 'Open source at https://github.com/toivokallio/oikotie, not minified. The extension clicks through three Finnish school-platform login flows; it never reads or stores credentials and makes no network requests. No test account is needed up to the password prompt: choose a school in settings, then open nova.otava.fi.'
+            approval_notes: 'Open source at https://github.com/toivokallio/oikotie, not minified. The extension clicks through three Finnish school-platform login flows; it never stores or transmits credentials (it only checks that the browser has filled in the fields) and makes no network requests. No test account is needed up to the password prompt: choose a school in settings, then open nova.otava.fi.'
         } }));
         await must([run(`Firefox: ${version} submitted`, 'npx', ['web-ext', 'sign', '--channel', 'listed', '--source-dir', 'dist/firefox',
             '--artifacts-dir', 'dist/releases', '--amo-metadata', metadata, '--approval-timeout', '0', '--no-input'],
@@ -174,7 +174,7 @@ async function releaseFirefox(notes) {
     if (has('--images')) await replaceFirefoxImages();
 }
 
-const IMAGES = ['01-flow', '02-school', '03-signed-in', '04-popup'].map((name) => join(root, `dist/store/en/${name}-2400x1500.png`));
+const IMAGES = ['01-flow', '02-school', '03-signed-in', '04-popup'].map((name) => join(root, `dist/store/fi/${name}-2400x1500.png`));
 
 // The new ones go up before the old ones come down, so the listing is never
 // without a picture.

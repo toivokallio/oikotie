@@ -57,7 +57,7 @@ Every hop is someone else's server, so the sign-in panel has three more
 states (preview them in the gallery):
 
 - **Slow.** After 8 seconds on one step the panel names the site it is
-  waiting on ("MPASSid vastaa hitaasti.") and offers "Kirjaudun itse", which
+  waiting on ("MPASSid ei pidä kiirettä.") and offers "Kirjaudun itse", which
   closes it and keeps Oikotie off that tab for three minutes. Esc does the same.
 - **Failed.** When a step runs out of time the panel becomes a plain message
   with no veil: the site isn't responding, or the page has changed. Oikotie
@@ -69,9 +69,18 @@ states (preview them in the gallery):
 
 ## Copy
 
-Short and plain. Lead with what the user gets. Verbs on buttons ("Valitse
-koulu", "Tallenna"). No hype ("seamless", "magic"), no em-dash asides on the
-main screens. Finnish first; English mirrors it.
+Finnish first, everywhere; English mirrors it and is only shown when chosen.
+Most users are pupils, students and teachers, not technical people:
+
+- Say what happens in everyday words: "painaa napit", "lisäosa", "selain
+  täyttää salasanan". No web addresses, "MPASSid" only where the user sees that
+  name on the page, no "välivaiheet", "tunnukset", "lähdekoodi".
+- A bit playful, in small doses. Jokes belong on the site and in the small
+  hiccups ("Oikotie eksyi"). Where the user must do something, or something
+  concerns their password, the words are plain and exact.
+- Verbs on buttons ("Valitse koulu", "Tallenna"). Short. No hype.
+- About passwords, claim only what the code does: Oikotie never saves or sends
+  one. It does check that the field is filled in, so never write "ei lue".
 
 ## Checking it
 

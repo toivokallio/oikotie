@@ -1,6 +1,6 @@
 # Privacy policy — Oikotie
 
-*Last updated 2026-09-10*
+*Last updated 2026-12-23*
 
 Oikotie is a browser extension that automates the repetitive steps of signing in to Kampus, Nova and Studeo. This is everything it does with data.
 
@@ -10,7 +10,7 @@ Only the settings you choose: your school, its login address, your interface lan
 
 ## What is not stored
 
-Your username and password. Oikotie never reads, stores or transmits credentials. It waits for your browser's own autofill and then presses the sign-in button you would have pressed.
+Your username and password. Oikotie never stores or transmits them. On your school's login page it checks that your browser has filled in both fields, so it knows when to press the sign-in button you would have pressed. What the fields contain is not kept, logged or sent anywhere.
 
 ## Network
 

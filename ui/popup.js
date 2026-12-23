@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         input.checked = settings.servicesEnabled[id] !== false;
     }
     schoolDisplay.textContent = settings.schoolName || '';
-    schoolDisplay.title = settings.adfsDomain ? `${settings.schoolName} · ${settings.adfsDomain}` : settings.schoolName || '';
+    schoolDisplay.title = settings.schoolName || '';
     // Older installs saved no schoolSupported flag; a saved login address is
     // what full support means.
     const supported = settings.schoolSupported ?? Boolean(settings.adfsDomain);

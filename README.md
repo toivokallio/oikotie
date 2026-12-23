@@ -4,8 +4,8 @@ Skip the login. Oikotie automates the repetitive sign-in steps for the learning 
 
 ## Install
 
-- **Chrome, Edge, Brave, and other Chromium browsers** — [Chrome Web Store](https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd)
-- **Firefox and Zen** — [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/2983122/)
+- **Chrome and Edge** — [Chrome Web Store](https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd)
+- **Firefox** — [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/2983122/)
 
 ## What it does
 
@@ -19,7 +19,7 @@ All three services sign you in through the same MPASSid proxy and then through y
 
 From there it selects your school on MPASSid, hands off to your school's login page, and continues once your browser has filled in your saved credentials.
 
-**Oikotie never handles your password.** It waits for your browser's own autofill and presses the button you would have pressed.
+**Oikotie never stores or sends your password.** It waits until your browser's own autofill has filled it in and presses the button you would have pressed.
 
 ### It stays out of the way
 
@@ -45,7 +45,7 @@ Every school MPASSid lists gets the service and MPASSid steps. Full support - pr
 
 Oikotie stores only what it needs to log you in: your school, its login address, your language, and your toggle settings. Nothing else is collected, and nothing is sent anywhere. If you have browser sync on, those settings sync between your own browsers.
 
-It asks for access to the login pages of the supported services, plus the one school login address you pick during setup. Your password is never stored or read.
+It asks for access to the login pages of the supported services, plus the one school login address you pick during setup. Your password is never stored or sent anywhere; Oikotie only checks that your browser has filled it in.
 
 ## Development
 

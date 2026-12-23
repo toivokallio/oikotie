@@ -14,36 +14,36 @@ const SHOTS: { id: string; props: Record<Lang, ShotProps> }[] = [
   {
     id: 'flow',
     props: {
-      fi: { lockup: true, headline: 'Kirjautuminen ilman kiertoteitä.', sub: 'Oikotie klikkaa Kampuksen, Novan ja Studeon kirjautumisen välivaiheet puolestasi.',
+      fi: { lockup: true, headline: 'Kirjautuminen ilman kiertoteitä.', sub: 'Oikotie painaa Kampuksen, Novan ja Studeon kirjautumisnapit puolestasi.',
         screen: { kind: 'page', src: 'tiles/kampus.png', host: 'kampus.sanomapro.fi', step: 0, panelTitle: PANEL.fi, labels: LABELS.fi } },
-      en: { lockup: true, headline: 'Sign in without the detours.', sub: 'Oikotie clicks through the in-between steps of signing in to Kampus, Nova and Studeo.',
+      en: { lockup: true, headline: 'Sign in without the detours.', sub: 'Oikotie presses the Kampus, Nova and Studeo sign-in buttons for you.',
         screen: { kind: 'page', src: 'tiles/kampus.png', host: 'kampus.sanomapro.fi', step: 0, panelTitle: PANEL.en, labels: LABELS.en } },
     },
   },
   {
     id: 'school',
     props: {
-      fi: { headline: 'Koulusi valitaan puolestasi.', sub: 'Oikotie hakee koulusi MPASSidista ja valitsee sen. Ei kirjoittamista, ei väärää koulua.',
+      fi: { headline: 'Koulusi valitaan puolestasi.', sub: 'Oikotie etsii koulusi listasta. Joka kerta samalla innolla.',
         screen: { kind: 'page', src: 'tiles/mpass.png', host: 'mpass-proxy.csc.fi', step: 1, panelTitle: PANEL.fi, labels: LABELS.fi } },
-      en: { headline: 'Your school, picked for you.', sub: 'Oikotie finds your school on MPASSid and picks it. No typing, no wrong school.',
+      en: { headline: 'Your school, picked for you.', sub: 'Oikotie finds your school in the list. With the same enthusiasm every time.',
         screen: { kind: 'page', src: 'tiles/mpass.png', host: 'mpass-proxy.csc.fi', step: 1, panelTitle: PANEL.en, labels: LABELS.en } },
     },
   },
   {
     id: 'signed-in',
     props: {
-      fi: { headline: 'Etusivulta suoraan omalle sivulle.', sub: 'Selain täyttää salasanan. Tuetuilla kouluilla Oikotie painaa vielä Kirjaudu.',
+      fi: { headline: 'Etusivulta suoraan omalle sivulle.', sub: 'Selain täyttää salasanan. Joissain kouluissa painat vielä itse Kirjaudu.',
         screen: { kind: 'page', src: 'tiles/dashboard.png', host: 'kampus.sanomapro.fi', ratio: 0.265 } },
-      en: { headline: 'From the front page straight to yours.', sub: 'Your browser fills in the password. For supported schools Oikotie presses Sign in too.',
+      en: { headline: 'From the front page straight to yours.', sub: 'Your browser fills in the password. At some schools you still press Sign in yourself.',
         screen: { kind: 'page', src: 'tiles/dashboard.png', host: 'kampus.sanomapro.fi', ratio: 0.265 } },
     },
   },
   {
     id: 'popup',
     props: {
-      fi: { headline: 'Salasanasi pysyy selaimessasi.', sub: 'Oikotie ei lue eikä tallenna tunnuksiasi, eikä lähetä mitään minnekään.',
+      fi: { headline: 'Salasanasi ei kuulu Oikotielle.', sub: 'Sen täyttää selaimesi. Oikotie ei tallenna sitä eikä lähetä sitä minnekään.',
         screen: { kind: 'popup', src: 'tiles/popup.png' } },
-      en: { headline: 'Your password stays in your browser.', sub: 'Oikotie never reads or stores your credentials, and sends nothing anywhere.',
+      en: { headline: 'Your password is none of Oikotie’s business.', sub: 'Your browser fills it in. Oikotie never saves it or sends it anywhere.',
         screen: { kind: 'popup', src: 'tiles/popup-en.png' } },
     },
   },
