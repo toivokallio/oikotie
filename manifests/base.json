@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Oikotie",
   "version": "3.2",
-  "description": "Painaa Kampuksen, Novan ja Studeon kirjautumisnapit puolestasi.",
+  "description": "Hoitaa kirjautumisen Kampukseen, Novaan ja Studeoon puolestasi.",
   "permissions": [
     "storage"
   ],

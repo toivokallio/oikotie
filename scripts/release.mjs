@@ -27,8 +27,8 @@ const AMO = 'https://addons.mozilla.org/api/v5/addons/addon/oikotie/';
 const CWS = 'https://chromewebstore.googleapis.com';
 
 const SUMMARY = {
-    fi: 'Painaa Kampuksen, Novan ja Studeon kirjautumisnapit puolestasi.',
-    en: 'Presses the Kampus, Nova and Studeo sign-in buttons for you.'
+    fi: 'Hoitaa kirjautumisen Kampukseen, Novaan ja Studeoon puolestasi.',
+    en: 'Handles signing in to Kampus, Nova and Studeo for you.'
 };
 
 const args = process.argv.slice(2);

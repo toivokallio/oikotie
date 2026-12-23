@@ -12,9 +12,9 @@ to live in the descriptions. AMO lets you edit the name; keep it `Oikotie`.
 
 ## Short description / summary
 
-> Painaa Kampuksen, Novan ja Studeon kirjautumisnapit puolestasi.
+> Hoitaa kirjautumisen Kampukseen, Novaan ja Studeoon puolestasi.
 
-> Presses the Kampus, Nova and Studeo sign-in buttons for you.
+> Handles signing in to Kampus, Nova and Studeo for you.
 
 Chrome takes it from the manifest (Finnish); `npm run release -- --publish
 --listing` sends both to AMO.
