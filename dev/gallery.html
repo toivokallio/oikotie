@@ -7,10 +7,9 @@
     <style>
         body { margin: 0; padding: 24px; font: 14px/1.5 system-ui, sans-serif; background: #d9dbda; color: #1b1f1e; }
         h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
-        h2 { margin: 36px 0 10px; font-size: 15px; font-weight: 600; }
         p { margin: 0; color: #474d4b; }
         header button { margin-top: 12px; min-height: 44px; padding: 0 16px; border: 1px solid #8b918f; border-radius: 8px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
-        .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+        .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; align-items: start; margin-top: 28px; }
         .row a { display: block; color: inherit; text-decoration: none; }
         .row span { display: block; margin-bottom: 6px; font-size: 13px; }
         .row a:hover span { text-decoration: underline; }
@@ -18,44 +17,38 @@
         img { display: block; width: 100%; height: auto; }
         @media (max-width: 700px) {
             body { padding: 16px; }
-            .row { grid-template-columns: repeat(3, 80vw); gap: 12px; overflow-x: auto; }
+            .row { grid-template-columns: minmax(0, 1fr); }
         }
     </style>
 </head>
 <body>
     <header>
         <h1>Oikotie UI gallery</h1>
-        <p>Screenshots of every screen in the three looks. Click one to open the real page.</p>
+        <p>Screenshots of every screen. Click one to open the real page.</p>
         <button id="theme" type="button">Show dark</button>
     </header>
-    <main id="root"></main>
+    <main id="root" class="row"></main>
     <script>
         // Screenshots, not iframes: the preview proxy sends X-Frame-Options: DENY.
-        // Refresh them with: LOOKS=a,b,c node dev/shots.mjs dev/shots
-        const looks = [['a', 'A Kuusi'], ['b', 'B Paperi'], ['c', 'C Järjestelmä']];
+        // Refresh them with: node dev/shots.mjs dev/shots
         const root = document.getElementById('root');
         const button = document.getElementById('theme');
         let theme = 'light';
-        const src = (name, look) => `/dev/shots/${name}-${look}-${theme}.png`;
+        const src = (name) => `/dev/shots/${name}-${theme}.png`;
         button.onclick = () => {
             theme = theme === 'light' ? 'dark' : 'light';
             button.textContent = theme === 'light' ? 'Show dark' : 'Show light';
-            for (const img of root.querySelectorAll('img')) img.src = src(img.dataset.name, img.dataset.look);
+            for (const img of root.querySelectorAll('img')) img.src = src(img.dataset.name);
         };
         fetch('/dev/shots/index.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((shots) => {
             for (const { name, label, path, width } of shots) {
-                const h2 = document.createElement('h2'); h2.textContent = label;
-                const row = document.createElement('div'); row.className = 'row';
-                for (const [look, title] of looks) {
-                    const a = document.createElement('a');
-                    a.href = path + (path.includes('?') ? '&' : '?') + 'look=' + look;
-                    a.target = '_blank';
-                    a.innerHTML = `<span>${title}</span><div class="shot" style="max-width:${width}px"><img alt="${label}, ${title}" loading="lazy" data-name="${name}" data-look="${look}" src="${src(name, look)}"></div>`;
-                    row.append(a);
-                }
-                root.append(h2, row);
+                const a = document.createElement('a');
+                a.href = path;
+                a.target = '_blank';
+                a.innerHTML = `<span>${label}</span><div class="shot" style="max-width:${width}px"><img alt="${label}" loading="lazy" data-name="${name}" src="${src(name)}"></div>`;
+                root.append(a);
             }
-        }).catch(() => { root.textContent = 'No screenshots yet. Run: LOOKS=a,b,c node dev/shots.mjs dev/shots'; });
+        }).catch(() => { root.textContent = 'No screenshots yet. Run: node dev/shots.mjs dev/shots'; });
     </script>
 </body>
 </html>

@@ -1,14 +1,17 @@
 // Mirrors the extension's design tokens (ui/brand.css, scripts/content-common.js).
 export const T = {
+  // Logo only.
   spruce: '#0f2e27',
-  spruceRaised: '#16413a',
-  spruceMuted: '#a9c2b8',
   signal: '#c6f24e',
-  text: '#0f2e27',
-  muted: '#4d6058',
-  page: '#f4f6f3',
+  markRing: '#f4f6f3',
+  // The one accent colour (progress fill, switches).
+  accent: '#0f5a48',
+  text: '#141a18',
+  muted: '#5a625f',
+  // Store pages sit on white, so the canvas is the faint grey, not white.
+  page: '#f2f3f1',
   raised: '#ffffff',
-  sunken: '#ebefec',
-  line: '#d5ddd8',
-  lineSoft: '#e3e9e5',
+  sunken: '#eceeed',
+  line: '#dfe2e0',
+  lineSoft: '#eceeed',
 } as const;
