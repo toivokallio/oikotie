@@ -39,16 +39,17 @@
                 <p id="schoolErrorMessage" class="field-message is-error" role="alert"></p>
                 <div class="form-group school-confirm" hidden>
                     <svg data-icon="check_circle"></svg>
-                    <span data-i18n="setupSupportedSchool">Oikotie osaa tämän koulun reitin alusta loppuun.</span>
+                    <span data-i18n="setupSupportedSchool">Oikotie painaa tässä koulussa kaikki kirjautumisen napit.</span>
                     <input type="hidden" id="adfsDomain">
                 </div>
+                <p id="permissionHint" class="permission-hint" data-i18n="setupPermissionHint" hidden>Kun tallennat, selain kysyy lupaa koulusi kirjautumissivulle. Paina Salli.</p>
                 <div id="unsupportedSchoolMessage" class="notice"></div>
                 <input type="hidden" id="schoolName">
             </section>
 
             <fieldset class="section">
                 <legend class="section-title" data-i18n="setupNovaRoleLabel">Kuka olet Novassa?</legend>
-                <p class="section-hint" data-i18n="setupNovaRoleHint">Nova kysyy tätä ennen kirjautumista. Oikotie vastaa puolestasi.</p>
+                <p class="section-hint" data-i18n="setupNovaRoleHint">Nova kysyy tätä, ja Oikotie vastaa puolestasi. Jos et käytä Novaa, ohita tämä.</p>
                 <div class="choices">
                     <label class="choice">
                         <input type="radio" name="novaRole" value="student">
@@ -69,8 +70,8 @@
             </fieldset>
 
             <fieldset class="section">
-                <legend class="section-title" data-i18n="setupStudeoLevelLabel">Missä koulussa olet Studeossa?</legend>
-                <p class="section-hint" data-i18n="setupStudeoLevelHint">Studeo kysyy tätä kirjautuessa. Oikotie vastaa puolestasi.</p>
+                <legend class="section-title" data-i18n="setupStudeoLevelLabel">Millä kouluasteella olet Studeossa?</legend>
+                <p class="section-hint" data-i18n="setupStudeoLevelHint">Studeo kysyy tätä, ja Oikotie vastaa puolestasi. Jos et käytä Studeota, ohita tämä.</p>
                 <div class="choices">
                     <label class="choice">
                         <input type="radio" name="studeoLevel" value="secondary">

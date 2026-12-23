@@ -38,8 +38,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Older installs saved no schoolSupported flag; a saved login address is
     // what full support means.
     const supported = settings.schoolSupported ?? Boolean(settings.adfsDomain);
+    // Oikotie never reaches the last Sign in button at other schools, so the
+    // switch for it would do nothing there.
+    el('autofillGroup').hidden = !supported;
     schoolNote.textContent = hasSchool && !supported ? t(lang, 'popupUnsupportedNote') : '';
     renderStatus();
+    setUpInfo(el('autofillInfo'));
 
     toggle.addEventListener('change', () => save({ autoLoginEnabled: toggle.checked }, toggle, renderStatus));
     autofillToggle.addEventListener('change', () => save({ autoFillCredentialsEnabled: autofillToggle.checked }, autofillToggle));
@@ -60,7 +64,43 @@ document.addEventListener('DOMContentLoaded', async () => {
         for (const input of serviceInputs.values()) {
             input.disabled = !toggle.checked;
         }
+        autofillToggle.disabled = !toggle.checked;
         serviceList.classList.toggle('is-off', !toggle.checked);
+    }
+
+    // The explanation shows while the pointer or keyboard focus is on the
+    // button. A click or tap keeps it open until the next one, or Esc.
+    function setUpInfo(info) {
+        const button = info.querySelector('button');
+        let pinned = false;
+        const show = (open) => info.classList.toggle('is-open', open);
+        const close = () => {
+            pinned = false;
+            show(false);
+        };
+        info.addEventListener('pointerenter', (event) => {
+            if (event.pointerType === 'mouse') show(true);
+        });
+        info.addEventListener('pointerleave', () => {
+            if (!pinned && !button.matches(':focus-visible')) show(false);
+        });
+        button.addEventListener('focus', () => {
+            if (button.matches(':focus-visible')) show(true);
+        });
+        button.addEventListener('blur', close);
+        button.addEventListener('click', () => {
+            pinned = !pinned;
+            show(pinned);
+        });
+        document.addEventListener('pointerdown', (event) => {
+            if (!info.contains(event.target)) close();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && info.classList.contains('is-open')) {
+                event.preventDefault();
+                close();
+            }
+        });
     }
 
     // One row per service, built from the registry so adding a service to

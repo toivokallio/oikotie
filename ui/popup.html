@@ -47,21 +47,23 @@
         </section>
 
         <section class="group" id="servicesGroup">
-            <h2 class="group-title" data-i18n="popupServicesTitle">Palvelut</h2>
+            <h2 class="group-title" data-i18n="popupServicesTitle">Missä Oikotie auttaa</h2>
             <div class="list" id="serviceToggles"></div>
         </section>
 
-        <section class="group group-plain">
-            <div>
-                <label class="row">
-                    <span class="row-text">
-                        <span class="row-name" data-i18n="popupAutofillToggle">Paina Kirjaudu, kun salasana on täytetty</span>
-                    </span>
-                    <span class="switch">
-                        <input type="checkbox" id="autoFillToggle" role="switch">
-                        <span class="switch-track"></span>
-                    </span>
-                </label>
+        <section class="group group-plain" id="autofillGroup">
+            <div class="row">
+                <label class="row-name" for="autoFillToggle" data-i18n="popupAutofillToggle">Paina Kirjaudu puolestani</label>
+                <span class="info" id="autofillInfo">
+                    <button type="button" class="icon-button info-button" data-i18n-label="popupAutofillInfoLabel" aria-label="Mitä tämä tarkoittaa?" aria-describedby="autofillTip">
+                        <svg data-icon="info"></svg>
+                    </button>
+                    <span class="info-tip" id="autofillTip" role="tooltip" data-i18n="popupAutofillInfo">Selain täyttää tallennetun salasanasi koulusi kirjautumissivulle. Sitten Oikotie painaa Kirjaudu puolestasi. Jos otat tämän pois päältä, painat napin itse.</span>
+                </span>
+                <span class="switch">
+                    <input type="checkbox" id="autoFillToggle" role="switch">
+                    <span class="switch-track"></span>
+                </span>
             </div>
         </section>
     </main>

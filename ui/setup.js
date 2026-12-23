@@ -249,6 +249,24 @@ function setDomainFieldVisible(domainInput, visible) {
     }
 }
 
+// Says beforehand that Save brings up the browser's own permission question,
+// only when it really will.
+async function updatePermissionHint(domainInput, domain) {
+    const hint = document.getElementById('permissionHint');
+    hint.hidden = true;
+    if (!domain) return;
+
+    const optionalOrigins = extensionApi.runtime.getManifest()?.optional_host_permissions || [];
+    if (!optionalOrigins.includes('https://*/adfs/ls/*')) return;
+    try {
+        const granted = await extensionApi.permissions.contains({ origins: [getAdfsPattern(domain)] });
+        // The user may have picked another school while the browser answered.
+        if (domainInput.dataset.lockedDomain === domain) hint.hidden = granted;
+    } catch (error) {
+        console.error('Oikotie: could not check the login page permission', error);
+    }
+}
+
 function applySchoolDomainRules(schoolName, domainInput, { selected = false } = {}) {
     const lockedDomain = getLockedSchoolDomain(schoolName);
     const previousLockedDomain = domainInput.dataset.lockedDomain || '';
@@ -261,10 +279,12 @@ function applySchoolDomainRules(schoolName, domainInput, { selected = false } = 
         domainInput.dataset.lockedDomain = lockedDomain;
         delete domainInput.dataset.unsupportedSchool;
         setDomainFieldVisible(domainInput, true);
+        updatePermissionHint(domainInput, lockedDomain);
         return true;
     }
 
     setDomainFieldVisible(domainInput, false);
+    updatePermissionHint(domainInput, '');
 
     if (previousLockedDomain && normalizeDomain(domainInput.value) === previousLockedDomain) {
         domainInput.value = '';

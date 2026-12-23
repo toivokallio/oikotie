@@ -21,10 +21,13 @@ const shots = [
     ['popup', 'popup-paused', 'Popup, paused', '/ui/popup.html' + q({ ...school, autoLoginEnabled: false }), 360, 600, { clip: 'body' }],
     ['popup', 'popup-unsupported', 'Popup, unsupported school', '/ui/popup.html' + q({ schoolName: 'Kauniaisten lukio', adfsDomain: '', schoolSupported: false }), 360, 600, { clip: 'body' }],
     ['popup', 'popup-en-longname', 'Popup, English and a long school name', '/ui/popup.html' + q({ ...school, language: 'en', schoolName: 'Helsingin kaupungin Aleksis Kiven peruskoulu ja lukio' }), 360, 600, { clip: 'body' }],
+    ['popup', 'popup-info', 'Popup, explanation open', '/ui/popup.html' + q(school), 360, 600, { clip: 'body', hover: '#autofillInfo button' }],
+    ['popup', 'popup-info-en', 'Popup, explanation open, English', '/ui/popup.html' + q({ ...school, language: 'en' }), 360, 600, { clip: 'body', hover: '#autofillInfo button' }],
     ['setup', 'setup-first-desktop', 'Settings, first run', '/ui/setup.html' + q({}), 1280, 820, { full: true }],
     ['setup', 'setup-saved-desktop', 'Settings, saved', '/ui/setup.html' + q(school), 1280, 820, { full: true }],
     ['setup', 'setup-first-phone', 'Settings, narrow window', '/ui/setup.html' + q({}), 390, 844, { full: true }],
     ['setup', 'setup-search-desktop', 'Settings, searching for a school', '/ui/setup.html' + q({}), 1280, 820, { type: ['#schoolSearch', 'otan'] }],
+    ['setup', 'setup-supported-desktop', 'Settings, supported school picked', '/ui/setup.html' + q({}), 1280, 820, { full: true, type: ['#schoolSearch', 'Otaniemen lukio'], pick: true }],
     ['setup', 'setup-unsupported-desktop', 'Settings, unsupported school', '/ui/setup.html' + q({}), 1280, 820, { full: true, type: ['#schoolSearch', 'Kauniaisten lukio'], pick: true }],
     ['overlay', 'overlay-loading-0', 'Signing in, step 1', '/dev/overlay.html?kind=loading&step=0', 800, 560],
     ['overlay', 'overlay-loading-2', 'Signing in, school login', '/dev/overlay.html?kind=loading&step=2', 800, 560],
@@ -62,6 +65,7 @@ for (const [group, name, , path, width, height, opts = {}] of shots) {
             await new Promise((r) => setTimeout(r, 400));
             if (opts.pick) { await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await new Promise((r) => setTimeout(r, 300)); }
         }
+        if (opts.hover) await page.hover(opts.hover);
         await new Promise((r) => setTimeout(r, 500));
         const file = `${out}/${name}-${theme}.png`;
         if (opts.clip) {

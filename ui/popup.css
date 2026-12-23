@@ -137,7 +137,64 @@
 }
 
 .group-plain {
+    position: relative;
     margin-top: 4px;
+}
+
+.group-plain .row {
+    gap: 0;
+    cursor: default;
+}
+
+.group-plain .row-name {
+    padding: 8px 0;
+    cursor: pointer;
+}
+
+.group-plain .switch {
+    margin-left: auto;
+}
+
+/* ---- Info button and its explanation -------------------------------------- */
+
+.info-button {
+    margin: -8px 0;
+}
+
+.info-button:hover,
+.info-button:active {
+    background: transparent;
+}
+
+.info-button .icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* Opens above the row, inside the popup: a popup can't draw past its edge.
+   It touches the button, so the pointer can move onto the text. */
+.info-tip {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% - 4px);
+    left: 0;
+    z-index: 2;
+    visibility: hidden;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--overlay);
+    box-shadow: var(--shadow);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.45;
+    opacity: 0;
+    transition: opacity 120ms var(--ease), visibility 120ms;
+}
+
+.info.is-open .info-tip {
+    visibility: visible;
+    opacity: 1;
 }
 
 .group-plain .row {

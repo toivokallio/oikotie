@@ -254,6 +254,18 @@
     font-weight: 500;
 }
 
+/* Lines up with the text after the confirmation's icon. */
+.permission-hint {
+    margin-top: 4px;
+    padding-left: 26px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.permission-hint[hidden] {
+    display: none;
+}
 
 .notice {
     display: none;
