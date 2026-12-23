@@ -45,7 +45,9 @@
             --fill: #0f5a48;
             --track: #eceeed;
             --focus: #0f5a48;
-            --shadow: 0 1px 2px rgba(15, 46, 39, 0.06), 0 24px 48px -12px rgba(15, 46, 39, 0.18);
+            --chrome: #f0f1f0;
+            --window-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08), 0 32px 72px -8px rgba(0, 0, 0, 0.34);
+            --window-shadow-small: 0 0 0 1px rgba(0, 0, 0, 0.16), 0 12px 28px -4px rgba(0, 0, 0, 0.26);
             --panel-shadow: 0 1px 2px rgba(15, 46, 39, 0.08), 0 12px 32px rgba(15, 46, 39, 0.16);
             --ease: cubic-bezier(0.2, 0, 0, 1);
         }
@@ -66,7 +68,9 @@
                 --fill: #4fb894;
                 --track: #2c3130;
                 --focus: #4fb894;
-                --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 48px -12px rgba(0, 0, 0, 0.5);
+                --chrome: #2a2d2c;
+                --window-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 32px 72px -8px rgba(0, 0, 0, 0.8);
+                --window-shadow-small: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 12px 28px -4px rgba(0, 0, 0, 0.7);
                 --panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.4);
             }
         }
@@ -147,19 +151,29 @@
 
         .demo { margin-top: 64px; }
 
+        /* A macOS window: traffic lights, one toolbar, a hairline edge and the
+           deep shadow a Mac gives the window in front. */
         .window {
             position: relative;
             overflow: hidden;
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            background: var(--raised);
-            box-shadow: var(--shadow);
+            border-radius: 14px;
+            background: var(--chrome);
+            box-shadow: var(--window-shadow);
         }
 
-        .window-bar { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 12px; border-bottom: 1px solid var(--line-soft); }
+        .window-bar { display: grid; grid-template-columns: 1fr minmax(0, 420px) 1fr; align-items: center; gap: 16px; height: 52px; padding: 0 18px; }
+        .window-side { display: flex; align-items: center; gap: 14px; color: var(--muted); }
+        .window-side:last-child { justify-content: flex-end; }
+        .window-side svg { width: 20px; height: 20px; flex: 0 0 auto; fill: currentColor; }
+        .window-side .flip { transform: scaleX(-1); }
+        .window-side .off { opacity: 0.4; }
+        .lights { display: flex; gap: 8px; margin-right: 8px; }
+        .lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18); }
+        .lights i:nth-child(2) { background: #febc2e; }
+        .lights i:nth-child(3) { background: #28c840; }
         .address {
-            display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 420px; flex: 1; height: 28px;
-            justify-content: center; padding: 0 12px; border-radius: 8px; background: var(--sunken);
+            display: flex; align-items: center; gap: 6px; min-width: 0; height: 30px;
+            justify-content: center; padding: 0 12px; border-radius: 8px; background: var(--hover);
             color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden;
         }
         .address span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -195,7 +209,7 @@
         .label { overflow: hidden; color: #5a625f; font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
         .step.active .label { color: #141a18; }
 
-        .demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; color: var(--muted); font-size: 15px; }
+        .demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 40px; color: var(--muted); font-size: 15px; }
         .replay {
             display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 10px;
             background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
@@ -234,8 +248,12 @@
             .demo { margin-top: 40px; }
             .columns { grid-template-columns: 1fr; gap: 24px; }
             .block { padding-top: 72px; }
-            .window { border-radius: 12px; }
-            .window-bar { height: 42px; }
+            .window { border-radius: 10px; box-shadow: var(--window-shadow-small); }
+            .demo-foot { margin-top: 28px; }
+            .window-bar { height: 40px; gap: 10px; padding: 0 12px; }
+            .nav-icon { display: none; }
+            .lights { gap: 6px; margin-right: 0; }
+            .lights i { width: 10px; height: 10px; }
             .address { height: 24px; font-size: 12px; }
             .panel { top: 8%; padding: 12px 14px; transform-origin: top center; }
             .panel-head { gap: 8px; font-size: 13px; }
@@ -308,7 +326,15 @@
             <figure class="demo is-busy" id="demo" aria-labelledby="demoCaption">
                 <div class="window">
                     <div class="window-bar">
+                        <div class="window-side" aria-hidden="true">
+                            <span class="lights"><i></i><i></i><i></i></span>
+                            <svg class="flip nav-icon" viewBox="0 -960 960 960"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z"/></svg>
+                            <svg class="off nav-icon" viewBox="0 -960 960 960"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z"/></svg>
+                        </div>
                         <div class="address"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm240-200q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80Z"/></svg><span id="address">kampus.sanomapro.fi</span></div>
+                        <div class="window-side" aria-hidden="true">
+                            <svg class="flip nav-icon" viewBox="0 -960 960 960"><path d="M480-80q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-440q0-17 11.5-28.5T160-480q17 0 28.5 11.5T200-440q0 117 81.5 198.5T480-160q117 0 198.5-81.5T760-440q0-117-81.5-198.5T480-720h-6l34 34q12 12 11.5 28T508-630q-12 12-28.5 12.5T451-629L348-732q-12-12-12-28t12-28l103-103q12-12 28.5-11.5T508-891q11 12 11.5 28T508-835l-34 35h6q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-440q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-80Z"/></svg>
+                        </div>
                     </div>
                     <div class="viewport" aria-hidden="true">
                         <img src="assets/flow/kampus.webp" alt="" class="is-on" width="1280" height="800">

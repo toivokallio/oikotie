@@ -39,6 +39,8 @@ Each rule is checkable on a screenshot.
 7. **Flat.** No gradients, no tilted or 3D devices, no glow, no stacked cards.
    Hairlines separate rows; one border or one shadow per surface, never both.
    Real screenshots shown flat and at a size where they are readable.
+   The one exception is the site's sign-in replay: a macOS window, with traffic
+   lights, a hairline edge and a Mac's deep shadow.
 8. **One radius per component type.** 14 large surfaces and dialogs, 10 menus
    and grouped lists, 8 buttons and inputs, full round for switches.
 9. **Material Symbols Rounded, inline SVG.** No home-made icons and no emoji.
