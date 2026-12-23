@@ -39,7 +39,7 @@ const translations = {
         setupSectionSchool: 'School',
         setupBrandHeadline: 'Sign in without the detours.',
         setupBrandBody: 'Answer these once, and Oikotie presses the sign-in buttons for you from now on.',
-        setupPasswordNote: 'Your browser fills in your password, not Oikotie. Oikotie never saves it or sends it anywhere.',
+        setupPasswordNote: 'Oikotie never saves your password or sends it anywhere.',
         setupLangFi: 'Suomi',
         setupLangEn: 'English',
 
@@ -123,7 +123,7 @@ const translations = {
         setupSectionSchool: 'Koulu',
         setupBrandHeadline: 'Kirjautuminen ilman kiertoteitä.',
         setupBrandBody: 'Kerro nämä kerran, niin Oikotie painaa kirjautumisen napit puolestasi tästä eteenpäin.',
-        setupPasswordNote: 'Salasanasi täyttää selaimesi, ei Oikotie. Oikotie ei tallenna sitä eikä lähetä sitä minnekään.',
+        setupPasswordNote: 'Oikotie ei tallenna salasanaasi eikä lähetä sitä minnekään.',
         setupLangFi: 'Suomi',
         setupLangEn: 'English',
 
