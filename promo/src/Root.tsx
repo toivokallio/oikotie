@@ -52,8 +52,8 @@ const SHOTS: { id: string; props: Record<Lang, ShotProps> }[] = [
 
 // The one image on the store pages.
 const LISTING: Record<Lang, ListingProps> = {
-  fi: { highlight: 'suoraan sisään.', size: 56, sub: 'Kampus, Nova ja Studeo: Oikotie painaa kirjautumisnapit puolestasi.' },
-  en: { highlight: 'Straight in.', size: 64, sub: 'Kampus, Nova and Studeo: Oikotie clicks through the login steps for you.' },
+  fi: { headline: ['Kirjautuminen', 'ilman kiertoteitä.'], sub: 'Oikotie painaa Kampuksen, Novan ja Studeon kirjautumisnapit puolestasi.' },
+  en: { headline: ['Sign in without', 'the detours.'], sub: 'Oikotie presses the Kampus, Nova and Studeo sign-in buttons for you.' },
 };
 
 const TAGLINE: Record<Lang, string> = {

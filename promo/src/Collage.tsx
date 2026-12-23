@@ -1,8 +1,6 @@
 import React from 'react';
 import { Img, staticFile } from 'remotion';
-
-// The listing image keeps its own colours: an earlier design, not the app's.
-const INK = '#0f2e27', PAGE = '#f3f5f1';
+import { T } from './theme';
 
 // A 2x2 collage of the real pages one login passes through, edge to edge, with
 // arrows drawn over them. Deliberately linear rather than a three-in/three-out
@@ -43,7 +41,7 @@ export const Collage: React.FC<CollageProps> = ({ width: W, height: H }) => {
   ];
 
   return (
-    <div style={{ position: 'relative', width: W, height: H, background: PAGE, overflow: 'hidden' }}>
+    <div style={{ position: 'relative', width: W, height: H, background: T.page, overflow: 'hidden' }}>
       {quads.map((q, i) => (
         <div key={i} style={{
           position: 'absolute', left: q.x, top: q.y, width: w, height: h, overflow: 'hidden',
@@ -57,16 +55,16 @@ export const Collage: React.FC<CollageProps> = ({ width: W, height: H }) => {
       ))}
 
       {/* hairlines, so the quadrants read as separate pages without gaps */}
-      <div style={{ position: 'absolute', left: w - 1, top: 0, width: 2, height: H, background: 'rgba(15,46,39,.10)' }} />
-      <div style={{ position: 'absolute', left: 0, top: h - 1, width: W, height: 2, background: 'rgba(15,46,39,.10)' }} />
+      <div style={{ position: 'absolute', left: w - 1, top: 0, width: 2, height: H, background: 'rgba(20,26,24,.10)' }} />
+      <div style={{ position: 'absolute', left: 0, top: h - 1, width: W, height: 2, background: 'rgba(20,26,24,.10)' }} />
 
       <svg style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
         <defs>
           <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse">
-            <path d="M1.5 1 L8.5 5 L1.5 9" fill="none" stroke={INK} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M1.5 1 L8.5 5 L1.5 9" fill="none" stroke={T.text} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
           </marker>
           <marker id="head-shadow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse">
-            <path d="M1.5 1 L8.5 5 L1.5 9" fill="none" stroke="#0f2e27" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M1.5 1 L8.5 5 L1.5 9" fill="none" stroke="#141a18" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
           </marker>
           <filter id="blur" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="6" />
@@ -80,11 +78,11 @@ export const Collage: React.FC<CollageProps> = ({ width: W, height: H }) => {
           </filter>
         </defs>
         {/* each arrow floats a little above the page: a soft shadow below and to the right */}
-        <g fill="none" stroke="#0f2e27" strokeLinecap="round" strokeLinejoin="round" opacity={0.28}
+        <g fill="none" stroke="#141a18" strokeLinecap="round" strokeLinejoin="round" opacity={0.28}
            markerEnd="url(#head-shadow)" filter="url(#blur)" transform="translate(14 26)">
           {arrows.map((a, i) => <path key={i} d={a.d} strokeWidth={a.sw + 2} />)}
         </g>
-        <g fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round"
+        <g fill="none" stroke={T.text} strokeLinecap="round" strokeLinejoin="round"
            markerEnd="url(#head)" filter="url(#hand)">
           {arrows.map((a, i) => (
             <path key={i} d={a.d} strokeWidth={a.sw} style={{ filter: 'url(#lift)' }} />
