@@ -189,15 +189,15 @@
         /* A faithful copy of the real sign-in panel (scripts/content-common.js). */
         .veil { position: absolute; inset: 0; background: rgba(255, 255, 255, 0.7); opacity: 0; transition: opacity 260ms var(--ease); }
         .panel {
-            position: absolute; top: 14%; left: 50%; width: min(360px, calc(100% - 32px));
+            position: absolute; top: 50%; left: 50%; width: min(360px, calc(100% - 32px));
             padding: 20px; border-radius: 14px; background: #fff; color: #141a18;
             box-shadow: 0 1px 2px rgba(15, 46, 39, 0.08), 0 12px 32px rgba(15, 46, 39, 0.16);
             font-family: "Oikotie Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             font-size: 14px; line-height: 1.5; text-align: left;
-            opacity: 0; transform: translate(-50%, -4px); transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+            opacity: 0; transform: translate(-50%, calc(-50% - 4px)); transition: opacity 220ms var(--ease), transform 220ms var(--ease);
         }
         .demo.is-busy .veil { opacity: 1; }
-        .demo.is-busy .panel { opacity: 1; transform: translate(-50%, 0); }
+        .demo.is-busy .panel { opacity: 1; transform: translate(-50%, -50%); }
         .panel-head { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
         .dots { display: inline-flex; align-self: baseline; align-items: baseline; gap: 3px; margin-left: -7px; }
         .dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.25; }
@@ -262,7 +262,7 @@
             .lights { gap: 6px; margin-right: 0; }
             .lights i { width: 10px; height: 10px; }
             .address { height: 24px; font-size: 12px; }
-            .panel { top: 8%; padding: 12px 14px; transform-origin: top center; }
+            .panel { padding: 12px 14px; }
             .panel-head { gap: 8px; font-size: 13px; }
             .panel-head svg { width: 22px; height: 22px; }
             .steps { margin-top: 10px; }

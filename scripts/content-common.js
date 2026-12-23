@@ -80,7 +80,7 @@
     // overlay is appended after these. The veil only softens the page: it says
     // "hands off for a moment" without hiding where you are.
     const OVERLAY_BASE_RULES = Object.freeze([
-        '.overlay { box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; width: 100vw; height: 100vh; padding: max(16px, 14vh) 16px 16px; background: var(--o-veil); }',
+        '.overlay { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100vw; height: 100vh; padding: 16px; background: var(--o-veil); }',
         '.card { box-sizing: border-box; display: flex; flex-direction: column; width: min(360px, calc(100vw - 32px)); padding: 20px; border-radius: 14px; background: var(--o-panel); color: var(--o-text); box-shadow: var(--o-shadow); font-family: var(--o-font); font-size: 14px; line-height: 1.5; text-align: left; -webkit-font-smoothing: antialiased; animation: o-in 220ms var(--o-ease) both; }',
         '.head { display: flex; align-items: center; gap: 12px; }',
         '.head svg { display: block; flex: 0 0 auto; }',
@@ -1229,7 +1229,8 @@
                 '.text-button { margin: 0 -8px 0 0; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--o-text); font-family: var(--o-font); font-size: 14px; font-weight: 600; line-height: 1.3; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }',
                 '.text-button:hover { background: var(--o-hover); }',
                 '.text-button:focus-visible, .link:focus-visible { outline: 2px solid var(--o-focus); outline-offset: 2px; }',
-                '.overlay.quiet { background: transparent; pointer-events: none; }',
+                // A failure leaves the page to the user: up out of the way of its form.
+                '.overlay.quiet { align-items: flex-start; background: transparent; pointer-events: none; }',
                 '.overlay.quiet .card { pointer-events: auto; animation: none; }',
                 '.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }',
                 '.link { color: var(--o-muted); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; border-radius: 4px; }',
@@ -1475,7 +1476,7 @@
                 '@keyframes o-ring-late { 0%, 52% { opacity: 0; transform: scale(0.15); } 56% { opacity: 0.6; } 100% { opacity: 0; transform: scale(1); } }',
                 '.title { font-size: 17px; }',
                 '.description { text-wrap: balance; }',
-                '@media (max-width: 800px) { .overlay { align-items: flex-end; padding-top: 16px; } }',
+                '@media (max-width: 600px) { .overlay { align-items: flex-end; } }',
                 '@media (prefers-reduced-motion: reduce) { .pointer, .ring { animation: none; } .ring { opacity: 0.5; transform: scale(0.6); } .ring.late { opacity: 0; } }'
             ]);
 

@@ -8,7 +8,7 @@
 //   --only chrome|firefox   one store
 //   --images                also replace the screenshots on Firefox Add-ons
 //   --listing               also update the whole Firefox page: short and long
-//                           description, icon and screenshots
+//                           description and icon (screenshots stay)
 //   --skip-tests            only when this exact commit has just passed them
 //
 // Keys come from the environment or from the file named by OIKOTIE_KEYS
@@ -179,7 +179,7 @@ async function releaseFirefox(notes) {
         { WEB_EXT_API_KEY: env.AMO_API_KEY, WEB_EXT_API_SECRET: env.AMO_API_SECRET })]);
     }
     if (has('--listing')) await updateFirefoxListing();
-    if (has('--images') || has('--listing')) await replaceFirefoxImages();
+    if (has('--images')) await replaceFirefoxImages();
 }
 
 // Chrome has no API for its page; docs/store/ holds the same texts to paste.
@@ -250,7 +250,7 @@ if (has('--publish')) {
     git('fetch', '-q', 'origin', 'main');
     if (git('rev-parse', 'HEAD') !== git('rev-parse', 'origin/main')) fail('this is not the commit on GitHub main; merge first');
 }
-if (has('--images') || has('--listing')) {
+if (has('--images')) {
     const gone = IMAGES.filter((file) => !existsSync(file));
     if (gone.length) fail('the store images are missing; run npm run build:store');
 }

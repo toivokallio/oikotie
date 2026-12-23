@@ -38,11 +38,11 @@ The long descriptions are in `docs/store/`, the icon is `ui/icons/icon128.png`,
 and `npm run build:store` renders the images into `dist/store/{fi,en}/`.
 
 - **Firefox:** `npm run release -- --publish --listing` updates the
-  descriptions, icon and screenshots along with the version. `--images`
-  replaces only the screenshots.
+  descriptions and icon along with the version, and leaves the screenshots
+  alone. `--images` replaces them, deleting the ones on the page.
 - **Chrome:** no API for the page. Paste the description and upload the
-  1280x800 screenshots, the 440x280 tile and the 1400x560 marquee in the
-  dashboard. The name and short description come from the package.
+  440x280 tile and the 1400x560 marquee in the dashboard. The one screenshot
+  is the original image already on the page; keep it. The name and short description come from the package.
 
 ## Before a release, in real browsers
 
