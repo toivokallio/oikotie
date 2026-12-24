@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sivua ei löytynyt – Oikotie</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121413" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
+    <link rel="stylesheet" href="/page.css">
+</head>
+<body>
+    <div class="wrap nav">
+        <a class="lockup" href="/">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f2e27"/><path d="M16 7.5A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#f4f6f3" stroke-width="4" stroke-linecap="round"/><path d="M16 7.5L24.5 16" stroke="#c6f24e" stroke-width="4" stroke-linecap="round"/></svg>
+            <span>Oikotie</span>
+        </a>
+        <div class="lang" role="group" aria-label="Kieli / Language">
+            <button type="button" data-lang="fi" aria-pressed="true">FI</button>
+            <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+    </div>
+
+    <main>
+        <h1 data-en="That was a detour.">Tämä oli kiertotie.</h1>
+        <p class="lede" data-en="There is no page at this address.">Tästä osoitteesta ei löydy sivua.</p>
+        <a class="btn" href="/" data-en="To the front page">Etusivulle</a>
+    </main>
+
+    <footer>
+        <nav class="wrap" aria-label="Linkit">
+            <a href="/tuki" data-en="Support">Tuki</a>
+            <a href="/privacy" data-en="Privacy">Tietosuoja</a>
+            <a href="https://github.com/toivokallio/oikotie">GitHub</a>
+        </nav>
+    </footer>
+    <script>
+        (function () {
+            var nodes = document.querySelectorAll('[data-en]');
+            nodes.forEach(function (el) { el.dataset.fi = el.textContent; });
+            function apply(lang) {
+                nodes.forEach(function (el) { el.textContent = el.dataset[lang]; });
+                document.documentElement.lang = lang;
+                document.title = (lang === 'en' ? 'Page not found' : 'Sivua ei löytynyt') + ' – Oikotie';
+                document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+            }
+            document.querySelectorAll('.lang button').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    apply(b.dataset.lang);
+                    try { localStorage.setItem('oikotie-lang', b.dataset.lang); } catch (e) {}
+                });
+            });
+            try { if (localStorage.getItem('oikotie-lang') === 'en') apply('en'); } catch (e) {}
+        })();
+    </script>
+</body>
+</html>

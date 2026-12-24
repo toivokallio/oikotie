@@ -44,13 +44,13 @@
             sending: 'Lähetetään…', message: 'Kerro lyhyesti, mitä tapahtui.', school: 'Kirjoita koulun nimi.', rating: 'Valitse yksi vaihtoehto.',
             email: 'Tarkista sähköpostiosoite.',
             failed: 'Viestiä ei saatu lähetettyä. Tekstisi on tallella: yritä hetken päästä uudelleen tai kirjoita osoitteeseen',
-            tooMany: 'Lähetit jo monta viestiä. Odota kymmenen minuuttia tai kirjoita osoitteeseen'
+            tooMany: 'Viestejä tuli juuri monta. Odota kymmenen minuuttia tai kirjoita osoitteeseen'
         },
         en: {
             sending: 'Sending…', message: 'Say briefly what happened.', school: 'Write the name of the school.', rating: 'Choose one.',
             email: 'Check the email address.',
             failed: 'The message couldn’t be sent. Your text is still here: try again in a moment, or write to',
-            tooMany: 'You’ve already sent several messages. Wait ten minutes, or write to'
+            tooMany: 'Several messages just came in. Wait ten minutes, or write to'
         }
     };
 
@@ -61,7 +61,7 @@
     var lang = 'fi';
     var shown = {}; // field or 'send' -> the message on screen, so it follows the language
     var sending = false;
-    var opened = Date.now();
+    var opened = performance.now(); // not the clock on the wall, which can change
     var id = null;
 
     // ---- Language
@@ -138,7 +138,7 @@
         var email = form.elements.email;
         if (email.value.trim() && !email.validity.valid) return refuse('email');
 
-        var body = { form: page, seconds: Math.round((Date.now() - opened) / 1000), services: values.getAll('services') };
+        var body = { form: page, services: values.getAll('services') };
         ['message', 'school', 'town', 'browser', 'rating', 'comment', 'email', 'leaveEmpty'].forEach(function (name) {
             if (values.get(name)) body[name] = values.get(name);
         });
@@ -152,7 +152,12 @@
         paint();
         var gone = new AbortController();
         var timer = setTimeout(function () { gone.abort(); }, 20000);
-        fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: gone.signal })
+        // The server takes an answer within two seconds for a bot. A quick
+        // person is held back for the rest of it.
+        new Promise(function (go) { setTimeout(go, Math.max(0, 2100 - (performance.now() - opened))); }).then(function () {
+            body.seconds = Math.round((performance.now() - opened) / 1000);
+            return fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: gone.signal });
+        })
             .then(function (r) { return r.json(); })
             .catch(function () { return { ok: false }; })
             .then(function (answer) {

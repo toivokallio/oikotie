@@ -12,7 +12,7 @@ const LABELS = { message: 'Mitä tapahtui', services: 'Palvelu', school: 'Koulu'
 const LONG = new Set(['message', 'comment']);
 const MAX_BODY = 20_000;
 const MIN_SECONDS = 2;
-const LIMIT = 5;
+const LIMIT = 15; // a whole school can share one address
 const WINDOW_MS = 10 * 60_000;
 
 // Per running copy of the function, so a brake rather than a guarantee.

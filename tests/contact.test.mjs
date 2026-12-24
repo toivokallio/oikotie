@@ -59,6 +59,6 @@ console.error = logged;
 assert.equal(r.body.error, 'delivery');
 assert.ok(!log.join().includes('jumiin') && !log.join().includes('example.com'), 'a message leaked into the log');
 
-for (let i = 0; i < 5; i++) assert.equal((await post(bug, { from: '1.1.1.1' })).status, 200);
+for (let i = 0; i < 15; i++) assert.equal((await post(bug, { from: '1.1.1.1' })).status, 200);
 assert.equal((await post(bug, { from: '1.1.1.1' })).body.error, 'tooMany');
 console.log('contact: all passed');
