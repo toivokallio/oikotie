@@ -9,7 +9,7 @@ GETTING STARTED
 4. Save. If your browser asks for permission, choose Allow.
 
 YOUR PASSWORD IS NONE OF OIKOTIE'S BUSINESS
-Oikotie never saves your password or sends your details anywhere. It only remembers your school and your choices.
+Oikotie never saves your password or sends your details anywhere. It only remembers your school, your choices and when it has signed you in. Those stay in your own browser.
 
 GOOD TO KNOW
 • Your browser fills in your password if you have saved it. At some schools you still press Sign in yourself.

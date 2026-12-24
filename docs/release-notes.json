@@ -1,4 +1,8 @@
 {
+  "3.3": {
+    "en": "Click the Oikotie icon to see how much time you have saved and how many sign-ins Oikotie has handled. The count stays on your own device.",
+    "fi": "Paina Oikotien kuvaketta, niin näet, paljonko aikaa olet säästänyt ja montako kirjautumista Oikotie on hoitanut. Laskuri pysyy omalla laitteellasi."
+  },
   "3.2": {
     "en": "A fresh, simpler look, in light and dark.\n\nOikotie now tells you when Kampus, Nova, Studeo or MPASSid is slow or not responding, and you can always take over yourself. If signing in starts going in circles, Oikotie stops instead of clicking away.",
     "fi": "Uusi, selkeämpi ulkoasu, vaaleana ja tummana.\n\nOikotie kertoo nyt, jos Kampus, Nova, Studeo tai MPASSid on hidas tai ei vastaa, ja voit aina jatkaa itse. Jos kirjautuminen alkaa kiertää kehää, Oikotie pysähtyy eikä jää hakkaamaan nappeja."

@@ -6,6 +6,10 @@
     { "source": "/palaute", "destination": "/tuki/index.html" }
   ],
   "redirects": [
-    { "source": "/support", "destination": "/tuki", "permanent": false }
+    { "source": "/support", "destination": "https://forms.gle/bDJZyb3WbQ5Twrsr9", "permanent": false },
+    { "source": "/tuki", "destination": "https://forms.gle/bDJZyb3WbQ5Twrsr9", "permanent": false },
+    { "source": "/ongelma", "destination": "https://forms.gle/bDJZyb3WbQ5Twrsr9", "permanent": false },
+    { "source": "/koulu", "destination": "https://forms.gle/yqLxByjw8DdKbaWe9", "permanent": false },
+    { "source": "/palaute", "destination": "https://forms.gle/6USnxpRyRLnYk7R28", "permanent": false }
   ]
 }

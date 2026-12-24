@@ -9,7 +9,7 @@ NÄIN PÄÄSET ALKUUN
 4. Tallenna. Jos selain kysyy lupaa, paina Salli.
 
 SALASANASI EI KUULU OIKOTIELLE
-Oikotie ei tallenna salasanaasi eikä lähetä tietojasi minnekään. Se muistaa vain koulusi ja valintasi.
+Oikotie ei tallenna salasanaasi eikä lähetä tietojasi minnekään. Se muistaa vain koulusi, valintasi ja sen, milloin se on kirjannut sinut sisään. Nekin pysyvät omassa selaimessasi.
 
 HYVÄ TIETÄÄ
 • Selain täyttää salasanan, jos olet tallentanut sen. Joissain kouluissa painat vielä itse Kirjaudu.
