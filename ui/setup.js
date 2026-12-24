@@ -8,7 +8,7 @@ function getRadioValue(name, fallback) {
 }
 
 function setRadioValue(name, value) {
-    const input = document.querySelector(`input[name="${name}"][value="${value}"]`)
+    const input = Array.from(document.querySelectorAll(`input[name="${name}"]`)).find((option) => option.value === value)
         || document.querySelector(`input[name="${name}"]`);
     if (input) {
         input.checked = true;
@@ -82,25 +82,40 @@ function buildExplicitPreconfiguredSchoolDomains(groups, domainBySchool = Object
     return domainBySchool;
 }
 
-function getMpassSchoolNames(group) {
-    const schools = Array.isArray(group?.schools) ? group.schools : [];
-    const schoolNames = schools
-        .map((school) => {
-            if (typeof school === 'string') {
-                return school.trim();
-            }
-            return typeof school?.school === 'string' ? school.school.trim() : '';
-        })
-        .filter(Boolean);
-
-    if (schoolNames.length === 0 && typeof group?.name === 'string') {
-        const groupName = group.name.trim();
-        if (groupName) {
-            schoolNames.push(groupName);
+// Every school in MPASSid's list as { name, label, title }. The label is what
+// the user picks and what gets saved: the name, or "Name (Town)" when several
+// towns have a school by that name. MPASSid's own picker shows and finds
+// schools as "Name (Town)", so scripts/mpass-content.js can pick the right one.
+function buildSchools(groups) {
+    const schools = [];
+    groups.forEach((group) => {
+        const title = typeof group?.title === 'string' ? group.title.trim() : '';
+        const names = (Array.isArray(group?.schools) ? group.schools : [])
+            .map((school) => (typeof school === 'string' ? school : school?.school))
+            .filter((name) => typeof name === 'string' && name.trim());
+        names.forEach((name) => schools.push({ name: name.trim(), title, label: name.trim() }));
+        // A group with no schools is itself the entry, shown without a town.
+        if (names.length === 0 && typeof group?.name === 'string' && group.name.trim()) {
+            schools.push({ name: group.name.trim(), title, label: group.name.trim(), isGroup: true });
         }
-    }
+    });
 
-    return schoolNames;
+    const titlesByName = new Map();
+    schools.forEach(({ name, title, isGroup }) => {
+        if (isGroup) return;
+        const key = normalizeSchoolSearchValue(name).replace(/\s+/g, ' ');
+        titlesByName.set(key, (titlesByName.get(key) || new Set()).add(title));
+    });
+
+    const byLabel = new Map();
+    schools.forEach((school) => {
+        const towns = titlesByName.get(normalizeSchoolSearchValue(school.name).replace(/\s+/g, ' '));
+        if (!school.isGroup && school.title && towns.size > 1) {
+            school.label = `${school.name} (${school.title})`;
+        }
+        if (!byLabel.has(school.label)) byLabel.set(school.label, school);
+    });
+    return Array.from(byLabel.values());
 }
 
 async function loadMpassGroups() {
@@ -122,6 +137,7 @@ function buildMpassTitlePreconfiguredSchoolDomains(
     domainsByTitle,
     domainBySchool = Object.create(null)
 ) {
+    const schools = buildSchools(groups);
     groups.forEach((group) => {
         const title = typeof group?.title === 'string' ? group.title.trim() : '';
         const domain = normalizeDomain(domainsByTitle[title] || '');
@@ -130,10 +146,10 @@ function buildMpassTitlePreconfiguredSchoolDomains(
             return;
         }
 
-        getMpassSchoolNames(group).forEach((schoolName) => {
+        schools.filter((school) => school.title === title).forEach((school) => {
             assignPreconfiguredSchoolDomain(
                 domainBySchool,
-                schoolName,
+                school.label,
                 domain,
                 `MPASSid title "${title}"`
             );
@@ -301,15 +317,7 @@ async function ensurePermissions(domain) {
 }
 
 function buildSchoolNamesFromMpassGroups(groups) {
-    const schoolNames = new Set();
-
-    groups.forEach((group) => {
-        getMpassSchoolNames(group).forEach((schoolName) => {
-            schoolNames.add(schoolName);
-        });
-    });
-
-    return Array.from(schoolNames).sort((a, b) =>
+    return buildSchools(groups).map((school) => school.label).sort((a, b) =>
         a.localeCompare(b, 'fi', { sensitivity: 'base' })
     );
 }
@@ -387,8 +395,10 @@ async function initSchoolSelector(getCurrentLang) {
         dropdown.appendChild(node);
     }
 
-    function showErrorMessage(message) {
-        errorMessage.textContent = message;
+    // The key stays on the element, so switching the language translates it.
+    function showErrorMessage(key) {
+        errorMessage.dataset.message = key;
+        errorMessage.textContent = translate(key);
         errorMessage.classList.add('show');
     }
 
@@ -426,6 +436,12 @@ async function initSchoolSelector(getCurrentLang) {
             return { rank: 3, index: includesIndex };
         }
 
+        // Every word typed starts some word of the name, in any order.
+        const typedWords = normalizedFilter.split(/[\s()]+/).filter(Boolean);
+        if (typedWords.length && typedWords.every((typed) => entry.normalizedWords.some((word) => word.startsWith(typed)))) {
+            return { rank: 4, index: 0 };
+        }
+
         return null;
     }
 
@@ -436,12 +452,12 @@ async function initSchoolSelector(getCurrentLang) {
     searchableSchoolNames = allSchoolNames.map((schoolName) => ({
         schoolName,
         normalizedName: normalizeSchoolSearchValue(schoolName),
-        normalizedWords: normalizeSchoolSearchValue(schoolName).split(/\s+/).filter(Boolean)
+        normalizedWords: normalizeSchoolSearchValue(schoolName).split(/[\s()]+/).filter(Boolean)
     }));
 
     if (allSchoolNames.length === 0) {
         setOpen(false);
-        showErrorMessage(translate('setupSchoolLoadError'));
+        showErrorMessage('setupSchoolLoadError');
         return;
     }
 
@@ -494,7 +510,24 @@ async function initSchoolSelector(getCurrentLang) {
     // Load stored school name
     try {
         const stored = await extensionApi.storage.sync.get({ schoolName: '' });
-        if (stored.schoolName) {
+        // Saved before towns were shown, and several towns have this name: ask
+        // again. The name stays in the box, so clicking it lists the towns.
+        // Old versions saved whatever was typed: another capital is still the
+        // same school, and a name no longer on the list has to be picked again.
+        if (typeof stored.schoolName !== 'string') stored.schoolName = '';
+        stored.schoolName = stored.schoolName.trim();
+        if (stored.schoolName && !allSchoolNames.includes(stored.schoolName)) {
+            const wanted = normalizeSchoolSearchValue(stored.schoolName);
+            const same = allSchoolNames.filter((name) => normalizeSchoolSearchValue(name) === wanted);
+            if (same.length === 1) stored.schoolName = same[0];
+        }
+        if (stored.schoolName && !allSchoolNames.includes(stored.schoolName)) {
+            const prefix = `${normalizeSchoolSearchValue(stored.schoolName)} (`;
+            const needsTown = allSchoolNames.some((name) => normalizeSchoolSearchValue(name).startsWith(prefix));
+            searchInput.value = stored.schoolName;
+            applySchoolDomainRules('', domainInput);
+            showErrorMessage(needsTown ? 'setupSchoolNeedsTown' : 'setupSchoolGone');
+        } else if (stored.schoolName) {
             searchInput.value = stored.schoolName;
             schoolNameHidden.value = stored.schoolName;
             applySchoolDomainRules(stored.schoolName, domainInput, { selected: true });
@@ -553,6 +586,9 @@ async function initSchoolSelector(getCurrentLang) {
         }
     });
 
+    // Leaving the box with Tab closes the list, which would cover what's next.
+    searchInput.addEventListener('blur', () => setOpen(false));
+
     // Close dropdown when clicking outside
     document.addEventListener('click', (e) => {
         if (e.target.id !== 'schoolSearch' && !dropdown.contains(e.target)) {
@@ -576,8 +612,9 @@ document.addEventListener('DOMContentLoaded', async function () {
     const versionDisplay = document.getElementById('versionDisplay');
     const services = globalThis.OikotieServices || {};
 
-    function showFormError(message) {
-        successMsg.textContent = message;
+    function showFormError(key) {
+        successMsg.dataset.message = key;
+        successMsg.textContent = t(currentLang, key);
         successMsg.classList.add('show');
     }
 
@@ -629,9 +666,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
 
     await initPreconfiguredSchoolDomains();
-    applySchoolDomainRules(storageResult.schoolName, domainInput, {
-        selected: Boolean((storageResult.schoolName || '').trim())
-    });
 
     if (versionDisplay) {
         const version = extensionApi.runtime.getManifest()?.version || '';
@@ -651,6 +685,9 @@ document.addEventListener('DOMContentLoaded', async function () {
             console.error('Error saving language:', e);
         }
         applyTranslations(currentLang);
+        document.querySelectorAll('.is-error.show[data-message]').forEach((node) => {
+            node.textContent = t(currentLang, node.dataset.message);
+        });
         updateUnsupportedSchoolMessage(
             schoolNameHidden.value,
             document.getElementById('unsupportedSchoolMessage'),
@@ -671,7 +708,12 @@ document.addEventListener('DOMContentLoaded', async function () {
         const typed = knownSchools.get(normalizeSchoolSearchValue(searchInput.value));
         const schoolName = (schoolNameHidden.value || typed || (knownSchools.size === 0 ? searchInput.value : '') || '').trim();
         if (!schoolName) {
-            showFormError(t(currentLang, searchInput.value.trim() ? 'setupPickSchool' : 'setupChooseSchool'));
+            hideFormError();
+            const schoolError = document.getElementById('schoolErrorMessage');
+            // By the school box: that is where the page scrolls.
+            schoolError.dataset.message = searchInput.value.trim() ? 'setupPickSchool' : 'setupChooseSchool';
+            schoolError.textContent = t(currentLang, schoolError.dataset.message);
+            schoolError.classList.add('show');
             searchInput.focus();
             return;
         }
@@ -680,7 +722,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         const domain = schoolSupported ? normalizeDomain(domainInput.value || lockedDomain) : '';
         
         if (!schoolName || (schoolSupported && !domain)) {
-            showFormError(t(currentLang, 'setupSaveError'));
+            showFormError('setupSaveError');
             return;
         }
 
@@ -688,7 +730,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         saveBtn.disabled = true;
         try {
             if (!await ensurePermissions(domain)) {
-                showFormError(t(currentLang, 'setupPermissionRequired'));
+                showFormError('setupPermissionRequired');
                 saveBtn.disabled = false;
                 return;
             }
@@ -709,7 +751,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             saveBtn.disabled = false;
         } catch (err) {
             console.error('Error saving:', err);
-            showFormError(t(currentLang, 'setupSaveError'));
+            showFormError('setupSaveError');
             saveBtn.disabled = false;
         }
     });

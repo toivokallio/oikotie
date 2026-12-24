@@ -174,11 +174,14 @@ let lastCount = Promise.resolve();
 
 function countSignIn(serviceId) {
     lastCount = lastCount.then(async () => {
-        const { signIns } = await extensionApi.storage.local.get({ signIns: { count: 0, last: {} } });
+        const { signIns: stored } = await extensionApi.storage.local.get({ signIns: null });
+        const signIns = { count: stored?.count || 0, last: stored?.last || {}, log: stored?.log || {} };
         const now = Date.now();
-        const isRetry = now - (signIns.last[serviceId] || 0) < SIGN_IN_RETRY_MS;
+        // A last sign-in in the future means the clock has been set back since.
+        const since = now - (signIns.last[serviceId] || 0);
+        const isRetry = since >= 0 && since < SIGN_IN_RETRY_MS;
         const oldest = hourKey(now - LOG_KEEP_MS);
-        const log = Object.fromEntries(Object.entries(signIns.log || {}).filter(([hour]) => hour >= oldest));
+        const log = Object.fromEntries(Object.entries(signIns.log).filter(([hour]) => hour >= oldest));
         if (!isRetry) {
             const hour = hourKey(now);
             log[hour] = { ...log[hour], [serviceId]: (log[hour]?.[serviceId] || 0) + 1 };

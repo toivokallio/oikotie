@@ -128,5 +128,9 @@ const searched = summary.filter((s) => s.notes.includes('searched-for-school')).
 const remembered = summary.filter((s) => s.notes.includes('used-remembered-school')).length;
 console.log(`MPASSid school-search path exercised   : ${searched} run(s)`);
 console.log(`MPASSid remembered-school path exercised: ${remembered} run(s)`);
+if (summary.length === 0) {
+    console.log('\nNothing ran: name a condition (cold, warm, slow) before a service');
+    failures++;
+}
 console.log(failures === 0 ? '\nALL RESILIENCE RUNS PASSED' : `\n${failures} run(s) failed`);
 process.exit(failures === 0 ? 0 : 1);

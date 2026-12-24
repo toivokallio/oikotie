@@ -41,4 +41,12 @@ now = new Date(2028, 2, 1, 9).getTime();
 await count('nova');
 assert.deepEqual(Object.keys(local.signIns.log), ['2027-11-30T23', '2028-03-01T09'], 'old hours are dropped');
 assert.equal(local.signIns.count, 6, 'the total is kept');
+now = new Date(2028, 2, 1, 8).getTime();
+await count('nova');
+assert.equal(local.signIns.count, 7, 'a clock set back does not stop the count');
+for (const broken of [null, {}, { count: 7 }, { count: 7, last: null, log: null }]) {
+    local.signIns = broken;
+    await count('kampus');
+    assert.equal(local.signIns.count, (broken?.count || 0) + 1, 'damaged data does not stop the count');
+}
 console.log('sign-in count: all passed');

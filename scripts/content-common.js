@@ -102,7 +102,8 @@
         { match: 'kayta mpassid:ta', points: 120 },
         { match: '\u00e4yt\u00e4 mpassid', points: 120 },
         { match: 'mpassid', points: 90 },
-        { match: 'mpass', points: 60 }
+        // Not "kompassi", which also has it inside.
+        { match: /(?<![ck]o)mpass/, points: 60 }
     ]);
 
     // ---------------------------------------------------------------------
@@ -369,6 +370,7 @@
             // A partially-populated servicesEnabled object (written by an older
             // version, or after adding a service) must not read as "disabled"
             // for the services it does not mention.
+            if (typeof stored.schoolName !== 'string') stored.schoolName = '';
             stored.servicesEnabled = Object.assign(
                 {},
                 defaults.servicesEnabled,
@@ -376,8 +378,11 @@
             );
             return stored;
         } catch (error) {
+            // Usually a tab left open while the extension updated: this old copy
+            // is cut off from it and can't know the settings. Stay out of the way
+            // instead of claiming that no school is chosen.
             console.error('Oikotie: Error reading settings', error);
-            return defaults;
+            return { ...defaults, autoLoginEnabled: false };
         }
     }
 
@@ -398,9 +403,45 @@
         if (serviceId && settings.servicesEnabled[serviceId] === false) {
             return false;
         }
+        stopWhenSwitchedOff(extensionApi, serviceId);
         await loadProgress(extensionApi, serviceId);
         return true;
     }
+
+    // Switching Oikotie or the service off in the popup counts at once, also on
+    // a page that is already waiting for its button.
+    let switchServiceId;
+    let stoppedBySwitch = false;
+
+    function stopWhenSwitchedOff(extensionApi, serviceId) {
+        const watching = switchServiceId !== undefined;
+        switchServiceId = serviceId || null;
+        if (watching) return;
+        extensionApi.storage.onChanged?.addListener(async (changes, area) => {
+            if (area !== 'sync' || !(changes.autoLoginEnabled || changes.servicesEnabled)) return;
+            const settings = await getSettings(extensionApi);
+            const off = !settings.autoLoginEnabled || settings.servicesEnabled[switchServiceId] === false;
+            if (off && !automationStopped) {
+                stoppedBySwitch = true;
+                stepAside();
+            } else if (!off && stoppedBySwitch) {
+                stoppedBySwitch = false;
+                automationStopped = false;
+            }
+        });
+    }
+
+    function stepAside() {
+        stopAutomation({ pause: false });
+        hideLoadingOverlay();
+        removeElementWithFade(HINT_OVERLAY_ID);
+    }
+
+    // Back brings the page up exactly as it was left, panel and all. The user
+    // chose to come back, so the page is theirs.
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) stepAside();
+    });
 
     // ---------------------------------------------------------------------
     // DOM helpers
@@ -502,22 +543,21 @@
     // the event), which means it has already started navigating and we must not
     // navigate on top of it.
     function dispatchUserClick(target) {
-        const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true, view: window });
-
         target.focus && target.focus();
         target.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
         target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
         target.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window }));
-        target.dispatchEvent(clickEvent);
 
-        if (clickEvent.defaultPrevented) {
-            return true;
+        // One click, not two: a second one starts the sign-in over again.
+        if (typeof target.click !== 'function') {
+            return !target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
         }
-
-        if (typeof target.click === 'function') {
-            target.click();
-        }
-        return false;
+        let clickEvent = null;
+        const catchClick = (event) => { clickEvent = event; };
+        window.addEventListener('click', catchClick, { capture: true, once: true });
+        target.click();
+        window.removeEventListener('click', catchClick, true);
+        return Boolean(clickEvent && clickEvent.defaultPrevented);
     }
 
     // Click `element` the way a user would. `rewriteHref` lets a caller adjust
@@ -719,6 +759,13 @@
     //                 both serve their dashboard from the same path they serve
     //                 the login page from, and covering a working dashboard
     //                 with a spinner for the whole timeout would be wrong.
+    //
+    // `clickUntilLeaving` is for a server-rendered button that shows before the
+    // page's own code is ready to answer it: such a click is simply lost. The
+    // button is clicked again, less and less often, until the browser starts to
+    // leave.
+    // Only for controls that leave at once when they do work.
+    //
     // A dedicated login page is worth waiting a long time for - a throttled
     // connection can take over twenty seconds just to render the button. An
     // ambiguous page is not: there, a timeout is the normal outcome for a
@@ -732,6 +779,7 @@
         pollIntervalMs = 500,
         rewriteHref,
         leavesSite = true,
+        clickUntilLeaving = false,
         onGiveUp,
         onTargetFound,
         overlayMessage = null,
@@ -772,10 +820,25 @@
             return clickElement(target, { rewriteHref, leavesSite });
         };
 
+        // Before the click: a page that is ready starts leaving right away.
+        let leaving = false;
+        if (clickUntilLeaving) {
+            const markLeaving = () => { leaving = true; };
+            window.addEventListener('beforeunload', markLeaving, { once: true });
+            window.addEventListener('pagehide', markLeaving, { once: true });
+        }
+
         const clicked = tryClick();
 
         let observer = null;
         let poll = null;
+        let again = null;
+
+        const stopClickingAgain = () => {
+            clearTimeout(again);
+            window.removeEventListener('beforeunload', stopClickingAgain);
+            window.removeEventListener('pagehide', stopClickingAgain);
+        };
 
         const stopWatching = () => {
             if (observer) {
@@ -792,6 +855,7 @@
         // somehow does not navigate, it still clears the overlay so the user is
         // not left staring at a spinner over a perfectly usable login form.
         const giveUpTimer = setTimeout(() => {
+            stopClickingAgain();
             if (observer || poll) {
                 stopWatching();
                 if (typeof onGiveUp === 'function') {
@@ -809,16 +873,41 @@
         const cancel = () => {
             clearTimeout(giveUpTimer);
             stopWatching();
+            stopClickingAgain();
         };
         onAutomationStop(cancel);
+
+        const clickAgainUntilLeaving = () => {
+            if (!clickUntilLeaving || leaving) {
+                return;
+            }
+            window.addEventListener('beforeunload', stopClickingAgain);
+            window.addEventListener('pagehide', stopClickingAgain);
+            const waits = [1500, 3000, 5000, 8000, 12000];
+            const schedule = () => {
+                if (!waits.length) return;
+                again = setTimeout(() => {
+                    const target = findTarget(spec);
+                    if (isAutomationPaused()) return;
+                    if (target) {
+                        console.log('Oikotie: The page did not answer the click, clicking again');
+                        target.click();
+                    }
+                    schedule();
+                }, waits.shift());
+            };
+            schedule();
+        };
 
         const attempt = () => {
             if (tryClick()) {
                 stopWatching();
+                clickAgainUntilLeaving();
             }
         };
 
         if (clicked) {
+            clickAgainUntilLeaving();
             return cancel;
         }
 
@@ -1288,6 +1377,8 @@
     // Oikotie stays out of this tab for a few minutes. `kind`:
     //   'noResponse' - a site did not answer (slow or down)
     //   'notFound'   - the page loaded but the next control never appeared
+    //   'manySchools' - several towns have a school with the saved name
+    //   'schoolNotFound' - MPASSid does not list the saved name
     //   'loop'       - the login keeps coming back to the same page
     // Left out, it is worked out from what happened.
     function failLoadingOverlay(kind) {
@@ -1311,8 +1402,8 @@
         stopAutomation();
         console.log(`Oikotie: Stopping (${kind}) while waiting on ${name}`);
 
-        const titles = { noResponse: 'commonFailNoResponse', notFound: 'commonFailNotFound', loop: 'commonFailLoop' };
-        const bodies = { noResponse: 'commonFailNoResponseBody', notFound: 'commonFailNotFoundBody', loop: 'commonFailLoopBody' };
+        const titles = { noResponse: 'commonFailNoResponse', notFound: 'commonFailNotFound', manySchools: 'commonFailManySchools', schoolNotFound: 'commonFailSchoolNotFound', loop: 'commonFailLoop' };
+        const bodies = { noResponse: 'commonFailNoResponseBody', notFound: 'commonFailNotFoundBody', manySchools: 'commonFailManySchoolsBody', schoolNotFound: 'commonFailSchoolNotFoundBody', loop: 'commonFailLoopBody' };
 
         loading.host.style.pointerEvents = 'none';
         loading.overlay.classList.add('quiet');
@@ -1338,7 +1429,7 @@
         report.rel = 'noopener noreferrer';
         report.textContent = tr('commonReportProblem');
         actions.append(close, report);
-        if (kind === 'noResponse') {
+        if (kind === 'noResponse' || kind === 'manySchools') {
             report.remove();
         }
 

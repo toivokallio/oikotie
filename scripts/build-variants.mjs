@@ -76,6 +76,9 @@ async function buildTarget(target) {
 
   for (const entry of rootEntries) {
     if (ignoredTopLevel.has(entry.name)) continue;
+    // Folders are named one by one, so a new one (a demo, a draft) can't slip
+    // into the package just by being here.
+    if (entry.isDirectory() && !['scripts', 'ui'].includes(entry.name)) continue;
     // Design exports and other archives dropped in the repo root are working
     // material, not part of the extension - shipping them just bloats the
     // uploaded package.

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Oikotie",
-  "version": "3.3",
+  "version": "3.4",
   "description": "Hoitaa kirjautumisen Kampukseen, Novaan ja Studeoon puolestasi.",
   "permissions": [
     "storage"

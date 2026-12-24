@@ -77,7 +77,56 @@ const MPASS_PICKER_WRONG_SCHOOLS = `<!doctype html><html lang="fi"><body>
     });
   </script></body></html>`;
 
+// Nova's MPASSid button is on the page before the code behind it is. A click
+// made before that is lost.
+const NOVA_LATE_BUTTON = `<!doctype html><html lang="fi"><body>
+  <button type="button" id="mpass">MPASSid</button>
+  <script>
+    setTimeout(function () {
+      document.getElementById('mpass').addEventListener('click', function () {
+        window.__recordContinue();
+        window.location.href = 'https://nova.otava.fi/dashboard';
+      });
+    }, 2500);
+  </script></body></html>`;
+
+// The real picker's results for "salon lukio": the wrong school comes first.
+const mpassResults = (labels) => `<!doctype html><html lang="fi"><body>
+  <div id="selectedList"></div>
+  <input id="searchschoolterm" value="" />
+  ${labels.map((label, i) => `<div class="item" id="item-${i}" role="option">${label}</div>`).join('')}
+  <button id="continueButton">Jatka</button>
+  <script>
+    document.getElementById('continueButton').addEventListener('click', function () { window.__recordContinue(); });
+    document.querySelectorAll('.item').forEach(function (el) {
+      el.addEventListener('click', function () { window.__recordSchoolClick(el.textContent.trim()); });
+    });
+  </script></body></html>`;
+const MPASS_URL = 'https://mpass-proxy.csc.fi/idp/profile/SAML2/Redirect/SSO';
+
 const CASES = [
+    {
+        name: 'Nova: a click lost before the page was ready is made again',
+        url: 'https://nova.otava.fi/login/student', body: NOVA_LATE_BUTTON,
+        script: 'scripts/nova-content.js', settleMs: 6000,
+        expect: { continueClicked: true }
+    },
+    {
+        name: 'MPASSid: Salon lukio is not mixed up with Oulunsalon lukio',
+        url: MPASS_URL, body: mpassResults(['Oulunsalon lukio (Oulu)', 'Salon lukio (Salo)']),
+        script: 'scripts/mpass-content.js', settleMs: 6000,
+        settings: { schoolName: 'Salon lukio', schoolSupported: false, adfsDomain: '' },
+        local: { loginFlow: { service: 'kampus', startedAt: Date.now() } },
+        expect: { schoolPicked: 'Salon lukio (Salo)', continueClicked: true, counted: 1 }
+    },
+    {
+        name: 'MPASSid: a name two towns share is left to the user',
+        url: MPASS_URL, body: mpassResults(['Auroran koulu (Espoo)', 'Auroran koulu (Ulvila)']),
+        script: 'scripts/mpass-content.js', settleMs: 6000,
+        settings: { schoolName: 'Auroran koulu', schoolSupported: false, adfsDomain: '' },
+        local: { loginFlow: { service: 'kampus', startedAt: Date.now() } },
+        expect: { schoolClicked: false, continueClicked: false, counted: 0 }
+    },
     {
         name: 'Nova: the dashboard itself is left alone',
         url: 'https://nova.otava.fi/dashboard', body: NOVA_DASHBOARD,
@@ -232,7 +281,7 @@ const SETTLE_MS = 5000;
 const browser = await launchBrowser();
 let failures = 0;
 
-for (const testCase of CASES) {
+async function runCase(testCase) {
     const page = await browser.newPage();
     await page.setViewport({ width: 1200, height: 800 });
 
@@ -285,6 +334,7 @@ for (const testCase of CASES) {
         flow: Boolean(local.loginFlow && local.loginFlow.service),
         navigated: navigations > 1,
         schoolClicked: schoolClicks.length > 0,
+        schoolPicked: schoolClicks.join(', '),
         continueClicked: continueClicks > 0,
         counted: messages.filter((m) => m.action === 'countSignIn').length
     };
@@ -303,6 +353,12 @@ for (const testCase of CASES) {
 
     await page.close();
 }
+
+// Each case mostly waits, so four run side by side.
+const queue = [...CASES];
+await Promise.all(Array.from({ length: 4 }, async () => {
+    while (queue.length) await runCase(queue.shift());
+}));
 
 await browser.close();
 console.log(`\n${failures === 0 ? 'ALL GATING CASES PASSED' : `${failures} gating case(s) failed`}`);
