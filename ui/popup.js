@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         serviceList.classList.toggle('is-off', !toggle.checked);
     }
 
-    // Time saved so far, and what one could do with it. The 15 seconds are the
+    // Time saved so far. The 15 seconds are the
     // site's estimate of clicking through one sign-in by hand.
     async function renderTally() {
         let count = 0;
@@ -100,10 +100,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         const time = !minutes ? `${count * 15} s`
             : !hours ? `${minutes} min`
             : `${hours} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
-        const step = [360, 120, 75, 30, 15, 5, 3, 1, 0].find((least) => minutes >= least);
         el('tallyTime').textContent = t(lang, 'popupTallyTime').replace('{time}', time);
         el('tallyNote').textContent = t(lang, count === 1 ? 'popupTallyOne' : 'popupTallyMany')
-            .replace('{count}', count.toLocaleString(lang === 'en' ? 'en' : 'fi')) + ' ' + t(lang, `popupTally${step}`);
+            .replace('{count}', count.toLocaleString(lang === 'en' ? 'en' : 'fi'));
     }
 
     // The explanation shows while the pointer or keyboard focus is on the
