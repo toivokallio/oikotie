@@ -199,7 +199,7 @@ const CASES = [
         local: { loginFlow: { service: 'nova', startedAt: Date.now() } },
         // It should search, find nothing that matches, and stop - never pick a
         // different school and never press Continue.
-        expect: { searchFilled: true, schoolClicked: false, continueClicked: false }
+        expect: { searchFilled: true, schoolClicked: false, continueClicked: false, counted: 0 }
     },
     {
         name: 'MPASSid: a remembered school that only shares a word is not clicked',
@@ -208,7 +208,14 @@ const CASES = [
         settings: { schoolName: 'Alppilan lukio', schoolSupported: false, adfsDomain: '' },
         local: { loginFlow: { service: 'kampus', startedAt: Date.now() } },
         // It must skip the remembered school and search for the configured one.
-        expect: { schoolClicked: false, searchFilled: true }
+        expect: { schoolClicked: false, searchFilled: true, counted: 0 }
+    },
+    {
+        name: 'MPASSid: the remembered school is clicked and the sign-in counted once',
+        url: 'https://mpass-proxy.csc.fi/idp/profile/SAML2/Redirect/SSO', body: MPASS_PICKER_OTHER_LAST_SCHOOL,
+        script: 'scripts/mpass-content.js',
+        local: { loginFlow: { service: 'kampus', startedAt: Date.now() } },
+        expect: { overlay: true, counted: 1 }
     },
     {
         name: 'MPASSid: a stale flow flag has expired and is ignored',
@@ -234,7 +241,7 @@ for (const testCase of CASES) {
     await page.exposeFunction('__recordSchoolClick', (text) => { schoolClicks.push(text); });
     await page.exposeFunction('__recordContinue', () => { continueClicks++; });
 
-    const { local, overlaysSeen } = await installExtensionStubs(page, {
+    const { local, overlaysSeen, messages } = await installExtensionStubs(page, {
         sync: defaultSettings(testCase.settings || {}),
         local: { ...(testCase.local || {}) }
     });
@@ -278,7 +285,8 @@ for (const testCase of CASES) {
         flow: Boolean(local.loginFlow && local.loginFlow.service),
         navigated: navigations > 1,
         schoolClicked: schoolClicks.length > 0,
-        continueClicked: continueClicks > 0
+        continueClicked: continueClicks > 0,
+        counted: messages.filter((m) => m.action === 'countSignIn').length
     };
 
     const diffs = Object.entries(testCase.expect)

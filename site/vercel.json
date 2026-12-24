@@ -6,7 +6,6 @@
     { "source": "/palaute", "destination": "/tuki/index.html" }
   ],
   "redirects": [
-    { "source": "/support", "destination": "/tuki", "permanent": false },
-    { "source": "/privacy", "destination": "https://github.com/toivokallio/oikotie/blob/main/PRIVACY.md", "permanent": false }
+    { "source": "/support", "destination": "/tuki", "permanent": false }
   ]
 }

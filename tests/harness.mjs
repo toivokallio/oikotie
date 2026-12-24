@@ -63,6 +63,7 @@ export function launchBrowser(extraArgs = []) {
 // which is far too fast to catch by polling from Node.
 export async function installExtensionStubs(page, { sync = defaultSettings(), local = {} } = {}) {
     const overlaysSeen = new Set();
+    const messages = [];
 
     await page.exposeFunction('__stubGet', (area, defaults) => {
         const source = area === 'sync' ? sync : local;
@@ -78,6 +79,8 @@ export async function installExtensionStubs(page, { sync = defaultSettings(), lo
     });
     await page.exposeFunction('__overlaySeen', (id) => { overlaysSeen.add(id); });
 
+    await page.exposeFunction('__messageSent', (message) => { messages.push(message); });
+
     await page.evaluateOnNewDocument(() => {
         const area = (name) => ({
             get: (defaults) => window.__stubGet(name, defaults || {}),
@@ -90,7 +93,7 @@ export async function installExtensionStubs(page, { sync = defaultSettings(), lo
                 onChanged: { addListener() {} }
             },
             runtime: {
-                sendMessage: () => {},
+                sendMessage: (message) => { window.__messageSent(message); },
                 lastError: null,
                 getManifest: () => ({ version: '0.0-test' })
             }
@@ -109,7 +112,7 @@ export async function installExtensionStubs(page, { sync = defaultSettings(), lo
         }).observe(document, { childList: true, subtree: true });
     });
 
-    return { sync, local, overlaysSeen };
+    return { sync, local, overlaysSeen, messages };
 }
 
 export async function injectScripts(page, scripts) {

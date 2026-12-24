@@ -15,8 +15,13 @@ mkdirSync(out, { recursive: true });
 const school = { schoolName: 'Otaniemen lukio', adfsDomain: 'sts.edu.espoo.fi', schoolSupported: true, novaRole: 'student', studeoLevel: 'secondary' };
 const q = (state) => '?state=' + encodeURIComponent(JSON.stringify(state));
 
+const tally = (count) => '&local=' + encodeURIComponent(JSON.stringify({ signIns: { count, last: {} } }));
+
 const shots = [
     ['popup', 'popup-setup', 'Popup, ready', '/ui/popup.html' + q(school), 360, 600, { clip: 'body' }],
+    ['popup', 'popup-tally', 'Popup, time saved', '/ui/popup.html' + q(school) + tally(216), 360, 640, { clip: 'body' }],
+    ['popup', 'popup-tally-first', 'Popup, first sign-in handled', '/ui/popup.html' + q(school) + tally(1), 360, 640, { clip: 'body' }],
+    ['popup', 'popup-tally-most-en', 'Popup, thousands of sign-ins, English', '/ui/popup.html' + q({ ...school, language: 'en' }) + tally(12345), 360, 640, { clip: 'body' }],
     ['popup', 'popup-empty', 'Popup, first run', '/ui/popup.html' + q({}), 360, 600, { clip: 'body' }],
     ['popup', 'popup-paused', 'Popup, paused', '/ui/popup.html' + q({ ...school, autoLoginEnabled: false }), 360, 600, { clip: 'body' }],
     ['popup', 'popup-unsupported', 'Popup, unsupported school', '/ui/popup.html' + q({ schoolName: 'Kauniaisten lukio', adfsDomain: '', schoolSupported: false }), 360, 600, { clip: 'body' }],

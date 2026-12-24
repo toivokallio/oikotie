@@ -154,6 +154,31 @@ if (extensionApi.storage?.onChanged) {
     });
 }
 
+// How many sign-ins Oikotie has handled, for the popup. Kept on this device
+// only. The same service again within two minutes is another try at the same
+// sign-in, not a new one.
+const SIGN_IN_RETRY_MS = 2 * 60 * 1000;
+let lastCount = Promise.resolve();
+
+function countSignIn(serviceId) {
+    lastCount = lastCount.then(async () => {
+        const { signIns } = await extensionApi.storage.local.get({ signIns: { count: 0, last: {} } });
+        const now = Date.now();
+        const isRetry = now - (signIns.last[serviceId] || 0) < SIGN_IN_RETRY_MS;
+        await extensionApi.storage.local.set({
+            signIns: {
+                count: signIns.count + (isRetry ? 0 : 1),
+                last: { ...signIns.last, [serviceId]: now }
+            }
+        });
+        return { counted: !isRetry };
+    }).catch((error) => {
+        console.error('Oikotie: could not count the sign-in', error);
+        return { counted: false };
+    });
+    return lastCount;
+}
+
 extensionApi.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.action === 'openSetupPage') {
         sendAsyncResponse(sendResponse, openSetupPage);
@@ -174,6 +199,11 @@ extensionApi.runtime.onMessage.addListener((request, sender, sendResponse) => {
             }
             return { font: btoa(binary) };
         });
+        return true;
+    }
+
+    if (request.action === 'countSignIn') {
+        sendAsyncResponse(sendResponse, () => countSignIn(String(request.serviceId)));
         return true;
     }
 

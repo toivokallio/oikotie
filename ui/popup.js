@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     schoolNote.textContent = hasSchool && !supported ? t(lang, 'popupUnsupportedNote') : '';
     renderStatus();
     setUpInfo(el('autofillInfo'));
+    renderTally();
 
     toggle.addEventListener('change', () => save({ autoLoginEnabled: toggle.checked }, toggle, renderStatus));
     autofillToggle.addEventListener('change', () => save({ autoFillCredentialsEnabled: autofillToggle.checked }, autofillToggle));
@@ -79,6 +80,30 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         autofillToggle.disabled = !toggle.checked;
         serviceList.classList.toggle('is-off', !toggle.checked);
+    }
+
+    // Time saved so far, and what one could do with it. The 15 seconds are the
+    // site's estimate of clicking through one sign-in by hand.
+    async function renderTally() {
+        let count = 0;
+        try {
+            const { signIns } = await extensionApi.storage.local.get({ signIns: null });
+            count = signIns?.count || 0;
+        } catch (error) {
+            console.error('Oikotie: could not load the sign-in count', error);
+        }
+        el('tally').hidden = !count;
+        if (!count) return;
+
+        const minutes = Math.floor(count * 15 / 60);
+        const hours = Math.floor(minutes / 60);
+        const time = !minutes ? `${count * 15} s`
+            : !hours ? `${minutes} min`
+            : `${hours} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
+        const step = [360, 120, 75, 30, 15, 5, 3, 1, 0].find((least) => minutes >= least);
+        el('tallyTime').textContent = t(lang, 'popupTallyTime').replace('{time}', time);
+        el('tallyNote').textContent = t(lang, count === 1 ? 'popupTallyOne' : 'popupTallyMany')
+            .replace('{count}', count.toLocaleString(lang === 'en' ? 'en' : 'fi')) + ' ' + t(lang, `popupTally${step}`);
     }
 
     // The explanation shows while the pointer or keyboard focus is on the

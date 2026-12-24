@@ -133,6 +133,16 @@
         } catch (e) {}
     }
 
+    // Tells the background script a sign-in is on its way to the school, for the
+    // time saved in the popup. The page is about to be replaced, so the counting
+    // itself happens there; nothing here waits for it or can fail because of it.
+    function countSignIn(serviceId) {
+        try {
+            const api = globalThis.chrome || globalThis.browser;
+            api.runtime.sendMessage({ action: 'countSignIn', serviceId }, () => void api.runtime.lastError);
+        } catch (e) {}
+    }
+
     async function getRecentLoginFlow(extensionApi, maxAgeMs = FLOW_MAX_AGE_MS) {
         try {
             const { loginFlow } = await extensionApi.storage.local.get({ loginFlow: null });
@@ -1522,6 +1532,7 @@
 
         markLoginFlow,
         clearLoginFlow,
+        countSignIn,
         getRecentLoginFlow,
         referrerIncludesServiceHost,
         serviceIdFromReferrer,

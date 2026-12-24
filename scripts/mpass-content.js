@@ -27,6 +27,9 @@
 
     console.log('Oikotie: Running on mpass-proxy.csc.fi');
 
+    // The service this page's sign-in belongs to, once known.
+    let serviceIdInUse = null;
+
     // Choose a school and move on. Waiting for Continue to actually be there
     // and enabled beats a fixed delay: the old 300 ms guess was fine locally
     // and too short as soon as the connection was not.
@@ -50,6 +53,7 @@
                     return;
                 }
                 try {
+                    common.countSignIn(serviceIdInUse);
                     continueButton.click();
                     common.markOverlayStepDone();
                     console.log('Oikotie: Clicked continue after selecting school');
@@ -162,6 +166,7 @@
                 if (!common.allowAutomatedClick()) {
                     return 'stopped';
                 }
+                common.countSignIn(serviceIdInUse);
                 lastSelectedSchool.click();
                 common.markOverlayStepDone();
                 return 'clicked_last_selected';
@@ -227,6 +232,7 @@
         }
 
         console.log(`Oikotie: Handling MPASSid picker for ${serviceId}`);
+        serviceIdInUse = serviceId;
 
         const uiLanguage = await getLanguage();
         const { schoolName } = await common.getSettings(extensionApi);
@@ -252,6 +258,7 @@
             if (matchesConfiguredSchool(lastNow.textContent, searchTerm)) {
                 console.log('Oikotie: Found last selected school matching config, clicking it');
                 if (!common.allowAutomatedClick()) return;
+                common.countSignIn(serviceId);
                 try { lastNow.click(); common.markOverlayStepDone(); } catch (e) { console.error('Error clicking last selected', e); }
                 return;
             }
@@ -263,6 +270,7 @@
             if (matchesConfiguredSchool(observedLast.textContent, searchTerm)) {
                 console.log('Oikotie: Observed last selected school matching config, clicking');
                 if (!common.allowAutomatedClick()) return;
+                common.countSignIn(serviceId);
                 try { observedLast.click(); common.markOverlayStepDone(); } catch (e) { console.error('Error clicking observed element', e); }
                 return;
             }

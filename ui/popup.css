@@ -279,3 +279,21 @@
 .button-primary:hover {
     background: var(--action-hover);
 }
+
+/* ---- Time saved ----------------------------------------------------------- */
+
+.tally {
+    margin: 4px 8px 0;
+    padding: 12px 8px 6px;
+    border-top: 1px solid var(--line-soft);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.tally strong {
+    display: block;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+}

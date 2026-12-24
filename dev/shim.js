@@ -6,7 +6,7 @@
     const KEY = 'oikotie-preview-storage';
     // A seeded page keeps its storage in memory, so the gallery's frames
     // don't overwrite each other's state.
-    let memory = params.has('state') ? { sync: JSON.parse(params.get('state')), local: {} } : null;
+    let memory = params.has('state') ? { sync: JSON.parse(params.get('state')), local: JSON.parse(params.get('local') || '{}') } : null;
     const load = () => { if (memory) return memory; try { return JSON.parse(localStorage.getItem(KEY)) || { sync: {}, local: {} }; } catch (e) { return { sync: {}, local: {} }; } };
     const save = (all) => { if (memory) memory = all; else localStorage.setItem(KEY, JSON.stringify(all)); };
     const listeners = [];
