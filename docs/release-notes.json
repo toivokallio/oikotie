@@ -1,4 +1,8 @@
 {
+  "3.5": {
+    "en": "Oikotie now celebrates with you: open it after 100, 500 or 1000 sign-ins and see what happens. The count stays on your own device.",
+    "fi": "Oikotie juhlii nyt kanssasi: avaa se, kun 100, 500 tai 1000 kirjautumista on täynnä, niin näet. Laskuri pysyy omalla laitteellasi."
+  },
   "3.4": {
     "en": "Oikotie now always picks your own school, even when another school has a similar name. If several towns have a school with your school's name, choose yours once in the settings.\n\nSigning in to Nova no longer gets stuck when the page is slow to start. The school list is up to date, and typing your password yourself on the school's login page works smoothly.",
     "fi": "Oikotie valitsee nyt aina oman koulusi, vaikka toisella koululla olisi melkein sama nimi. Jos samanniminen koulu on usealla paikkakunnalla, valitse omasi kerran asetuksista.\n\nNovaan kirjautuminen ei enää jää jumiin, jos sivu käynnistyy hitaasti. Koululista on ajan tasalla, ja salasanan voi kirjoittaa koulun kirjautumissivulla rauhassa myös itse."

@@ -105,20 +105,37 @@ async function applyAdfsContentScript() {
     }]);
 }
 
+// The same as reachedMilestone in scripts/services.js.
+function reachedMilestone(count) {
+    if (count >= 1000) return Math.floor(count / 1000) * 1000;
+    return count >= 500 ? 500 : count >= 100 ? 100 : 0;
+}
+
 // Without access to the login sites nothing can show on the pages themselves,
-// so the toolbar icon carries a mark; the popup says what to do.
-async function updateAccessBadge() {
+// so the toolbar icon carries a mark; the popup says what to do. Otherwise it
+// shows a milestone waiting to be opened: 100, 500, 1k.
+async function updateBadge() {
     const origins = [...(extensionApi.runtime.getManifest().host_permissions || [])];
     const { adfsDomain } = await extensionApi.storage.sync.get({ adfsDomain: '' });
     if (adfsDomain) origins.push(getAdfsPattern(adfsDomain));
     const allowed = await extensionApi.permissions.contains({ origins });
-    await extensionApi.action.setBadgeBackgroundColor({ color: '#a12020' });
-    await extensionApi.action.setBadgeText({ text: allowed ? '' : '!' });
+    const { signIns, milestoneSeen } = await extensionApi.storage.local.get({ signIns: null, milestoneSeen: 0 });
+    const milestone = reachedMilestone(Number(signIns?.count) || 0);
+    const due = milestone > (Number(milestoneSeen) || 0);
+    await extensionApi.action.setBadgeBackgroundColor({ color: allowed ? '#ff5436' : '#a12020' });
+    await extensionApi.action.setBadgeTextColor?.({ color: allowed ? '#1c1311' : '#ffffff' });
+    await extensionApi.action.setBadgeText({
+        text: !allowed ? '!' : !due ? '' : milestone < 1000 ? String(milestone) : `${milestone / 1000}k`
+    });
 }
 
 function onAccessChange() {
     runSync('permissions');
-    updateAccessBadge().catch((error) => console.error('Oikotie: could not update the badge', error));
+    refreshBadge();
+}
+
+function refreshBadge() {
+    updateBadge().catch((error) => console.error('Oikotie: could not update the badge', error));
 }
 
 extensionApi.permissions.onAdded.addListener(onAccessChange);
@@ -146,6 +163,7 @@ if (extensionApi.runtime.onStartup) {
 
 if (extensionApi.storage?.onChanged) {
     extensionApi.storage.onChanged.addListener((changes, areaName) => {
+        if (areaName === 'local' && ('signIns' in changes || 'milestoneSeen' in changes)) refreshBadge();
         if (areaName !== 'sync') return;
         if (!('adfsDomain' in changes) && !('autoLoginEnabled' in changes) && !('schoolSupported' in changes)) {
             return;

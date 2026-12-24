@@ -1324,6 +1324,8 @@
                 '@keyframes o-dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }',
                 '.label { overflow: hidden; color: var(--o-muted); font-size: 12px; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }',
                 '.active .label { color: var(--o-text); }',
+                '.party { margin: 0; padding: 10px 12px; border-radius: 8px; background: #fdc0db; color: #1c1311; font-size: 13px; font-weight: 500; line-height: 1.4; animation: o-in 320ms var(--o-ease); }',
+                '.party strong { display: block; font-size: 15px; font-weight: 700; }',
                 '.slow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-top: 12px; border-top: 1px solid var(--o-line); }',
                 '.text-button { margin: 0 -8px 0 0; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--o-text); font-family: var(--o-font); font-size: 14px; font-weight: 600; line-height: 1.3; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }',
                 '.text-button:hover { background: var(--o-hover); }',
@@ -1366,9 +1368,35 @@
             renderSteps();
             document.addEventListener('keydown', onOverlayKey, true);
             startClock();
+            showMilestoneNote();
             return true;
         } catch (e) {
             return false;
+        }
+    }
+
+    // Few people open the popup, but everyone sees this panel: for a handful of
+    // sign-ins after a milestone it says that something is waiting there.
+    const MILESTONE_NOTE_SIGN_INS = 5;
+
+    async function showMilestoneNote() {
+        const panel = loading;
+        try {
+            const extensionApi = globalThis.browser || globalThis.chrome;
+            const { signIns, milestoneSeen } = await extensionApi.storage.local.get({ signIns: null, milestoneSeen: 0 });
+            const count = Number(signIns?.count) || 0;
+            const milestone = services.reachedMilestone(count);
+            if (!milestone || milestone <= (Number(milestoneSeen) || 0) || count >= milestone + MILESTONE_NOTE_SIGN_INS) return;
+            overlayLang = await getLanguage();
+            if (loading !== panel || panel.status !== 'loading') return;
+            const note = document.createElement('p');
+            note.className = 'party';
+            const title = document.createElement('strong');
+            title.textContent = tr('commonMilestone').replace('{count}', milestone.toLocaleString(overlayLang === 'en' ? 'en' : 'fi'));
+            note.append(title, tr('commonMilestoneHint'));
+            panel.head.after(note);
+        } catch (e) {
+            // Only a nicety: the sign-in goes on without it.
         }
     }
 
@@ -1409,7 +1437,7 @@
         loading.overlay.classList.add('quiet');
         loading.card.setAttribute('role', 'alert');
         loading.label.textContent = tr(titles[kind]).replace('{name}', name);
-        loading.card.querySelectorAll('.steps, .slow').forEach((node) => node.remove());
+        loading.card.querySelectorAll('.steps, .slow, .party').forEach((node) => node.remove());
 
         const body = document.createElement('p');
         body.className = 'description';

@@ -1,6 +1,6 @@
 {
   "name": "oikotie",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "private": true,
   "description": "Oikotie - browser extension that automates the repetitive login process for Kampus, Nova and Studeo.",
   "license": "GPL-3.0",
@@ -13,7 +13,7 @@
     "build:tiles": "node scripts/build-promo-tiles.mjs",
     "package": "node scripts/build-variants.mjs && node scripts/package-variants.mjs",
     "release": "node scripts/release.mjs",
-    "test": "node scripts/build-privacy.mjs --check && node tests/contact.test.mjs && node tests/signins.test.mjs && node tests/school-picker.test.mjs && node tests/gating.test.mjs && node tests/service-options.test.mjs && node tests/guard.test.mjs && node tests/login-flows.test.mjs",
+    "test": "node scripts/build-privacy.mjs --check && node tests/contact.test.mjs && node tests/signins.test.mjs && node tests/school-picker.test.mjs && node tests/milestones.test.mjs && node tests/gating.test.mjs && node tests/service-options.test.mjs && node tests/guard.test.mjs && node tests/login-flows.test.mjs",
     "test:gating": "node tests/gating.test.mjs",
     "test:options": "node tests/service-options.test.mjs",
     "test:guard": "node tests/guard.test.mjs",

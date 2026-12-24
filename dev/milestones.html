@@ -4,39 +4,77 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Virstanpylväät</title>
+    <!-- A pretend browser: the sign-in panel tells, the icon shows the number,
+         and the popup celebrates. All three are the extension's own code. -->
     <style>
         @font-face { font-family: "Oikotie Grotesk"; src: url("/ui/fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; }
-        body { margin: 0; min-height: 100dvh; padding: 24px 16px; box-sizing: border-box; background: #dfe2e0; color: #141a18; font: 16px/1.4 "Oikotie Grotesk", sans-serif; text-align: center; }
-        nav { display: flex; justify-content: center; gap: 8px; margin: 16px 0 24px; }
-        button { min-width: 72px; height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #fff; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-        button[aria-pressed="true"] { background: #141a18; color: #fff; }
-        iframe { width: 320px; height: 520px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 8px 32px rgba(15, 46, 39, .22); }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { display: flex; flex-direction: column; gap: 16px; margin: 0; min-height: 100dvh; padding: 16px; background: #dfe2e0; color: #141a18; font: 15px/1.4 "Oikotie Grotesk", sans-serif; }
+        button { border: 0; color: inherit; font: inherit; cursor: pointer; }
+        button:focus-visible { outline: 2px solid #0f5a48; outline-offset: 2px; }
+        nav { display: flex; justify-content: center; gap: 8px; }
+        nav button { min-width: 72px; height: 44px; padding: 0 16px; border-radius: 8px; background: #fff; font-weight: 600; }
+        nav button[aria-pressed="true"] { background: #141a18; color: #fff; }
+        .browser { position: relative; display: flex; flex: 1; flex-direction: column; width: 100%; max-width: 960px; min-height: 560px; margin: 0 auto; overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 8px 32px rgba(15, 46, 39, .18); }
+        .toolbar { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 12px; border-bottom: 1px solid #dfe2e0; }
+        .address { flex: 1; height: 36px; padding: 0 16px; overflow: hidden; border-radius: 18px; background: #f2f3f1; color: #5a625f; line-height: 36px; text-overflow: ellipsis; white-space: nowrap; }
+        .icon { position: relative; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 8px; background: none; }
+        .icon:hover { background: #eceeed; }
+        .badge { position: absolute; right: 0; bottom: 2px; padding: 0 4px; border-radius: 4px; background: #ff5436; color: #1c1311; font-size: 11px; font-weight: 700; line-height: 16px; }
+        #page { flex: 1; width: 100%; border: 0; }
+        #popup { position: absolute; top: 56px; right: 12px; width: 320px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 8px 32px rgba(15, 46, 39, .3); }
     </style>
 </head>
 <body>
-    <p style="margin:0">Valitse, montako kirjautumista on täynnä.</p>
     <nav><button type="button">100</button><button type="button">500</button><button type="button">1000</button></nav>
-    <iframe title="Oikotien ikkuna"></iframe>
+    <div class="browser">
+        <div class="toolbar">
+            <span class="address">Kirjautuminen</span>
+            <button type="button" class="icon" id="icon" aria-label="Avaa Oikotie"><img src="/ui/icons/icon.svg" alt="" width="26" height="26"><span class="badge" id="badge"></span></button>
+        </div>
+        <iframe id="page" title="Kirjautumissivu"></iframe>
+        <iframe id="popup" title="Oikotien ikkuna" hidden></iframe>
+    </div>
     <script>
-        // The preview address forbids framing, so the popup is written into the frame.
-        const frame = document.querySelector('iframe');
-        const buttons = [...document.querySelectorAll('button')];
-        async function show(count) {
-            buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === String(count))));
-            localStorage.setItem('oikotie-preview-storage', JSON.stringify({
-                sync: { schoolName: 'Otaniemen lukio', adfsDomain: 'sts.edu.espoo.fi', schoolSupported: true },
-                local: { signIns: { count, last: {} } }
-            }));
-            frame.srcdoc = (await (await fetch('/ui/popup.html')).text())
-                // Full paths: the browser fetches ahead before it would read a <base>.
-                .replace(/(href|src)="(?![/#])([^"]+)"/g, (_, name, path) => `${name}="${new URL(path, location.origin + '/ui/').pathname}"`);
+        const $ = (id) => document.getElementById(id);
+        const KEY = 'oikotie-preview-storage';
+        const tabs = [...document.querySelectorAll('nav button')];
+        const seen = () => JSON.parse(localStorage.getItem(KEY)).local.milestoneSeen || 0;
+        let count = 100;
+
+        // The preview address forbids framing, so pages are written into the frames.
+        async function embed(frame, path) {
+            const html = await (await fetch(path)).text();
+            // Full paths: the browser fetches ahead before it would read a <base>.
+            frame.srcdoc = html.replace(/(href|src)="(?![/#])([^"]+)"/g, (_, name, file) => `${name}="${new URL(file, location.origin + path).pathname}"`);
         }
-        frame.addEventListener('load', () => {
-            const body = frame.contentDocument?.body;
-            if (body?.offsetHeight) new ResizeObserver(() => { frame.style.height = `${body.offsetHeight}px`; }).observe(body);
+
+        function start(n) {
+            count = n;
+            tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === String(n))));
+            localStorage.setItem(KEY, JSON.stringify({
+                sync: { schoolName: 'Otaniemen lukio', adfsDomain: 'sts.edu.espoo.fi', schoolSupported: true },
+                local: { signIns: { count: n, last: {} } }
+            }));
+            $('badge').textContent = n < 1000 ? n : `${n / 1000}k`;
+            $('badge').hidden = false;
+            $('popup').hidden = true;
+            embed($('page'), '/dev/overlay.html');
+        }
+
+        $('icon').addEventListener('click', () => {
+            $('popup').hidden = !$('popup').hidden;
+            if (!$('popup').hidden) embed($('popup'), '/ui/popup.html');
         });
-        buttons.forEach((b) => b.addEventListener('click', () => show(Number(b.textContent))));
-        show(100);
+        $('popup').addEventListener('load', () => {
+            const body = $('popup').contentDocument?.body;
+            if (body?.offsetHeight) new ResizeObserver(() => { $('popup').style.height = `${body.offsetHeight}px`; }).observe(body);
+        });
+        // background.js clears the number the same way, once the card has been seen.
+        setInterval(() => { if (seen() >= count) $('badge').hidden = true; }, 200);
+        tabs.forEach((b) => b.addEventListener('click', () => start(Number(b.textContent))));
+        start(100);
     </script>
 </body>
 </html>
