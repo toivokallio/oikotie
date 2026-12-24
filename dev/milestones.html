@@ -27,7 +27,9 @@
                 sync: { schoolName: 'Otaniemen lukio', adfsDomain: 'sts.edu.espoo.fi', schoolSupported: true },
                 local: { signIns: { count, last: {} } }
             }));
-            frame.srcdoc = (await (await fetch('/ui/popup.html')).text()).replace('<head>', '<head><base href="/ui/popup.html">');
+            frame.srcdoc = (await (await fetch('/ui/popup.html')).text())
+                // Full paths: the browser fetches ahead before it would read a <base>.
+                .replace(/(href|src)="(?![/#])([^"]+)"/g, (_, name, path) => `${name}="${new URL(path, location.origin + '/ui/').pathname}"`);
         }
         frame.addEventListener('load', () => {
             const body = frame.contentDocument?.body;
