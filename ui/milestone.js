@@ -12,7 +12,7 @@
         1000: ['#2236d4', '#ffd84d', '#ffffff']
     };
     const FILL_MS = 1500;
-    const HINT_MS = 10000;
+    const HINT_MS = 5000;
 
     const node = (tag, className, text = '') => {
         const element = document.createElement(tag);
