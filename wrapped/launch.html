@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Näin Wrapped tulee esiin</title>
+    <link rel="stylesheet" href="launch.css">
+    <script type="module" src="launch.js"></script>
+</head>
+<body>
+    <div class="browser">
+        <div class="tabs">
+            <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <button type="button" class="tab is-on" id="tabPage">Uusi välilehti</button>
+            <button type="button" class="tab" id="tabWrapped" hidden>Oikotie Wrapped 2027</button>
+        </div>
+        <div class="toolbar">
+            <span class="address" id="address">Hae tai kirjoita osoite</span>
+            <button type="button" class="extension" id="icon" aria-label="Avaa Oikotie" aria-expanded="false">
+                <img src="../ui/icons/icon.svg" alt="" width="26" height="26">
+                <span class="badge" id="badge" aria-hidden="true">1</span>
+            </button>
+        </div>
+        <div class="page" id="page">
+            <p class="hint" id="hint">1. joulukuuta 2027. Paina Oikotien kuvaketta.</p>
+            <iframe class="popup-frame" id="popup" title="Oikotien ikkuna" hidden></iframe>
+            <iframe class="wrapped-frame" id="wrapped" title="Oikotie Wrapped" hidden></iframe>
+        </div>
+    </div>
+</body>
+</html>

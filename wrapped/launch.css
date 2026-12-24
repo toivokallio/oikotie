@@ -1,0 +1,23 @@
+/* A pretend browser that shows how Wrapped turns up. Not part of the extension. */
+@font-face { font-family: "Oikotie Grotesk"; src: url("../ui/fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { display: grid; min-height: 100dvh; padding: 24px; background: #dfe2e0; font: 14px/1.4 "Oikotie Grotesk", sans-serif; color: #141a18; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible { outline: 2px solid #0f5a48; outline-offset: 2px; }
+.browser { display: grid; grid-template-rows: auto auto 1fr; overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(15, 46, 39, .1), 0 16px 48px rgba(15, 46, 39, .18); }
+.tabs { display: flex; align-items: end; gap: 4px; height: 44px; padding: 0 12px; background: #eceeed; }
+.lights { display: flex; align-self: center; gap: 8px; margin-right: 12px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; background: #c3c8c6; }
+.tab { height: 36px; max-width: 220px; padding: 0 16px; overflow: hidden; border-radius: 8px 8px 0 0; text-overflow: ellipsis; white-space: nowrap; color: #5a625f; }
+.tab.is-on { background: #fff; color: #141a18; }
+.toolbar { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 12px; border-bottom: 1px solid #dfe2e0; }
+.address { flex: 1; height: 36px; padding: 0 16px; overflow: hidden; border-radius: 18px; background: #f2f3f1; color: #5a625f; line-height: 36px; text-overflow: ellipsis; white-space: nowrap; }
+.extension { position: relative; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 8px; }
+.extension:hover, .extension[aria-expanded="true"] { background: #eceeed; }
+.badge { position: absolute; right: 2px; bottom: 3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 5px; background: #ff5436; color: #1c1311; font-size: 11px; font-weight: 700; line-height: 17px; }
+.page { position: relative; display: grid; min-height: 560px; place-items: center; }
+.hint { padding: 0 24px; color: #5a625f; font-size: 16px; text-align: center; }
+.popup-frame { position: absolute; top: 6px; right: 12px; width: 320px; border: 1px solid #dfe2e0; border-radius: 10px; background: #fff; box-shadow: 0 8px 32px rgba(15, 46, 39, .22); }
+.wrapped-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@media (max-width: 600px) { body { padding: 0; } .browser { border-radius: 0; } }
