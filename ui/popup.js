@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         serviceList.classList.toggle('is-off', !toggle.checked);
     }
 
-    // Time saved so far. The 15 seconds are the
+    // Time saved so far. The 10 seconds are the
     // site's estimate of clicking through one sign-in by hand.
     async function renderTally() {
         let count = 0;
@@ -95,11 +95,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         el('tally').hidden = !count;
         if (!count) return;
 
-        const minutes = Math.floor(count * 15 / 60);
+        const minutes = Math.floor(count * 10 / 60);
         const hours = Math.floor(minutes / 60);
-        const time = !minutes ? `${count * 15} s`
+        const time = !minutes ? `${count * 10} s`
             : !hours ? `${minutes} min`
-            : `${hours} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
+            : `${hours}h ${minutes % 60}min`;
         el('tallyTime').textContent = t(lang, 'popupTallyTime').replace('{time}', time);
         el('tallyNote').textContent = t(lang, count === 1 ? 'popupTallyOne' : 'popupTallyMany')
             .replace('{count}', count.toLocaleString(lang === 'en' ? 'en' : 'fi'));
