@@ -9,5 +9,12 @@
 .wrapped-banner path:nth-child(2) { animation-delay: 90ms; transition-delay: 40ms; }
 .wrapped-banner path:nth-child(3) { animation-delay: 180ms; transition-delay: 80ms; }
 .wrapped-banner:hover path { transform: translateX(10px); }
+/* After the first visit: one line, still there until the end of December. */
+.wrapped-banner.is-small { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 60px 0 14px; }
+.wrapped-banner.is-small b, .wrapped-banner.is-small span { position: static; }
+.wrapped-banner.is-small b { font-size: 14px; }
+.wrapped-banner.is-small svg { right: 10px; bottom: 16px; width: 42px; height: 16px; }
+.wrapped-banner.is-small path { animation: none; }
+.wrapped-banner.is-small:hover path { transform: translateX(4px); }
 @keyframes arrive { from { transform: translateX(-340px); } }
 @media (prefers-reduced-motion: reduce) { .wrapped-banner path { animation: none; transition: none; } }

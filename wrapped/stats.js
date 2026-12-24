@@ -26,9 +26,17 @@ export function random(seed) {
     };
 }
 
+// Weeks since 1 January, counted in calendar days: with summer time a week is
+// not always 168 hours.
+export const weekOf = (date, year) => Math.floor(Math.round((date - new Date(year, 0, 1, 12)) / 864e5) / 7);
+
 export function summarise(log, year) {
-    const entries = Object.entries(log).filter(([key]) => key.startsWith(String(year))).sort();
+    // Wrapped opens on 1 December and covers January to November, so it stays the
+    // same however late it is opened.
+    const counted = new RegExp(`^${year}-(0[1-9]|1[01])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3])$`);
     const ids = Object.keys(SERVICES);
+    const valid = n => Number.isSafeInteger(n) && n > 0;
+    const entries = Object.entries(log || {}).filter(([key, counts]) => counted.test(key) && ids.some(id => valid(counts?.[id]))).sort();
     const months = Array.from({ length: 12 }, () => ({}));
     const hours = Array.from({ length: 24 }, () => ({ n: 0 }));
     const weekdays = Array(7).fill(0);
@@ -39,33 +47,35 @@ export function summarise(log, year) {
     for (const [key, counts] of entries) {
         const [day, hour] = [key.slice(0, 10), Number(key.slice(11))];
         const date = new Date(`${day}T12:00:00`);
-        const week = Math.floor((date - new Date(year, 0, 1, 12)) / 6048e5);
+        const week = weekOf(date, year);
         for (const id of ids) {
-            const n = counts[id] || 0;
-            if (!n) continue;
+            const n = counts[id];
+            if (!valid(n)) continue;
             total += n;
             byService[id] = (byService[id] || 0) + n;
             months[date.getMonth()][id] = (months[date.getMonth()][id] || 0) + n;
             hours[hour].n += n;
             hours[hour][id] = (hours[hour][id] || 0) + n;
             weekdays[date.getDay()] += n;
-            if (week < 48) weeks[week] += n;
+            weeks[week] += n;
             days[day] = (days[day] || 0) + n;
         }
     }
     const services = Object.entries(byService).map(([id, n]) => ({ id, name: SERVICES[id], n })).sort((a, b) => b.n - a.n);
     const rankedDays = Object.entries(days).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     const monthTotals = months.map(m => sum(Object.values(m)));
+    // A day runs from four in the morning: one o'clock is late, not early.
+    const day = Array.from({ length: 24 }, (_, i) => (i + 4) % 24).filter(h => hours[h].n);
     const between = test => share(sum(hours.map((h, i) => (test(i) ? h.n : 0))), total);
     const stats = {
         year, total, services, months, monthTotals, hours, weeks, weekdays,
-        minutes: Math.round(total * SECONDS_PER_SIGN_IN / 60),
+        minutes: total ? Math.max(1, Math.floor(total * SECONDS_PER_SIGN_IN / 60)) : 0,
         activeDays: rankedDays.length,
         busiest: { day: rankedDays[0]?.[0], n: rankedDays[0]?.[1] || 0 },
         peakMonth: monthTotals.indexOf(Math.max(...monthTotals)),
         peakHour: hours.reduce((best, h, i) => (h.n > hours[best].n ? i : best), 0),
-        firstHour: hours.findIndex(h => h.n),
-        lastHour: 23 - [...hours].reverse().findIndex(h => h.n),
+        firstHour: day[0],
+        lastHour: day.at(-1),
         shares: {
             morning: between(i => i >= 4 && i < 9),
             night: between(i => i >= 21 || i < 4),
@@ -85,7 +95,7 @@ export function summarise(log, year) {
 const TYPES = [
     { id: 'night', name: 'Yökyöpeli', usual: 0.16, of: s => s.shares.night, why: s => `${percent(s.shares.night)} kirjautumisistasi oli iltayhdeksän jälkeen.` },
     { id: 'morning', name: 'Aamuvirkku', usual: 0.3, of: s => s.shares.morning, why: s => `${percent(s.shares.morning)} kirjautumisistasi oli ennen aamuyhdeksää.` },
-    { id: 'crunch', name: 'Loppukirijä', usual: 0.2, of: s => s.shares.crunch, why: s => `Kymmenen kovinta päivääsi toi ${percent(s.shares.crunch)} koko vuodesta.` },
+    { id: 'crunch', name: 'Loppukirijä', usual: 0.2, of: s => s.shares.crunch, why: s => (s.activeDays > 10 ? `Kymmenen kovinta päivääsi toivat ${percent(s.shares.crunch)} koko vuodesta.` : `Koko vuotesi mahtui ${s.activeDays === 1 ? 'yhteen' : s.activeDays} päivään.`) },
     { id: 'sunday', name: 'Sunnuntai-sankari', usual: 0.12, of: s => s.shares.sunday, why: s => `${percent(s.shares.sunday)} kirjautumisistasi osui sunnuntaihin.` },
     { id: 'loyal', name: 'Yhden kirjan ihminen', usual: 0.62, of: s => s.shares.top, why: s => `${percent(s.shares.top)} vuodestasi oli pelkkää ${s.services[0].name === 'Nova' ? 'Novaa' : s.services[0].name === 'Studeo' ? 'Studeota' : 'Kampusta'}.` },
     { id: 'juggler', name: 'Kolmen kirjan jonglööri', usual: 0.17, of: s => s.shares.least, why: () => 'Kampus, Nova ja Studeo pysyivät kaikki ilmassa.' }

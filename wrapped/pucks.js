@@ -12,7 +12,7 @@ export function pucks(canvas, motion, { counts, colors, obstacles, delay = 0 }) 
     context.scale(scale, scale);
 
     const all = counts.reduce((a, b) => a + b, 0);
-    const r = Math.max(5, Math.min(H * 0.055, W * 0.05, Math.sqrt(0.17 * H * W * 0.8 / (Math.PI * all))));
+    const r = Math.max(2.5, Math.min(H * 0.055, W * 0.05, Math.sqrt(0.17 * H * W * 0.8 / (Math.PI * all))));
     const balls = [];
     counts.forEach((n, i) => { for (let k = 0; k < n; k++) balls.push({ color: colors[i], r: r * (0.88 + 0.24 * Math.random()) }); });
     balls.sort(() => Math.random() - 0.5);
@@ -108,8 +108,15 @@ export function pucks(canvas, motion, { counts, colors, obstacles, delay = 0 }) 
     }
     if (reduced) {
         hopped = true;
-        for (let i = 0; i < 900; i++) step(1 / 120);
-        return draw();
+        // Settled a slice at a time, so a full year doesn't freeze the page.
+        let left = 900;
+        const settle = () => {
+            const until = performance.now() + 12;
+            while (left && performance.now() < until) { step(1 / 120); left--; }
+            if (motion.ended) return;
+            if (left) requestAnimationFrame(settle); else draw();
+        };
+        return settle();
     }
     let last = performance.now();
     let rest = 0;

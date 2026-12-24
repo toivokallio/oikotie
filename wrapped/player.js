@@ -45,6 +45,7 @@ export function play(stage, stats, start = 0) {
     let current = null;
     let paused = false;
     let clock = null;
+    let stale = false;
     const segments = cards.map(() => el('b'));
     const button = (name, label, run) => {
         const node = el('button', '', icon(name));
@@ -64,6 +65,7 @@ export function play(stage, stats, start = 0) {
         toggle.replaceChildren(icon(paused ? 'play' : 'pause'));
         toggle.setAttribute('aria-label', paused ? 'Jatka' : 'Tauko');
         apply(paused);
+        if (!paused && stale) rebuild();
     }
     function apply(stop) {
         current?.motion.setPaused(stop);
@@ -73,6 +75,7 @@ export function play(stage, stats, start = 0) {
     function go(to, first = false) {
         if (to < 0) to = 0;
         if (to >= cards.length || (to === index && to !== 0)) return;
+        stale = false;
         if (paused) setPaused(false);
         const { card, combo, wipe, entrance, seed } = plan[to];
         const old = current;
@@ -120,7 +123,9 @@ export function play(stage, stats, start = 0) {
     const hide = () => { if (!paused) apply(document.hidden); };
     // Scenes are measured when built, so a new window size builds the card again.
     let timer;
-    const resize = () => { clearTimeout(timer); timer = setTimeout(() => { const at = index; index = -1; go(at, true); }, 200); };
+    // A paused card is left as it is and built again when it carries on.
+    const rebuild = () => { const at = index; index = -1; go(at, true); };
+    const resize = () => { clearTimeout(timer); timer = setTimeout(() => { if (paused) stale = true; else rebuild(); }, 200); };
     stage.addEventListener('click', click);
     addEventListener('keydown', key);
     addEventListener('resize', resize);

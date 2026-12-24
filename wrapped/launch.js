@@ -4,6 +4,8 @@ import { el, svg } from './motion.js';
 const $ = id => document.getElementById(id);
 const school = { schoolName: 'Otaniemen lukio', adfsDomain: 'sts.edu.espoo.fi', schoolSupported: true, novaRole: 'student', studeoLevel: 'secondary' };
 const popup = $('popup');
+// Once Wrapped has been opened, the "1" is gone for good and the box is small.
+let opened = false;
 
 function banner(page) {
     const link = page.createElement('link');
@@ -13,15 +15,23 @@ function banner(page) {
     const arrows = svg('svg', { viewBox: '0 0 156 60', 'aria-hidden': 'true' });
     ['#ffd84d', '#ff5436', '#fdc0db'].forEach((fill, i) => arrows.append(
         svg('path', { d: `M${6 + i * 46} 6V54L${50 + i * 46} 30Z`, fill, stroke: fill, 'stroke-width': 7, 'stroke-linejoin': 'round' })));
-    const title = el('b', '', 'Vuotesi 2027');
-    const button = el('button', 'wrapped-banner', title, el('span', '', 'Katso Wrapped'), arrows);
+    const title = el('b', '', opened ? 'Wrapped 2027' : 'Vuotesi 2027');
+    const button = el('button', `wrapped-banner${opened ? ' is-small' : ''}`, title, ...(opened ? [] : [el('span', '', 'Katso Wrapped')]), arrows);
     button.type = 'button';
+    if (opened) button.setAttribute('aria-label', 'Katso Wrapped 2027 uudelleen');
     button.addEventListener('click', openWrapped);
     page.querySelector('.bar').after(button);
 }
 
+// The preview address forbids framing its pages, so the page is fetched and
+// written into the frame instead.
+async function embed(frame, path) {
+    const html = await (await fetch(path)).text();
+    frame.srcdoc = html.replace('<head>', `<head><base href="${path}">`);
+}
+
 popup.addEventListener('load', () => {
-    if (!popup.getAttribute('src')) return;
+    if (!popup.contentDocument?.querySelector('.bar')) return;
     banner(popup.contentDocument);
     const fit = () => { popup.style.height = `${popup.contentDocument.body.offsetHeight + 2}px`; };
     new ResizeObserver(fit).observe(popup.contentDocument.body);
@@ -32,9 +42,9 @@ function showPopup(open) {
     popup.hidden = !open;
     $('icon').setAttribute('aria-expanded', String(open));
     if (open) {
-        const state = encodeURIComponent(JSON.stringify(school));
-        const local = encodeURIComponent(JSON.stringify({ signIns: { count: 216, last: {} } }));
-        popup.src = `/ui/popup.html?state=${state}&local=${local}`;
+        // The popup page reads this through dev/shim.js.
+        localStorage.setItem('oikotie-preview-storage', JSON.stringify({ sync: school, local: { signIns: { count: 216, last: {} } } }));
+        embed(popup, '/ui/popup.html');
     }
 }
 
@@ -49,9 +59,10 @@ function show(tab) {
 }
 
 function openWrapped() {
+    opened = true;
     $('badge').hidden = true;
     $('tabWrapped').hidden = false;
-    $('wrapped').src = '/wrapped/index.html?p=matti';
+    embed($('wrapped'), '/wrapped/index.html');
     show('wrapped');
 }
 
