@@ -44,7 +44,7 @@ These services log you out on their own schedule, so the same address might be a
 
 - **Time saved.** The popup counts the sign-ins Oikotie has handled and how much of your life you got back.
 - **Milestones.** After 100, 500 and 1,000 sign-ins, and every full thousand after that, a number appears on the icon. Open the popup and see what happens. (The picture above is a spoiler, sorry.)
-- **Oikotie Wrapped.** Coming on 1 December 2027, and every December after that: your year in sign-ins. It isn't in the extension yet, but since version 3.3 Oikotie has been counting for it.
+- **Oikotie Wrapped.** Your year in sign-ins, opening on 1 December 2027 and every December after that. It is already in the extension, counting quietly until then.
 
 All of it is worked out on your own device. Nobody else sees your numbers, us included.
 

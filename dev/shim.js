@@ -38,7 +38,7 @@
     const runtime = {
         lastError: null,
         getURL: (p) => new URL('/' + p.replace(/^\//, ''), document.baseURI).href,
-        getManifest: () => ({ version: '3.5', host_permissions: ['https://nova.otava.fi/*'], optional_host_permissions: ['https://*/adfs/ls/*'] }),
+        getManifest: () => ({ version: '3.6', host_permissions: ['https://nova.otava.fi/*'], optional_host_permissions: ['https://*/adfs/ls/*'] }),
         sendMessage(msg, cb) {
             if (msg?.action === 'getOverlayFont') {
                 fetch('/ui/fonts/schibsted-grotesk.woff2').then((r) => r.arrayBuffer()).then((buf) => {
