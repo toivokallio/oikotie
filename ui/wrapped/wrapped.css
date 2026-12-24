@@ -53,6 +53,9 @@ body { font: 500 16px/1.35 "Familjen Grotesk", sans-serif; }
 .time .unit { font-size: 0.42em; letter-spacing: -0.02em; }
 .clock { width: calc(var(--u) * 72); height: calc(var(--u) * 72); right: calc(var(--u) * 8); top: calc(var(--u) * 10); overflow: visible; }
 
+/* Beside the clock, never up against it. */
+@media (min-aspect-ratio: 1/1) { .head:has(~ .clock) { max-width: calc(100% - var(--u) * 86 - var(--side)); } }
+
 /* Race */
 .beam { top: -10%; height: 130%; width: calc(var(--u) * 46); transform-origin: 50% 0; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); mix-blend-mode: screen; opacity: 0.34; }
 .race { --row: calc(var(--u) * 14); --track: calc(var(--u) * 88); left: var(--side); right: var(--side); top: calc(var(--u) * 29); height: calc(var(--row) * 3); }
@@ -145,8 +148,8 @@ button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
     .flower { width: calc(var(--u) * 76); height: calc(var(--u) * 76); right: calc(var(--u) * 7); top: calc(var(--u) * 25); }
     .name-big { top: calc(var(--u) * 106); width: calc(var(--u) * 78); }
     .type .note { max-width: none; }
-    .poster { height: calc(var(--u) * 84); right: calc(var(--u) * 11.4); top: calc(var(--u) * 36); }
-    .last .head { max-width: none; }
-    .actions { top: calc(var(--u) * 125); }
+    .poster { height: calc(var(--u) * 84); right: calc(var(--u) * 11.4); top: calc(var(--u) * 39.5); }
+    .last .head { max-width: calc(100% - var(--side) * 2); }
+    .actions { top: calc(var(--u) * 128); }
     .last .note { max-width: none; bottom: calc(var(--u) * 5); font-size: max(14px, calc(var(--u) * 3.4)); }
 }
