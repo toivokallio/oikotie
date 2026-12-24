@@ -47,7 +47,7 @@ try {
     assert.deepEqual([await pressed.shown(), await keyed.shown()], [null, null]);
     console.log('PASS  a press or a key puts it away');
 
-    const patient = await open(100, 100 - 1, 9000);
+    const patient = await open(100, 0, 4000);
     const tip = () => patient.page.evaluate(() => document.querySelector('.milestone-hint')?.classList.contains('is-shown'));
     assert.equal(await tip(), false);
     await wait(3000);
@@ -56,7 +56,7 @@ try {
     await patient.page.keyboard.press('Enter');
     await wait(700);
     assert.deepEqual([await patient.shown(), await patient.page.evaluate(() => document.querySelector('main').inert)], [null, false]);
-    console.log('PASS  it waits to be pressed, and says so after 10 seconds');
+    console.log('PASS  it waits to be pressed, and says so after 5 seconds');
 
     // The line in the sign-in panel: for five sign-ins, until it is opened.
     for (const [count, seen, expected] of [[99, 0, false], [100, 0, true], [104, 0, true], [105, 0, false], [100, 100, false], [1001, 500, true]]) {
