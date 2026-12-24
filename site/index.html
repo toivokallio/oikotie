@@ -273,6 +273,8 @@
 
         @media (max-width: 420px) {
             .cta .btn { flex: 1 1 100%; }
+            /* On its own row: its icon lines up with the text above. */
+            .replay { margin-left: -12px; }
             /* Too small for the step names: the bars alone carry it. */
             .label { display: none; }
             .steps { margin-top: 8px; }
@@ -336,7 +338,7 @@
                 <a class="btn btn-primary" data-store="chrome" href="https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd" data-i18n="ctaChrome">Lisää Chromeen</a>
                 <a class="btn btn-secondary" data-store="firefox" href="https://addons.mozilla.org/firefox/addon/2983122/" data-i18n="ctaFirefox">Lisää Firefoxiin</a>
             </div>
-            <p class="cta-note" data-i18n="ctaNote">Toimii myös Edgessä. Ilmainen, eikä taas yhtä uutta tunnusta.</p>
+            <p class="cta-note" data-i18n="ctaNote">Toimii myös Edgessä. Täysin ilmainen.</p>
 
             <figure class="demo is-busy" id="demo" aria-labelledby="demoCaption">
                 <div class="window">
@@ -432,7 +434,7 @@
                 heroLede: 'Kampus, Nova and Studeo ask you the same things every time. Oikotie is a free add-on for your browser that answers and presses the buttons for you.',
                 ctaChrome: 'Add to Chrome',
                 ctaFirefox: 'Add to Firefox',
-                ctaNote: 'Works in Edge too. Free, and not yet another account.',
+                ctaNote: 'Works in Edge too. Completely free.',
                 panelTitle: 'Signing you in',
                 panelSchool: 'School',
                 demoCaption: 'Open Kampus and lean back. Oikotie presses the buttons, your browser fills in the password.',

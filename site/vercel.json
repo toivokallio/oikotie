@@ -1,11 +1,30 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
   "rewrites": [
     { "source": "/ongelma", "destination": "/tuki/index.html" },
     { "source": "/koulu", "destination": "/tuki/index.html" },
-    { "source": "/palaute", "destination": "/tuki/index.html" }
+    { "source": "/palaute", "destination": "/tuki/index.html" },
+    { "source": "/favicon.ico", "destination": "/assets/icon-32.png" }
   ],
   "redirects": [
-    { "source": "/support", "destination": "/tuki", "permanent": false }
+    { "source": "/support", "destination": "/tuki", "permanent": false },
+    { "source": "/tietosuoja", "destination": "/privacy", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
   ]
 }

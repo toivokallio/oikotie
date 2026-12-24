@@ -31,6 +31,7 @@ createServer(async (req, res) => {
         return res.end(await answer.text());
     }
     const redirect = redirects.find(r => r.source === pathname);
+    if (/.\/$/.test(pathname)) return res.writeHead(308, { location: pathname.slice(0, -1) }).end();
     if (redirect) return res.writeHead(307, { location: redirect.destination }).end();
     try {
         let file = normalize(join(root, decodeURIComponent(rewrites.find(r => r.source === pathname)?.destination || pathname)));
@@ -39,6 +40,6 @@ createServer(async (req, res) => {
         res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
         res.end(await readFile(file));
     } catch {
-        res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
+        res.writeHead(404, { 'content-type': TYPES['.html'] }).end(await readFile(join(root, '404.html')));
     }
 }).listen(port, '0.0.0.0', () => console.log(`oikotie.app preview on http://localhost:${port}/`));
