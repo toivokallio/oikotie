@@ -74,6 +74,13 @@ try {
     await siteAccess('ON_ALL_SITES');
     check('access given back: the mark goes away', await badge() === '', await badge());
 
+    for (const [count, milestoneSeen, text] of [[99, 0, ''], [100, 0, '100'], [100, 100, ''], [1200, 500, '1k'], [2000, 1000, '2k']]) {
+        await inWorker((v) => chrome.storage.local.set(v), { signIns: { count, last: {}, log: {} }, milestoneSeen });
+        await wait(300);
+        check(`icon at ${count} sign-ins, ${milestoneSeen} seen: "${text}"`, await badge() === text, await badge());
+    }
+    await inWorker(() => chrome.storage.local.remove(['signIns', 'milestoneSeen']));
+
     // A school whose own page Oikotie has not been let onto yet.
     await inWorker((s) => chrome.storage.sync.set(s), SCHOOL);
     popup = await openPopup();

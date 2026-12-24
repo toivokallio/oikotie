@@ -1,6 +1,7 @@
 // A short celebration in the popup after 100, 500, 1000 and then every 1000
 // sign-ins: a coloured card grows out of the tally, one dot per sign-in, the
-// number counts up, and the card shrinks back. Shown once each, on this device.
+// number counts up. It stays until pressed, then shrinks back. Shown once each,
+// on this device.
 (function () {
     'use strict';
 
@@ -11,13 +12,7 @@
         1000: ['#2236d4', '#ffd84d', '#ffffff']
     };
     const FILL_MS = 1500;
-    const STAY_MS = 5200;
-
-    // The biggest milestone reached so far, 0 when there is none.
-    function reached(count) {
-        if (count >= 1000) return Math.floor(count / 1000) * 1000;
-        return count >= 500 ? 500 : count >= 100 ? 100 : 0;
-    }
+    const HINT_MS = 10000;
 
     const node = (tag, className, text = '') => {
         const element = document.createElement(tag);
@@ -73,7 +68,7 @@
         };
     }
 
-    function play({ total, count, title, note, closeLabel, origin }) {
+    function play({ total, count, title, note, hint, origin }) {
         const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const look = LOOKS[Math.min(total, 1000)];
         const card = node('button', 'milestone');
@@ -85,9 +80,14 @@
         canvas.setAttribute('aria-hidden', 'true');
         const words = node('span', 'milestone-words');
         words.append(number, node('span', 'milestone-title', title), node('span', 'milestone-note', note));
-        card.setAttribute('aria-label', `${count(total)} ${title}. ${note}. ${closeLabel}`);
-        card.append(words, canvas);
+        card.setAttribute('aria-label', `${count(total)} ${title}. ${note}. ${hint}`);
+        const tip = node('span', 'milestone-hint', hint);
+        card.append(words, canvas, tip);
+        // Nothing under the card can be reached until it is gone.
+        const covered = [...document.body.children].filter((element) => !element.inert);
+        covered.forEach((element) => { element.inert = true; });
         document.body.append(card);
+        card.focus({ preventScroll: true });
         number.style.setProperty('--digits', String(total).length);
 
         const box = card.getBoundingClientRect();
@@ -103,6 +103,7 @@
             closing = true;
             timers.forEach(clearTimeout);
             document.removeEventListener('keydown', onKey, true);
+            covered.forEach((element) => { element.inert = false; });
             const away = card.animate(
                 still ? { opacity: [1, 0] } : { clipPath: [`circle(${far}px at ${at})`, `circle(0px at ${at})`] },
                 { duration: still ? 160 : 460, easing: 'cubic-bezier(.6, 0, .8, .3)', fill: 'forwards' });
@@ -112,12 +113,12 @@
             };
         };
         const onKey = (event) => {
-            if (event.key === 'Escape') event.preventDefault();
+            event.preventDefault();
             close();
         };
         card.addEventListener('click', close);
         document.addEventListener('keydown', onKey, true);
-        timers.push(setTimeout(close, STAY_MS));
+        timers.push(setTimeout(() => tip.classList.add('is-shown'), HINT_MS));
 
         if (still) {
             draw(1);
@@ -150,5 +151,5 @@
         requestAnimationFrame(frame);
     }
 
-    globalThis.OikotieMilestone = Object.freeze({ reached, play });
+    globalThis.OikotieMilestone = Object.freeze({ play });
 })();

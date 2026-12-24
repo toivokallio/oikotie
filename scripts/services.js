@@ -108,6 +108,13 @@
         return null;
     }
 
+    // The biggest milestone these sign-ins have reached: 100, 500, then every
+    // full thousand. 0 when there is none. background.js has its own copy.
+    function reachedMilestone(count) {
+        if (count >= 1000) return Math.floor(count / 1000) * 1000;
+        return count >= 500 ? 500 : count >= 100 ? 100 : 0;
+    }
+
     globalThis.OikotieServices = Object.freeze({
         MPASS_PROXY_HOST,
         SERVICES,
@@ -119,6 +126,7 @@
         DEFAULT_STUDEO_LEVEL,
         getServiceForHost,
         includesServiceHost,
-        getServiceIdFromValue
+        getServiceIdFromValue,
+        reachedMilestone
     });
 })();

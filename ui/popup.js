@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Each milestone once. It counts as seen only after it has been up for a
     // moment, so a popup closed at once shows it again next time.
     async function celebrate(count) {
-        const total = OikotieMilestone.reached(count);
+        const total = services.reachedMilestone(count);
         if (!total || el('readyState').hidden) return;
         try {
             const { milestoneSeen } = await extensionApi.storage.local.get({ milestoneSeen: 0 });
@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 count: formatCount,
                 title: t(lang, 'popupMilestoneTitle'),
                 note: el('tallyTime').textContent,
-                closeLabel: t(lang, 'commonClose'),
+                hint: t(lang, 'popupMilestoneHint'),
                 origin: el('tally')
             });
         }, 250);
