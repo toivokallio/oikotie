@@ -157,7 +157,19 @@ if (extensionApi.storage?.onChanged) {
 // How many sign-ins Oikotie has handled, for the popup. Kept on this device
 // only. The same service again within two minutes is another try at the same
 // sign-in, not a new one.
+//
+// The log holds the same sign-ins by local hour ('2027-01-12T08': { nova: 1 }),
+// for the yearly Wrapped, which is drawn on the device too. A little over a
+// year is kept.
 const SIGN_IN_RETRY_MS = 2 * 60 * 1000;
+const LOG_KEEP_MS = 400 * 24 * 60 * 60 * 1000;
+
+function hourKey(time) {
+    const d = new Date(time);
+    const two = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}`;
+}
+
 let lastCount = Promise.resolve();
 
 function countSignIn(serviceId) {
@@ -165,10 +177,17 @@ function countSignIn(serviceId) {
         const { signIns } = await extensionApi.storage.local.get({ signIns: { count: 0, last: {} } });
         const now = Date.now();
         const isRetry = now - (signIns.last[serviceId] || 0) < SIGN_IN_RETRY_MS;
+        const oldest = hourKey(now - LOG_KEEP_MS);
+        const log = Object.fromEntries(Object.entries(signIns.log || {}).filter(([hour]) => hour >= oldest));
+        if (!isRetry) {
+            const hour = hourKey(now);
+            log[hour] = { ...log[hour], [serviceId]: (log[hour]?.[serviceId] || 0) + 1 };
+        }
         await extensionApi.storage.local.set({
             signIns: {
                 count: signIns.count + (isRetry ? 0 : 1),
-                last: { ...signIns.last, [serviceId]: now }
+                last: { ...signIns.last, [serviceId]: now },
+                log
             }
         });
         return { counted: !isRetry };

@@ -5,12 +5,12 @@ import vm from 'node:vm';
 
 const local = {};
 let onMessage;
-let now = 1_000_000_000;
+let now = new Date(2027, 0, 12, 8, 5).getTime();
 const event = { addListener() {} };
 const tick = () => new Promise((resolve) => setTimeout(resolve, 1));
 vm.runInNewContext(await readFile(new URL('../background.js', import.meta.url), 'utf8'), {
     console, setTimeout,
-    Date: { now: () => now },
+    Date: class extends Date { static now() { return now; } },
     chrome: {
         storage: {
             local: {
@@ -33,5 +33,12 @@ assert.equal(local.signIns.count, 1, 'a retry within two minutes is the same sig
 now += 3 * 60_000;
 await Promise.all([count('nova'), count('kampus'), count('studeo')]);
 assert.equal(local.signIns.count, 4, 'three tabs at once all count');
-assert.deepEqual(Object.keys(local.signIns).sort(), ['count', 'last']);
+assert.deepEqual(local.signIns.log, { '2027-01-12T08': { nova: 2, kampus: 1, studeo: 1 } });
+now = new Date(2027, 10, 30, 23, 59).getTime();
+await count('nova');
+assert.equal(Object.keys(local.signIns.log).length, 2, 'the whole year is there for Wrapped');
+now = new Date(2028, 2, 1, 9).getTime();
+await count('nova');
+assert.deepEqual(Object.keys(local.signIns.log), ['2027-11-30T23', '2028-03-01T09'], 'old hours are dropped');
+assert.equal(local.signIns.count, 6, 'the total is kept');
 console.log('sign-in count: all passed');

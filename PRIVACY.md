@@ -8,7 +8,7 @@ Oikotie is a browser extension that automates the repetitive steps of signing in
 
 The settings you choose: your school, its login address, your role and school level, your interface language, and what is switched on. They are kept in your browser's extension storage. If you have browser sync enabled, your browser may sync them between your own devices; Oikotie itself does not.
 
-While a sign-in is under way, Oikotie also keeps a temporary note on your own device of which sign-in it is and how far it has got, so it can continue from one page to the next. It also counts the sign-ins it has handled, so it can show you how much time you have saved. The count stays on your device.
+While a sign-in is under way, Oikotie also keeps a temporary note on your own device of which sign-in it is and how far it has got, so it can continue from one page to the next. It also keeps a log of the sign-ins it has handled: the service, the date and the hour, for about a year, and a total. It uses this to show you how much time you have saved. The log stays on your device and is never sent anywhere.
 
 ## What is not stored
 

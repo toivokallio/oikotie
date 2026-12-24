@@ -87,7 +87,7 @@ These are required and are the most common reason for review rejection. Answer e
 
 | Permission | Justification |
 |---|---|
-| `storage` | Saves the user's settings: chosen school, its login address, role, school level, interface language and on/off toggles. During a sign-in it also keeps a temporary local note of which step the sign-in has reached, and it keeps a local count of the sign-ins it has handled, shown to the user. Usernames and passwords are never stored. |
+| `storage` | Saves the user's settings: chosen school, its login address, role, school level, interface language and on/off toggles. During a sign-in it also keeps a temporary local note of which step the sign-in has reached, and it keeps a local log of the sign-ins it has handled (service, date and hour, about a year), used only to show the user their time saved. Usernames and passwords are never stored. |
 | `scripting` | Registers the login-page content script for the one school login domain the user selects in settings. Done at runtime so the extension only ever gets access to that single domain, never to every school's. |
 | Host: `kirjautuminen.sanomapro.fi`, `sanomapro.fi`, `www.sanomapro.fi` | Kampus login and landing pages, where the extension clicks the MPASSid button and redirects the landing page to Kampus. |
 | Host: `nova.otava.fi` | Nova landing and login pages, where the extension picks the user's role and clicks the MPASSid button. |
