@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Virstanpylväät</title>
+    <style>
+        @font-face { font-family: "Oikotie Grotesk"; src: url("/ui/fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; }
+        body { margin: 0; min-height: 100dvh; padding: 24px 16px; box-sizing: border-box; background: #dfe2e0; color: #141a18; font: 16px/1.4 "Oikotie Grotesk", sans-serif; text-align: center; }
+        nav { display: flex; justify-content: center; gap: 8px; margin: 16px 0 24px; }
+        button { min-width: 72px; height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #fff; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+        button[aria-pressed="true"] { background: #141a18; color: #fff; }
+        iframe { width: 320px; height: 520px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 8px 32px rgba(15, 46, 39, .22); }
+    </style>
+</head>
+<body>
+    <p style="margin:0">Valitse, montako kirjautumista on täynnä.</p>
+    <nav><button type="button">100</button><button type="button">500</button><button type="button">1000</button></nav>
+    <iframe title="Oikotien ikkuna"></iframe>
+    <script>
+        // The preview address forbids framing, so the popup is written into the frame.
+        const frame = document.querySelector('iframe');
+        const buttons = [...document.querySelectorAll('button')];
+        async function show(count) {
+            buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === String(count))));
+            localStorage.setItem('oikotie-preview-storage', JSON.stringify({
+                sync: { schoolName: 'Otaniemen lukio', adfsDomain: 'sts.edu.espoo.fi', schoolSupported: true },
+                local: { signIns: { count, last: {} } }
+            }));
+            frame.srcdoc = (await (await fetch('/ui/popup.html')).text()).replace('<head>', '<head><base href="/ui/popup.html">');
+        }
+        frame.addEventListener('load', () => {
+            const body = frame.contentDocument?.body;
+            if (body?.offsetHeight) new ResizeObserver(() => { frame.style.height = `${body.offsetHeight}px`; }).observe(body);
+        });
+        buttons.forEach((b) => b.addEventListener('click', () => show(Number(b.textContent))));
+        show(100);
+    </script>
+</body>
+</html>

@@ -103,7 +103,39 @@ document.addEventListener('DOMContentLoaded', async () => {
             : `${hours}h ${minutes % 60}min`;
         el('tallyTime').textContent = t(lang, 'popupTallyTime').replace('{time}', time);
         el('tallyNote').textContent = t(lang, count === 1 ? 'popupTallyOne' : 'popupTallyMany')
-            .replace('{count}', count.toLocaleString(lang === 'en' ? 'en' : 'fi'));
+            .replace('{count}', formatCount(count));
+        celebrate(count);
+    }
+
+    function formatCount(count) {
+        return count.toLocaleString(lang === 'en' ? 'en' : 'fi');
+    }
+
+    // Each milestone once. It counts as seen only after it has been up for a
+    // moment, so a popup closed at once shows it again next time.
+    async function celebrate(count) {
+        const total = OikotieMilestone.reached(count);
+        if (!total || el('readyState').hidden) return;
+        try {
+            const { milestoneSeen } = await extensionApi.storage.local.get({ milestoneSeen: 0 });
+            if (milestoneSeen >= total) return;
+        } catch (error) {
+            return;
+        }
+        await document.fonts.load('80px "Dela Gothic One"').catch(() => {});
+        setTimeout(() => {
+            OikotieMilestone.play({
+                total,
+                count: formatCount,
+                title: t(lang, 'popupMilestoneTitle'),
+                note: el('tallyTime').textContent,
+                closeLabel: t(lang, 'commonClose'),
+                origin: el('tally')
+            });
+        }, 250);
+        setTimeout(() => {
+            extensionApi.storage.local.set({ milestoneSeen: total }).catch(() => {});
+        }, 1500);
     }
 
     // The explanation shows while the pointer or keyboard focus is on the

@@ -1,6 +1,7 @@
 /* Popup. Tokens, fonts and the switch come from brand.css. */
 
 .popup {
+    position: relative;
     /* No limit tied to the window: Chrome sizes the window from this, starting
        tiny, so a max-width of 100vw kept the popup at a third of its width. */
     width: 320px;
@@ -296,4 +297,59 @@
     color: var(--text);
     font-size: 14px;
     font-weight: 500;
+}
+
+/* The milestone card (ui/milestone.js) covers the popup for a few seconds. */
+@font-face {
+    font-family: "Dela Gothic One";
+    src: url("fonts/dela-gothic-one.woff2") format("woff2");
+    font-display: block;
+}
+
+.milestone {
+    position: absolute;
+    z-index: 10;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    padding: 20px 20px 20px;
+    border: 0;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.milestone-words {
+    display: flex;
+    flex-direction: column;
+}
+
+.milestone-number {
+    align-self: flex-start;
+    font: 400 calc(300px / var(--digits)) / 1 "Dela Gothic One", var(--font);
+    max-height: 1.1em;
+    transform-origin: 0 80%;
+    white-space: nowrap;
+}
+
+.milestone-title {
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.milestone-note {
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.milestone-dots {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
 }
