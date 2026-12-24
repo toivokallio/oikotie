@@ -1,0 +1,162 @@
+@font-face { font-family: "Dela Gothic One"; src: url("fonts/dela-gothic-one.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Familjen Grotesk"; src: url("fonts/familjen-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+
+/* One unit for everything, so a card keeps its composition on every screen. */
+:root {
+    --bar: 44px;
+    --stage-h: calc(100dvh - var(--bar));
+    --u: min(100vw / 160, var(--stage-h) / 90);
+    --side: calc(var(--u) * 9);
+    --bg: #2236d4;
+    --ink: #fff;
+}
+@media (max-aspect-ratio: 1/1) {
+    :root { --u: min(100vw / 90, var(--stage-h) / 160); --side: calc(var(--u) * 6); }
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #1c1311; overflow: hidden; }
+body { font: 500 16px/1.35 "Familjen Grotesk", sans-serif; }
+
+#stage { position: relative; height: var(--stage-h); overflow: hidden; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.card, .sheet { position: absolute; inset: 0; background: var(--bg); }
+.card { color: var(--ink); overflow: hidden; }
+.card > * { position: absolute; }
+
+.head { left: var(--side); top: calc(var(--u) * 10); max-width: calc(100% - var(--side) * 2); font: 400 calc(var(--u) * 7.6)/1.08 "Dela Gothic One", sans-serif; letter-spacing: -0.02em; }
+.note { left: var(--side); right: var(--side); bottom: calc(var(--u) * 6.5); max-width: 34em; font-size: max(16px, calc(var(--u) * 3)); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.word { display: inline-block; white-space: nowrap; perspective: 6em; }
+.masked { overflow: hidden; padding: 0.06em 0.1em 0.26em; margin: -0.06em -0.1em -0.26em; }
+.letter { display: inline-block; transform-origin: 0 80%; }
+
+.roll { display: inline-flex; line-height: 1; }
+.column { position: relative; display: inline-block; height: 1em; overflow: clip; overflow-clip-margin: 0; }
+.ghost { visibility: hidden; }
+.strip { position: absolute; left: 50%; top: 0; width: 0; will-change: transform; }
+.strip span { display: flex; justify-content: center; width: 0; height: 1em; line-height: 1; }
+
+/* Intro */
+.arrows { left: var(--side); bottom: calc(var(--u) * 14.5); height: calc(var(--u) * 37); overflow: visible; }
+.arrows path { transform-box: fill-box; transform-origin: 0 50%; }
+
+/* Count */
+.pile { inset: 0; width: 100%; height: 100%; }
+.big { left: var(--side); top: calc(var(--u) * 33); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(var(--u) * 3); font: 400 calc(var(--u) * 32)/1 "Dela Gothic One", sans-serif; letter-spacing: -0.02em; }
+.big .unit { font-size: calc(var(--u) * 8); letter-spacing: -0.02em; }
+/* A headline with its line of text right under it, however many rows it takes. */
+.top { left: var(--side); right: var(--side); top: calc(var(--u) * 10); display: grid; gap: calc(var(--u) * 2.2); }
+.top .head { max-width: none; }
+
+/* Time */
+.time { left: var(--side); top: calc(var(--u) * 28); font: 400 calc(var(--u) * 22)/1 "Dela Gothic One", sans-serif; letter-spacing: -0.02em; display: flex; flex-direction: column; gap: calc(var(--u) * 1); }
+.time > div { display: flex; align-items: baseline; gap: calc(var(--u) * 2.5); }
+.time .unit { font-size: 0.42em; letter-spacing: -0.02em; }
+.clock { width: calc(var(--u) * 72); height: calc(var(--u) * 72); right: calc(var(--u) * 8); top: calc(var(--u) * 10); overflow: visible; }
+
+/* Race */
+.beam { top: -10%; height: 130%; width: calc(var(--u) * 46); transform-origin: 50% 0; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); mix-blend-mode: screen; opacity: 0.34; }
+.race { --row: calc(var(--u) * 14); --track: calc(var(--u) * 88); left: var(--side); right: var(--side); top: calc(var(--u) * 29); height: calc(var(--row) * 3); }
+.lane { position: absolute; inset: 0 0 auto; height: calc(var(--u) * 11); display: flex; align-items: center; font: 400 calc(var(--u) * 5)/1 "Dela Gothic One", sans-serif; }
+.lane .name { width: calc(var(--u) * 33); flex: none; }
+.track { position: relative; width: var(--track); height: 100%; overflow: hidden; flex: none; border-radius: 0 calc(var(--u) * 5.5) calc(var(--u) * 5.5) 0; }
+.track i { position: absolute; inset: 0; border-radius: inherit; }
+.lane .count { position: absolute; left: calc(var(--u) * 35); }
+.month { right: var(--side); bottom: calc(var(--u) * 6); font: 400 calc(var(--u) * 6.4)/1.1 "Dela Gothic One", sans-serif; }
+
+/* Year */
+.chart { left: var(--side); right: var(--side); bottom: calc(var(--u) * 20); height: calc(var(--u) * 40); display: flex; align-items: flex-end; gap: calc(var(--u) * 0.5); }
+.chart i { flex: 1; transform-origin: 50% 100%; min-height: calc(var(--u) * 0.5); background: var(--ink); }
+.months { left: var(--side); right: var(--side); bottom: calc(var(--u) * 14.5); font-weight: 600; font-size: max(12px, calc(var(--u) * 2.5)); height: 1.4em; }
+.months span { position: absolute; }
+.flag { bottom: calc(var(--u) * 62); padding: 0.3em 0.75em 0.4em; background: var(--ink); color: var(--bg); font: 400 calc(var(--u) * 3.4)/1.2 "Dela Gothic One", sans-serif; border-radius: 999px 999px 999px 0; white-space: nowrap; transform-origin: 0 100%; }
+.flag.left { border-radius: 999px 999px 0 999px; transform-origin: 100% 100%; }
+.gap { bottom: calc(var(--u) * 22.5); font-weight: 600; font-size: max(13px, calc(var(--u) * 2.5)); transform: translateX(-50%); white-space: nowrap; }
+
+/* Sky */
+.wheel { --r: calc(var(--u) * 47); left: 50%; bottom: calc(var(--u) * 4); width: 0; height: 0; }
+.wheel svg { position: absolute; width: calc(var(--u) * 24); height: calc(var(--u) * 24); left: calc(var(--u) * -12); top: calc(var(--u) * -12); overflow: visible; }
+.sun { transform: translateY(calc(var(--r) * -1)); }
+.moon { transform: translateY(var(--r)) rotate(180deg); }
+.star { width: calc(var(--u) * 0.9); height: calc(var(--u) * 0.9); border-radius: 50%; background: #f4f8ff; }
+.hours { left: var(--side); right: var(--side); bottom: calc(var(--u) * 10); height: calc(var(--u) * 27); display: flex; align-items: flex-end; gap: calc(var(--u) * 0.8); }
+.hours i { flex: 1; background: currentColor; transform-origin: 50% 100%; min-height: calc(var(--u) * 0.6); }
+.ticks { left: var(--side); right: var(--side); bottom: calc(var(--u) * 5); height: 1.4em; font-weight: 600; font-size: max(12px, calc(var(--u) * 2.4)); }
+.ticks span { position: absolute; transform: translateX(-50%); }
+
+/* Type */
+.emblem { overflow: visible; }
+.flower { width: calc(var(--u) * 76); height: calc(var(--u) * 76); right: calc(var(--u) * 5); top: calc(var(--u) * 9); }
+.petal, .petals, .heart { transform-origin: 0 0; }
+.dot { transform-box: fill-box; transform-origin: center; }
+.small { font-size: max(18px, calc(var(--u) * 3.6)); font-weight: 600; left: var(--side); top: calc(var(--u) * 11); }
+.name-big { left: var(--side); top: calc(var(--u) * 27); width: calc(var(--u) * 72); font: 400 calc(var(--u) * 10.5)/1.08 "Dela Gothic One", sans-serif; letter-spacing: -0.02em; }
+.type .note { max-width: calc(var(--u) * 68); }
+
+/* Last card */
+.poster { height: calc(var(--u) * 72); aspect-ratio: 4 / 5; right: calc(var(--u) * 14); top: calc(var(--u) * 10); perspective: calc(var(--u) * 160); }
+.poster canvas { display: block; width: 100%; height: 100%; border-radius: calc(var(--u) * 1.6); }
+.last .head { max-width: calc(var(--u) * 72); }
+.last .note { max-width: calc(var(--u) * 62); }
+.actions { left: var(--side); top: calc(var(--u) * 33); display: flex; flex-wrap: wrap; gap: 12px; }
+.actions button { font: 600 max(16px, calc(var(--u) * 2.5))/1 "Familjen Grotesk", sans-serif; padding: 0.95em 1.4em; border-radius: 999px; border: 2px solid var(--ink); background: none; color: var(--ink); cursor: pointer; }
+.actions .main { background: var(--ink); color: var(--bg); }
+.actions button:hover { transform: translateY(-2px); }
+.actions button:active { transform: scale(.97); }
+.bit { left: 0; top: 0; pointer-events: none; }
+
+/* Player */
+.player { position: absolute; z-index: 9; top: calc(var(--u) * 2.5); left: var(--side); right: var(--side); display: flex; align-items: center; gap: 12px; color: var(--ink); transition: color .4s; }
+.segments { flex: 1; display: flex; gap: 6px; }
+.segments i { flex: 1; height: 4px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, currentColor 28%, transparent); }
+.segments b { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }
+.player button { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.player button:disabled { opacity: .3; cursor: default; }
+.player button:hover:enabled { background: color-mix(in srgb, currentColor 16%, transparent); }
+.player svg { width: 18px; height: 18px; fill: currentColor; }
+button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* Only in the example: whose made-up year is on screen. */
+#people { height: var(--bar); display: flex; align-items: center; justify-content: safe center; overflow-x: auto; gap: 4px; background: #1c1311; color: #fff; font-size: 14px; }
+#people span { opacity: .7; margin-right: 8px; }
+#people button { flex: none; font: 600 14px/1 "Familjen Grotesk", sans-serif; color: #fff; background: none; border: 0; border-radius: 999px; padding: 9px 14px; min-height: 32px; cursor: pointer; }
+#people button:hover { background: #ffffff1f; }
+#people [aria-pressed=true] { background: #ffd84d; color: #1c1311; }
+
+@media (pointer: coarse) {
+    :root { --bar: 52px; }
+    .player { gap: 4px; top: 6px; }
+    .player button { width: 44px; height: 44px; }
+    #people button { min-height: 44px; }
+}
+
+@media (max-aspect-ratio: 1/1) {
+    .head { top: calc(var(--u) * 14); font-size: calc(var(--u) * 9); }
+    .note { bottom: calc(var(--u) * 10); font-size: max(17px, calc(var(--u) * 4.4)); }
+    .arrows { height: calc(var(--u) * 50); bottom: calc(var(--u) * 45); }
+    .big { top: calc(var(--u) * 58); font-size: calc(var(--u) * 27); }
+    .big .unit { font-size: calc(var(--u) * 9); }
+    .top { top: calc(var(--u) * 14); gap: calc(var(--u) * 3); }
+    .time { top: calc(var(--u) * 28); font-size: calc(var(--u) * 21); }
+    .clock { width: calc(var(--u) * 70); height: calc(var(--u) * 70); right: calc(var(--u) * 10); top: auto; bottom: calc(var(--u) * 27); }
+    .race { --row: calc(var(--u) * 27); --track: calc(var(--u) * 60); top: calc(var(--u) * 52); }
+    .lane { height: calc(var(--u) * 12); font-size: calc(var(--u) * 5.4); }
+    .lane .name { position: absolute; left: 0; top: calc(var(--u) * -6.5); width: auto; }
+    .lane .count { left: calc(var(--u) * 2); }
+    .month { bottom: calc(var(--u) * 26); right: auto; left: var(--side); }
+    .chart { bottom: calc(var(--u) * 38); height: calc(var(--u) * 62); gap: calc(var(--u) * 0.35); }
+    .months { bottom: calc(var(--u) * 31); font-size: max(12px, calc(var(--u) * 3)); }
+    .flag { bottom: calc(var(--u) * 102); font-size: calc(var(--u) * 4.4); }
+    .gap { bottom: calc(var(--u) * 40.5); }
+    .wheel { --r: calc(var(--u) * 37); bottom: calc(var(--u) * 50); }
+    .hours { bottom: calc(var(--u) * 15); height: calc(var(--u) * 40); gap: calc(var(--u) * 0.6); }
+    .ticks { bottom: calc(var(--u) * 8); }
+    .small { top: calc(var(--u) * 15); }
+    .flower { width: calc(var(--u) * 76); height: calc(var(--u) * 76); right: calc(var(--u) * 7); top: calc(var(--u) * 25); }
+    .name-big { top: calc(var(--u) * 106); width: calc(var(--u) * 78); }
+    .type .note { max-width: none; }
+    .poster { height: calc(var(--u) * 84); right: calc(var(--u) * 11.4); top: calc(var(--u) * 36); }
+    .last .head { max-width: none; }
+    .actions { top: calc(var(--u) * 125); }
+    .last .note { max-width: none; bottom: calc(var(--u) * 5); font-size: max(14px, calc(var(--u) * 3.4)); }
+    #people span { display: none; }
+}

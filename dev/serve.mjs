@@ -19,12 +19,12 @@ createServer(async (req, res) => {
         if (path.startsWith('/site')) path = path.replace(/\/$/, '/index.html');
         const file = normalize(join(root, path));
         if (!file.startsWith(root) || /\/\.(git|scratch)|node_modules/.test(file)) throw Object.assign(new Error('nope'), { code: 'ENOENT' });
-        const info = await stat(file);
-        let body = await readFile(info.isDirectory() ? join(file, 'index.html') : file);
+        const found = (await stat(file)).isDirectory() ? join(file, 'index.html') : file;
+        let body = await readFile(found);
         if (path.startsWith('/ui/') && path.endsWith('.html')) {
             body = Buffer.from(String(body).replace('<head>', '<head>\n    <script src="/dev/shim.js"></script>'));
         }
-        res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+        res.writeHead(200, { 'content-type': TYPES[extname(found)] || 'application/octet-stream', 'cache-control': 'no-store' });
         res.end(body);
     } catch (e) {
         res.writeHead(e.code === 'ENOENT' ? 404 : 500, { 'content-type': 'text/plain' });
