@@ -65,7 +65,7 @@ Oikotie never stores or sends your password, contains no analytics and makes no 
 - **A log of handled sign-ins:** the service, date and hour, for about a year, and a total. This is what the time saved, the milestones and Wrapped are made from. It stays on that device.
 - **A temporary note** of how far a sign-in has got, so it can continue from one page to the next.
 
-It asks for access to the login pages of the supported services, plus the one school login address you pick during setup. The full policy is in [PRIVACY.md](PRIVACY.md).
+It asks for access to the login pages of the supported services, plus the one school login address you pick during setup. The full policy is in [PRIVACY.md](PRIVACY.md), and in Finnish in [PRIVACY.fi.md](PRIVACY.fi.md).
 
 ## Help and feedback
 
@@ -82,7 +82,7 @@ npm run build:icons   # PNG icons from ui/icons/*.svg
 npm run build:store   # store screenshots, promo tile and marquee -> dist/store/{fi,en}/
 npm run build:tiles   # real login-page captures for the promo collage -> dist/store/tiles/
 npm test           # see below
-npm run build:privacy # the website's privacy page, from PRIVACY.md
+npm run build:privacy # the website's privacy page, from PRIVACY.md and PRIVACY.fi.md
 npm run preview    # every UI surface in a plain tab, extension APIs stubbed -> http://localhost:3123/
 npm run preview:site  # the website
 npm run shots      # screenshots of every state, light and dark -> .scratch/shots/ (needs CHROME_PATH)

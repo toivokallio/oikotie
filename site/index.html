@@ -123,7 +123,7 @@
         .hero { padding-top: 72px; padding-bottom: 56px; }
 
         h1 {
-            max-width: 13ch;
+            max-width: 8.125em; /* not ch: that depends on the font, and the headline would jump when it loads */
             font-size: clamp(40px, 6.2vw, 64px);
             font-weight: 600;
             line-height: 1.04;
@@ -140,6 +140,8 @@
             padding: 0 20px; border-radius: 10px; font-size: 16px; font-weight: 600; text-decoration: none;
             transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
         }
+        .btn[hidden] { display: none; }
+        button.btn { border: 0; font-family: inherit; cursor: pointer; }
         .btn-primary { background: var(--action); color: var(--action-text); }
         .btn-primary:hover { background: var(--action-hover); }
         .btn-secondary { border: 1px solid var(--line); color: var(--text); }
@@ -231,7 +233,7 @@
 
         .block { padding-top: 96px; }
 
-        h2 { max-width: 20ch; font-size: clamp(28px, 3.6vw, 36px); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+        h2 { max-width: 12.5em; font-size: clamp(28px, 3.6vw, 36px); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
 
         .section-lede { max-width: 36em; margin-top: 14px; color: var(--muted); }
 
@@ -337,8 +339,10 @@
             <div class="cta">
                 <a class="btn btn-primary" data-store="chrome" href="https://chromewebstore.google.com/detail/jnlidjmljocgjaapbnmfjbkcmghmogkd" data-i18n="ctaChrome">Lisää Chromeen</a>
                 <a class="btn btn-secondary" data-store="firefox" href="https://addons.mozilla.org/firefox/addon/2983122/" data-i18n="ctaFirefox">Lisää Firefoxiin</a>
+                <button type="button" class="btn btn-primary" id="share" data-i18n="ctaShare" hidden>Lähetä linkki koneellesi</button>
             </div>
-            <p class="cta-note" data-i18n="ctaNote">Toimii myös Edgessä. Täysin ilmainen.</p>
+            <p class="cta-note" id="ctaNote" data-i18n="ctaNote">Toimii myös Edgessä. Täysin ilmainen.</p>
+            <p class="cta-note" id="phoneNote" data-i18n="phoneNote" hidden>Oikotie toimii tietokoneella: Chromessa, Edgessä ja Firefoxissa. Täysin ilmainen.</p>
 
             <figure class="demo is-busy" id="demo" aria-labelledby="demoCaption">
                 <div class="window">
@@ -435,6 +439,8 @@
                 ctaChrome: 'Add to Chrome',
                 ctaFirefox: 'Add to Firefox',
                 ctaNote: 'Works in Edge too. Completely free.',
+                ctaShare: 'Send the link to your computer',
+                phoneNote: 'Oikotie works on a computer, in Chrome, Edge and Firefox. Completely free.',
                 panelTitle: 'Signing you in',
                 panelSchool: 'School',
                 demoCaption: 'Open Kampus and lean back. Oikotie presses the buttons, your browser fills in the password.',
@@ -488,6 +494,21 @@
                     try { localStorage.setItem('oikotie-lang', b.dataset.lang); } catch (e) {}
                 });
             });
+            // Phones can't install it: offer the link to take along instead.
+            var phone = /android|iphone|ipad|mobile/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+            if (phone) {
+                document.getElementById('ctaNote').hidden = true;
+                document.getElementById('phoneNote').hidden = false;
+                if (navigator.share) {
+                    document.querySelectorAll('[data-store]').forEach(function (a) { a.hidden = true; });
+                    var share = document.getElementById('share');
+                    share.hidden = false;
+                    share.addEventListener('click', function () {
+                        // No text: some apps then drop the link itself.
+                        navigator.share({ url: 'https://oikotie.app/' }).catch(function () {});
+                    });
+                }
+            }
             // Lead with the store for the browser in hand.
             if (/firefox/i.test(navigator.userAgent)) {
                 document.querySelectorAll('.cta').forEach(function (row) {

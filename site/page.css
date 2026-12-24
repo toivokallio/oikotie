@@ -133,7 +133,8 @@ footer a:hover { color: var(--text); text-decoration: underline; }
     .chips span, .btn { padding-left: 12px; padding-right: 12px; }
 }
 
-/* The privacy policy (scripts/build-privacy.mjs). */
+/* The privacy policy (scripts/build-privacy.mjs), in the language of <html lang>. */
+html[lang="en"] [data-in="fi"], html[lang="fi"] [data-in="en"] { display: none; }
 .prose p { margin-top: 14px; overflow-wrap: anywhere; }
 .prose h2 { margin-top: 40px; font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
 .prose h2 + p { margin-top: 8px; }
