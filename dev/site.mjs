@@ -12,10 +12,7 @@ const root = resolve(fileURLToPath(new URL('../site', import.meta.url)));
 const portArg = process.argv.indexOf('--port');
 const port = Number(portArg > -1 ? process.argv[portArg + 1] : 3124);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml' };
-const config = JSON.parse(await readFile(join(root, 'vercel.json')));
-const { rewrites } = config;
-// The real forms, even while the live site sends them to Google Forms (docs/forms-go-live.md).
-const redirects = config.redirects.filter(r => !r.destination.startsWith('https://forms.gle/'));
+const { redirects, rewrites } = JSON.parse(await readFile(join(root, 'vercel.json')));
 
 async function pretendMail(_url, { body }) {
     const mail = JSON.parse(body);

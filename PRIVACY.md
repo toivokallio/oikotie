@@ -26,10 +26,18 @@ Oikotie asks for access to the login pages of Kampus, Nova, Studeo and the MPASS
 
 The extension shares no data with anyone. Oikotie is not affiliated with Sanoma Pro, Otava, Studeo, MPASSid or any school or municipality.
 
+## The forms on oikotie.app
+
+The support pages on the website are separate from the extension, and nothing is sent until you press Send. What you write, and your email address if you give one, is emailed to the maker of Oikotie so that the problem can be fixed, the school added or your question answered (legitimate interest). The form also uses your IP address for a short while to stop spam.
+
+The website runs on Vercel and the email is sent with Resend; both process the message in the United States, and Resend keeps a copy for 30 days. The emails are deleted within 12 months. There is no other copy and no tracking.
+
+Please don't write passwords or other people's details in the forms. You can ask to see, correct or delete what you sent, or object to its use, at support@oikotie.app. You can also complain to the Finnish Data Protection Ombudsman (tietosuoja.fi).
+
 ## Source
 
 The complete source code is public at https://github.com/toivokallio/oikotie, so all of the above can be verified.
 
 ## Contact
 
-Questions or concerns: https://github.com/toivokallio/oikotie/issues
+Questions or concerns: support@oikotie.app or https://github.com/toivokallio/oikotie/issues
