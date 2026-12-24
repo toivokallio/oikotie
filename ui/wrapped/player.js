@@ -2,6 +2,7 @@
 import { COMBOS, ORDERS, deck } from './cards.js';
 import { Motion, el, reduced, svg } from './motion.js';
 import { random } from './stats.js';
+import { TEXTS } from './text.js';
 
 const ease = t => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 const sample = draw => Array.from({ length: 25 }, (_, i) => ({ clipPath: draw(i / 24) }));
@@ -28,7 +29,8 @@ const WIPES = {
 const ICONS = { back: 'M15 4L7 12L15 20Z', pause: 'M6 5h4v14H6zM14 5h4v14h-4z', play: 'M7 4L20 12L7 20Z', next: 'M9 4L17 12L9 20Z' };
 const icon = name => svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svg('path', { d: ICONS[name] }));
 
-export function play(stage, stats, start = 0) {
+export function play(stage, stats, { lang = 'fi', start = 0 } = {}) {
+    const t = TEXTS[lang];
     const rand = random(stats.seed);
     const cards = deck(stats, rand);
     const order = ORDERS[Math.floor(rand() * ORDERS.length)];
@@ -54,16 +56,16 @@ export function play(stage, stats, start = 0) {
         node.onclick = e => { e.stopPropagation(); run(); };
         return node;
     };
-    const toggle = button('pause', 'Tauko', () => setPaused(!paused));
-    const back = button('back', 'Edellinen', () => go(index - 1));
-    const next = button('next', 'Seuraava', () => go(index + 1));
+    const toggle = button('pause', t.play.pause, () => setPaused(!paused));
+    const back = button('back', t.play.back, () => go(index - 1));
+    const next = button('next', t.play.next, () => go(index + 1));
     const controls = el('div', 'player', el('div', 'segments', ...segments.map(b => el('i', '', b))), back, toggle, next);
     stage.replaceChildren(controls);
 
     function setPaused(value) {
         paused = value;
         toggle.replaceChildren(icon(paused ? 'play' : 'pause'));
-        toggle.setAttribute('aria-label', paused ? 'Jatka' : 'Tauko');
+        toggle.setAttribute('aria-label', paused ? t.play.resume : t.play.pause);
         apply(paused);
         if (!paused && stale) rebuild();
     }
@@ -90,7 +92,7 @@ export function play(stage, stats, start = 0) {
         back.disabled = to === 0;
         next.disabled = toggle.disabled = to === cards.length - 1;
         current = { root, motion };
-        card.build(root, motion, { stats, combo, entrance, rand: mine, restart: () => go(0) });
+        card.build(root, motion, { stats, t, combo, entrance, rand: mine, restart: () => go(0) });
         if (!first && !reduced) {
             const frames = WIPES[wipe](mine);
             [...sheets, root].forEach((layer, i) => {

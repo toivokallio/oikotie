@@ -70,6 +70,23 @@ states (preview them in the gallery):
   school's Sign in button gets at most two tries, and none at all once the
   school shows an error, so a rejected password is never retried.
 
+## Wrapped
+
+Every December Oikotie shows the year's sign-ins as eight cards
+([ui/wrapped/](../ui/wrapped/)). It has its own loud look (blue, red, yellow,
+pink; Dela Gothic One and Familjen Grotesk), used nowhere else except its box
+in the popup.
+
+- Everything is worked out on the device from the sign-in log. No server, no
+  yearly work: the device's clock turns it on on 1 December and off on 1 January.
+- It needs five sign-ins between January and November. Below that, nothing shows.
+- Until it is opened the icon carries a "1", the popup a big box, and the
+  sign-in panel a note at most five times. After that only a small box is left.
+  "!" on the icon always wins, and a milestone waits its turn.
+- All words are in `ui/wrapped/text.js`, in Finnish and English.
+- `npm run preview`, then `/wrapped/` plays it with made-up students and
+  `/wrapped/launch.html` acts out 1 December. Neither is in the extension.
+
 ## Copy
 
 Finnish first, everywhere; English mirrors it and is only shown when chosen.

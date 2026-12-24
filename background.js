@@ -111,21 +111,42 @@ function reachedMilestone(count) {
     return count >= 500 ? 500 : count >= 100 ? 100 : 0;
 }
 
+// The year whose Wrapped is out now, or 0. It is out all December, by the
+// device's own clock, when January to November hold enough sign-ins to
+// tell something. The same as in
+// scripts/services.js.
+const WRAPPED_MIN_SIGN_INS = 5;
+
+function wrappedYear(log, now = new Date()) {
+    if (now.getMonth() !== 11) return 0;
+    const year = now.getFullYear();
+    const counted = new RegExp(`^${year}-(0[1-9]|1[01])-\\d\\dT\\d\\d$`);
+    let total = 0;
+    for (const [hour, counts] of Object.entries(log || {})) {
+        if (!counted.test(hour)) continue;
+        for (const id of ['kampus', 'nova', 'studeo']) {
+            if (Number.isSafeInteger(counts?.[id]) && counts[id] > 0) total += counts[id];
+        }
+    }
+    return total >= WRAPPED_MIN_SIGN_INS ? year : 0;
+}
+
 // Without access to the login sites nothing can show on the pages themselves,
 // so the toolbar icon carries a mark; the popup says what to do. Otherwise it
-// shows a milestone waiting to be opened: 100, 500, 1k.
+// shows "1" for a Wrapped not opened yet, or a milestone waiting: 100, 500, 1k.
 async function updateBadge() {
     const origins = [...(extensionApi.runtime.getManifest().host_permissions || [])];
     const { adfsDomain } = await extensionApi.storage.sync.get({ adfsDomain: '' });
     if (adfsDomain) origins.push(getAdfsPattern(adfsDomain));
     const allowed = await extensionApi.permissions.contains({ origins });
-    const { signIns, milestoneSeen } = await extensionApi.storage.local.get({ signIns: null, milestoneSeen: 0 });
+    const { signIns, milestoneSeen, wrappedSeen } = await extensionApi.storage.local.get({ signIns: null, milestoneSeen: 0, wrappedSeen: 0 });
+    const wrapped = wrappedYear(signIns?.log);
     const milestone = reachedMilestone(Number(signIns?.count) || 0);
     const due = milestone > (Number(milestoneSeen) || 0);
     await extensionApi.action.setBadgeBackgroundColor({ color: allowed ? '#ff5436' : '#a12020' });
     await extensionApi.action.setBadgeTextColor?.({ color: allowed ? '#1c1311' : '#ffffff' });
     await extensionApi.action.setBadgeText({
-        text: !allowed ? '!' : !due ? '' : milestone < 1000 ? String(milestone) : `${milestone / 1000}k`
+        text: !allowed ? '!' : wrapped && wrapped !== wrappedSeen ? '1' : !due ? '' : milestone < 1000 ? String(milestone) : `${milestone / 1000}k`
     });
 }
 
@@ -134,8 +155,31 @@ function onAccessChange() {
     refreshBadge();
 }
 
+// One at a time, so an older answer never replaces a newer one.
+let lastBadge = Promise.resolve();
+let badgeDay = '';
+
 function refreshBadge() {
-    updateBadge().catch((error) => console.error('Oikotie: could not update the badge', error));
+    badgeDay = new Date().toDateString();
+    lastBadge = lastBadge.then(updateBadge).catch((error) => console.error('Oikotie: could not update the badge', error));
+}
+
+// Wrapped comes and goes by the date, in a browser that may stay open for
+// weeks. Every start of this script checks it: the browser starting, a
+// sign-in, a message. Around December so does switching tabs, which needs no
+// permission and says nothing about the page. A listener has to be added while
+// the script starts for the browser to wake it up again.
+refreshBadge();
+
+function nearWrapped(now = new Date()) {
+    const [month, day] = [now.getMonth(), now.getDate()];
+    return month === 11 || (month === 10 && day >= 20) || (month === 0 && day <= 2);
+}
+
+if (nearWrapped()) {
+    extensionApi.tabs?.onActivated?.addListener(() => {
+        if (new Date().toDateString() !== badgeDay) refreshBadge();
+    });
 }
 
 extensionApi.permissions.onAdded.addListener(onAccessChange);
@@ -163,7 +207,7 @@ if (extensionApi.runtime.onStartup) {
 
 if (extensionApi.storage?.onChanged) {
     extensionApi.storage.onChanged.addListener((changes, areaName) => {
-        if (areaName === 'local' && ('signIns' in changes || 'milestoneSeen' in changes)) refreshBadge();
+        if (areaName === 'local' && ('signIns' in changes || 'milestoneSeen' in changes || 'wrappedSeen' in changes)) refreshBadge();
         if (areaName !== 'sync') return;
         if (!('adfsDomain' in changes) && !('autoLoginEnabled' in changes) && !('schoolSupported' in changes)) {
             return;

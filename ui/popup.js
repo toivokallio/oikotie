@@ -93,6 +93,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (error) {
             console.error('Oikotie: could not load the sign-in count', error);
         }
+        const waiting = await renderWrapped();
         el('tally').hidden = !count;
         if (!count) return;
 
@@ -104,8 +105,34 @@ document.addEventListener('DOMContentLoaded', async () => {
         el('tallyTime').textContent = t(lang, 'popupTallyTime').replace('{time}', time);
         el('tallyNote').textContent = t(lang, count === 1 ? 'popupTallyOne' : 'popupTallyMany')
             .replace('{count}', formatCount(count));
-        celebrate(count);
+        // One thing at a time: the milestone waits until Wrapped has been opened.
+        if (!waiting) celebrate(count);
     }
+
+    // True while this year's Wrapped has not been opened yet.
+    async function renderWrapped() {
+        const box = el('wrapped');
+        try {
+            const { signIns, wrappedSeen } = await extensionApi.storage.local.get({ signIns: null, wrappedSeen: 0 });
+            const year = services.wrappedYear(signIns?.log);
+            const seen = year === wrappedSeen;
+            box.hidden = !year;
+            if (!year) return false;
+            box.classList.toggle('is-small', seen);
+            el('wrappedTitle').textContent = seen ? `Wrapped ${year}` : t(lang, 'popupWrappedTitle').replace('{year}', year);
+            if (seen) box.setAttribute('aria-label', t(lang, 'popupWrappedAgain').replace('{year}', year));
+            else box.removeAttribute('aria-label');
+            return !seen;
+        } catch (error) {
+            console.error('Oikotie: could not check for Wrapped', error);
+            return false;
+        }
+    }
+
+    el('wrapped').addEventListener('click', async () => {
+        await extensionApi.tabs.create({ url: extensionApi.runtime.getURL('ui/wrapped/index.html') });
+        window.close();
+    });
 
     function formatCount(count) {
         return count.toLocaleString(lang === 'en' ? 'en' : 'fi');

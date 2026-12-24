@@ -8,7 +8,7 @@ Oikotie on selaimen lisäosa, joka hoitaa puolestasi Kampukseen, Novaan ja Stude
 
 Valitsemasi asetukset: koulusi, sen kirjautumisosoite, roolisi ja kouluasteesi, Oikotien kieli ja se, mitkä toiminnot ovat päällä. Ne säilyvät selaimesi lisäosille varatussa muistissa. Jos selaimesi synkronointi on päällä, selain voi siirtää ne omien laitteidesi välillä. Oikotie itse ei siirrä niitä.
 
-Kirjautumisen aikana Oikotie pitää omalla laitteellasi myös väliaikaista muistiinpanoa siitä, mikä kirjautuminen on kesken ja missä vaiheessa se on, jotta se osaa jatkaa sivulta toiselle. Lisäksi se pitää lokia hoitamistaan kirjautumisista: palvelu, päivä ja tunti noin vuoden ajalta sekä kokonaismäärä. Niistä se laskee, paljonko aikaa olet säästänyt. Loki pysyy laitteellasi, eikä sitä lähetetä minnekään.
+Kirjautumisen aikana Oikotie pitää omalla laitteellasi myös väliaikaista muistiinpanoa siitä, mikä kirjautuminen on kesken ja missä vaiheessa se on, jotta se osaa jatkaa sivulta toiselle. Lisäksi se pitää lokia hoitamistaan kirjautumisista: palvelu, päivä ja tunti noin vuoden ajalta sekä kokonaismäärä. Niistä se laskee, paljonko aikaa olet säästänyt, ja kokoaa joulukuussa yhteenvedon vuodestasi. Loki pysyy laitteellasi, eikä sitä lähetetä minnekään.
 
 ## Mitä ei tallenneta
 

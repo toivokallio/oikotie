@@ -371,3 +371,25 @@
     opacity: 1;
     transform: none;
 }
+
+/* The yearly Wrapped, first thing under the header. */
+.wrapped-box { position: relative; display: block; width: calc(100% - 32px); height: 124px; margin: 4px 16px 8px; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-md); background: #2236d4; color: #fff; text-align: left; cursor: pointer; }
+.wrapped-box[hidden] { display: none; }
+.wrapped-box:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrapped-box svg { position: absolute; right: -6px; bottom: 12px; width: 156px; height: 60px; overflow: visible; }
+.wrapped-box b { position: absolute; top: 12px; left: 14px; font: 400 19px/1.15 "Dela Gothic One", sans-serif; }
+.wrapped-box span { position: absolute; bottom: 12px; left: 14px; font-size: 14px; font-weight: 600; }
+.wrapped-box path { stroke-width: 7; stroke-linejoin: round; animation: wrapped-arrive 900ms cubic-bezier(.3, 1.4, .5, 1) backwards; transition: transform 420ms cubic-bezier(.3, 1.6, .5, 1); }
+.wrapped-box path:nth-child(2) { animation-delay: 90ms; transition-delay: 40ms; }
+.wrapped-box path:nth-child(3) { animation-delay: 180ms; transition-delay: 80ms; }
+.wrapped-box:hover path { transform: translateX(10px); }
+/* After the first visit: one line, still there until the end of December. */
+.wrapped-box.is-small { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 60px 0 14px; }
+.wrapped-box.is-small b { position: static; }
+.wrapped-box.is-small span { display: none; }
+.wrapped-box.is-small b { font-size: 14px; }
+.wrapped-box.is-small svg { right: 10px; bottom: 16px; width: 42px; height: 16px; }
+.wrapped-box.is-small path { animation: none; }
+.wrapped-box.is-small:hover path { transform: translateX(4px); }
+@keyframes wrapped-arrive { from { transform: translateX(-340px); } }
+@media (prefers-reduced-motion: reduce) { .wrapped-box path { animation: none; transition: none; } }

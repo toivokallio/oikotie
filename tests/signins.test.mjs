@@ -13,14 +13,16 @@ vm.runInNewContext(await readFile(new URL('../background.js', import.meta.url), 
     Date: class extends Date { static now() { return now; } },
     chrome: {
         storage: {
+            sync: { get: async (defaults) => defaults },
             local: {
                 get: async (defaults) => { await tick(); return structuredClone({ ...defaults, ...local }); },
                 set: async (values) => { await tick(); Object.assign(local, structuredClone(values)); }
             },
             onChanged: event
         },
-        permissions: { onAdded: event, onRemoved: event },
-        runtime: { onInstalled: event, onStartup: event, onMessage: { addListener: (fn) => { onMessage = fn; } } }
+        permissions: { onAdded: event, onRemoved: event, contains: async () => true },
+        action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {} },
+        runtime: { getManifest: () => ({}), onInstalled: event, onStartup: event, onMessage: { addListener: (fn) => { onMessage = fn; } } }
     }
 });
 const count = (serviceId) => new Promise((resolve) => onMessage({ action: 'countSignIn', serviceId }, {}, resolve));

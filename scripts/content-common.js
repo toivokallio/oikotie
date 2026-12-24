@@ -1368,7 +1368,7 @@
             renderSteps();
             document.addEventListener('keydown', onOverlayKey, true);
             startClock();
-            showMilestoneNote();
+            showWaitingNote();
             return true;
         } catch (e) {
             return false;
@@ -1376,23 +1376,38 @@
     }
 
     // Few people open the popup, but everyone sees this panel: for a handful of
-    // sign-ins after a milestone it says that something is waiting there.
-    const MILESTONE_NOTE_SIGN_INS = 5;
+    // sign-ins after a milestone, or in December for Wrapped, it says that
+    // something is waiting there.
+    const NOTE_SIGN_INS = 5;
 
-    async function showMilestoneNote() {
+    async function waitingNote() {
+        const extensionApi = globalThis.browser || globalThis.chrome;
+        const { signIns, milestoneSeen, wrappedSeen } = await extensionApi.storage.local.get({ signIns: null, milestoneSeen: 0, wrappedSeen: 0 });
+        const wrapped = services.wrappedYear(signIns?.log);
+        if (wrapped && wrapped !== wrappedSeen) {
+            // The milestone waits until Wrapped has been opened, as in the popup.
+            const inDecember = Object.entries(signIns.log)
+                .filter(([hour]) => hour.startsWith(`${wrapped}-12-`))
+                .reduce((sum, [, counts]) => sum + services.SERVICE_IDS.reduce((n, id) => n + (Number(counts?.[id]) || 0), 0), 0);
+            return inDecember < NOTE_SIGN_INS ? { key: 'commonWrapped', value: String(wrapped) } : null;
+        }
+        const count = Number(signIns?.count) || 0;
+        const milestone = services.reachedMilestone(count);
+        if (!milestone || milestone <= (Number(milestoneSeen) || 0) || count >= milestone + NOTE_SIGN_INS) return null;
+        return { key: 'commonMilestone', value: milestone };
+    }
+
+    async function showWaitingNote() {
         const panel = loading;
         try {
-            const extensionApi = globalThis.browser || globalThis.chrome;
-            const { signIns, milestoneSeen } = await extensionApi.storage.local.get({ signIns: null, milestoneSeen: 0 });
-            const count = Number(signIns?.count) || 0;
-            const milestone = services.reachedMilestone(count);
-            if (!milestone || milestone <= (Number(milestoneSeen) || 0) || count >= milestone + MILESTONE_NOTE_SIGN_INS) return;
+            const waiting = await waitingNote();
+            if (!waiting) return;
             overlayLang = await getLanguage();
             if (loading !== panel || panel.status !== 'loading') return;
             const note = document.createElement('p');
             note.className = 'party';
             const title = document.createElement('strong');
-            title.textContent = tr('commonMilestone').replace('{count}', milestone.toLocaleString(overlayLang === 'en' ? 'en' : 'fi'));
+            title.textContent = tr(waiting.key).replace('{count}', waiting.value.toLocaleString(overlayLang === 'en' ? 'en' : 'fi'));
             note.append(title, tr('commonMilestoneHint'));
             panel.head.after(note);
         } catch (e) {

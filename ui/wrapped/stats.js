@@ -2,13 +2,10 @@
 // Wrapped shows. No network and no AI: the same log always gives the same
 // Wrapped, and two different logs almost never do.
 export const SERVICES = { kampus: 'Kampus', nova: 'Nova', studeo: 'Studeo' };
-export const MONTHS = ['tammi', 'helmi', 'maalis', 'huhti', 'touko', 'kesä', 'heinä', 'elo', 'syys', 'loka', 'marras', 'joulu'].map(m => `${m}kuu`);
 export const SECONDS_PER_SIGN_IN = 10;
 
 const sum = list => list.reduce((a, b) => a + b, 0);
 const share = (n, total) => (total ? n / total : 0);
-export const percent = x => `${Math.round(x * 100)} %`;
-export const times = n => (n === 1 ? '1 kirjautuminen' : `${n} kirjautumista`);
 
 function hash(text) {
     let h = 2166136261;
@@ -93,25 +90,19 @@ export function summarise(log, year) {
 // Each type has a level that is usual for a student. The type that stands out
 // the most from its usual level is yours.
 const TYPES = [
-    { id: 'night', name: 'Yökyöpeli', usual: 0.16, of: s => s.shares.night, why: s => `${percent(s.shares.night)} kirjautumisistasi oli iltayhdeksän jälkeen.` },
-    { id: 'morning', name: 'Aamuvirkku', usual: 0.3, of: s => s.shares.morning, why: s => `${percent(s.shares.morning)} kirjautumisistasi oli ennen aamuyhdeksää.` },
-    { id: 'crunch', name: 'Loppukirijä', usual: 0.2, of: s => s.shares.crunch, why: s => (s.activeDays > 10 ? `Kymmenen kovinta päivääsi toivat ${percent(s.shares.crunch)} koko vuodesta.` : `Koko vuotesi mahtui ${s.activeDays === 1 ? 'yhteen' : s.activeDays} päivään.`) },
-    { id: 'sunday', name: 'Sunnuntai-sankari', usual: 0.12, of: s => s.shares.sunday, why: s => `${percent(s.shares.sunday)} kirjautumisistasi osui sunnuntaihin.` },
-    { id: 'loyal', name: 'Yhden kirjan ihminen', usual: 0.62, of: s => s.shares.top, why: s => `${percent(s.shares.top)} vuodestasi oli pelkkää ${s.services[0].name === 'Nova' ? 'Novaa' : s.services[0].name === 'Studeo' ? 'Studeota' : 'Kampusta'}.` },
-    { id: 'juggler', name: 'Kolmen kirjan jonglööri', usual: 0.17, of: s => s.shares.least, why: () => 'Kampus, Nova ja Studeo pysyivät kaikki ilmassa.' }
+    { id: 'night', usual: 0.16, of: s => s.shares.night },
+    { id: 'morning', usual: 0.3, of: s => s.shares.morning },
+    { id: 'crunch', usual: 0.2, of: s => s.shares.crunch },
+    { id: 'sunday', usual: 0.12, of: s => s.shares.sunday },
+    { id: 'loyal', usual: 0.62, of: s => s.shares.top },
+    { id: 'juggler', usual: 0.17, of: s => s.shares.least }
 ];
 
 function pickType(stats) {
-    if (stats.total < 40) return { id: 'light', name: 'Harvinainen vieras', why: `${times(stats.total)}. Laatu korvaa määrän.` };
-    const best = TYPES.map(t => ({ t, score: t.of(stats) / t.usual })).sort((a, b) => b.score - a.score)[0].t;
-    return { id: best.id, name: best.name, why: best.why(stats) };
+    if (stats.total < 40) return 'light';
+    return TYPES.map(t => ({ id: t.id, score: t.of(stats) / t.usual })).sort((a, b) => b.score - a.score)[0].id;
 }
 
 export function duration(minutes) {
     return minutes < 60 ? [[minutes, 'min']] : [[Math.floor(minutes / 60), 'h'], [minutes % 60, 'min']];
-}
-
-export function dateText(day) {
-    const [, month, date] = day.split('-').map(Number);
-    return `${date}. ${MONTHS[month - 1]}ta`;
 }

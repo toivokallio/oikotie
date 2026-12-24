@@ -1,51 +1,41 @@
-// The demo runs the real popup page and adds the Wrapped button to it.
-import { el, svg } from './motion.js';
+// How Wrapped turns up on 1 December: the real popup and the real page, in a
+// pretend browser with a pretend date and a made-up year.
+import { PEOPLE, YEAR, makeLog } from './people.js';
 
 const $ = id => document.getElementById(id);
-const school = { schoolName: 'Otaniemen lukio', adfsDomain: 'sts.edu.espoo.fi', schoolSupported: true, novaRole: 'student', studeoLevel: 'secondary' };
+const KEY = 'oikotie-preview-storage';
 const popup = $('popup');
-// Once Wrapped has been opened, the "1" is gone for good and the box is small.
-let opened = false;
+const lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fi';
 
-function banner(page) {
-    const link = page.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = '/wrapped/launch-banner.css';
-    page.head.append(link);
-    const arrows = svg('svg', { viewBox: '0 0 156 60', 'aria-hidden': 'true' });
-    ['#ffd84d', '#ff5436', '#fdc0db'].forEach((fill, i) => arrows.append(
-        svg('path', { d: `M${6 + i * 46} 6V54L${50 + i * 46} 30Z`, fill, stroke: fill, 'stroke-width': 7, 'stroke-linejoin': 'round' })));
-    const title = el('b', '', opened ? 'Wrapped 2027' : 'Vuotesi 2027');
-    const button = el('button', `wrapped-banner${opened ? ' is-small' : ''}`, title, ...(opened ? [] : [el('span', '', 'Katso Wrapped')]), arrows);
-    button.type = 'button';
-    if (opened) button.setAttribute('aria-label', 'Katso Wrapped 2027 uudelleen');
-    button.addEventListener('click', openWrapped);
-    page.querySelector('.bar').after(button);
-}
+// The popup and Wrapped read this through dev/shim.js.
+const log = makeLog(PEOPLE[0]);
+localStorage.setItem(KEY, JSON.stringify({
+    now: `${YEAR}-12-01T09:00`,
+    sync: { schoolName: 'Otaniemen lukio', adfsDomain: 'sts.edu.espoo.fi', schoolSupported: true, novaRole: 'student', studeoLevel: 'secondary', language: lang },
+    local: { signIns: { count: PEOPLE[0].total, last: {}, log }, milestoneSeen: 100 }
+}));
+addEventListener('pagehide', () => localStorage.removeItem(KEY));
 
 // The preview address forbids framing its pages, so the page is fetched and
 // written into the frame instead.
 async function embed(frame, path) {
     const html = await (await fetch(path)).text();
-    frame.srcdoc = html.replace('<head>', `<head><base href="${path}">`);
+    frame.srcdoc = html.replace(/(href|src)="(?![/#])([^"]+)"/g, (_, name, file) => `${name}="${new URL(file, location.origin + path).pathname}"`);
 }
 
 popup.addEventListener('load', () => {
-    if (!popup.contentDocument?.querySelector('.bar')) return;
-    banner(popup.contentDocument);
-    const fit = () => { popup.style.height = `${popup.contentDocument.body.offsetHeight + 2}px`; };
-    new ResizeObserver(fit).observe(popup.contentDocument.body);
+    const page = popup.contentDocument;
+    if (!page?.querySelector('.bar')) return;
+    popup.contentWindow.chrome.tabs.create = async () => openWrapped();
+    const fit = () => { popup.style.height = `${page.body.offsetHeight + 2}px`; };
+    new ResizeObserver(fit).observe(page.body);
     fit();
 });
 
 function showPopup(open) {
     popup.hidden = !open;
     $('icon').setAttribute('aria-expanded', String(open));
-    if (open) {
-        // The popup page reads this through dev/shim.js.
-        localStorage.setItem('oikotie-preview-storage', JSON.stringify({ sync: school, local: { signIns: { count: 216, last: {} } } }));
-        embed(popup, '/ui/popup.html');
-    }
+    if (open) embed(popup, '/ui/popup.html');
 }
 
 function show(tab) {
@@ -59,10 +49,9 @@ function show(tab) {
 }
 
 function openWrapped() {
-    opened = true;
     $('badge').hidden = true;
     $('tabWrapped').hidden = false;
-    embed($('wrapped'), '/wrapped/index.html');
+    embed($('wrapped'), '/ui/wrapped/index.html');
     show('wrapped');
 }
 

@@ -1,9 +1,9 @@
 // The cards. Each gets the numbers, its colours and a random source seeded by
-// the log, and builds its own scene.
+// the log, and builds its own scene. The words (`t`) are in text.js.
 import { BOUNCY, SNAP, SOFT, el, reduced, svg } from './motion.js';
 import { emblem, emblemImage } from './emblem.js';
 import { pucks } from './pucks.js';
-import { MONTHS, dateText, duration, percent, times, weekOf } from './stats.js';
+import { duration, weekOf } from './stats.js';
 
 const DARK = '#1c1311';
 export const COMBOS = {
@@ -24,7 +24,6 @@ export const ORDERS = [
     ['blue', 'pink', 'mint', 'orange', 'yellow', 'pink', 'orange']
 ];
 
-const cap = s => s[0].toUpperCase() + s.slice(1);
 const pick = (list, rand) => { const fit = list.filter(([ok]) => ok); return fit[Math.floor(rand() * fit.length)][1]; };
 export const serviceColors = (stats, combo) => Object.fromEntries(stats.services.map((s, i) => [s.id, [combo.a, combo.b, combo.c][i]]));
 const head = text => el('h1', 'head', text);
@@ -44,8 +43,8 @@ function fit(node, width) {
 
 const intro = {
     id: 'intro', ms: 5600,
-    build(root, m, { stats, combo, entrance }) {
-        const title = head(`Oikotie Wrapped ${stats.year}`);
+    build(root, m, { stats, t, combo, entrance }) {
+        const title = head(t.title(stats.year));
         title.style.maxWidth = '8.2em';
         const colors = [combo.a, combo.b, combo.c, combo.a, combo.b, combo.c];
         const arrows = svg('svg', { class: 'arrows', viewBox: '0 0 72 100', 'aria-hidden': 'true' });
@@ -55,7 +54,7 @@ const intro = {
             arrows.prepend(svg('g', { transform: `translate(${i * 54} 0)` }, path));
             return path;
         });
-        root.append(arrows, title, note('Kaikki luvut ovat vain tässä selaimessa. Mitään ei lähetetä minnekään.'));
+        root.append(arrows, title, note(t.intro));
         m.letters(title, { delay: 350, style: entrance });
         shapes.forEach((path, i) => {
             m.play(path, [
@@ -76,15 +75,11 @@ const intro = {
 
 const count = {
     id: 'count', ms: 9000,
-    build(root, m, { stats, combo, entrance, rand }) {
-        const title = head(pick([[true, 'Oikotie kirjasi sinut sisään'], [true, 'Oikotie avasi oven'], [true, 'Oikotie hoiti kirjautumisen']], rand));
+    build(root, m, { stats, t, combo, entrance, rand }) {
+        const title = head(pick(t.countHead(), rand));
         const number = el('span', '');
-        const unit = el('span', 'unit', stats.total === 1 ? 'kerran' : 'kertaa');
-        const text = note(pick([
-            [true, 'Jokainen pallo on yksi kirjautuminen. Kokeile koskea niihin.'],
-            [stats.total < 60, 'Yksi pallo jokaisesta. Mahtuivat hyvin.'],
-            [stats.total > 250, 'Yksi pallo jokaisesta. Ahdasta tuli.']
-        ], rand));
+        const unit = el('span', 'unit', t.countUnit(stats.total));
+        const text = note(pick(t.countNote(stats), rand));
         const canvas = el('canvas', 'pile');
         canvas.setAttribute('aria-hidden', 'true');
         const big = el('div', 'big', number, unit);
@@ -106,8 +101,8 @@ const count = {
 
 const time = {
     id: 'time', ms: 7800,
-    build(root, m, { stats, combo, entrance, rand }) {
-        const title = head(pick([[true, 'Säästit noin'], [true, 'Sait takaisin noin'], [true, 'Kelloosi jäi noin']], rand));
+    build(root, m, { stats, t, combo, entrance, rand }) {
+        const title = head(pick(t.timeHead(), rand));
         const box = el('div', 'time');
         root.append(title, box);
         // On a narrow screen the headline can take two rows.
@@ -121,12 +116,7 @@ const time = {
             const done = m.roll(number, value, { delay: 800 + i * 350 });
             m.play(label, [{ transform: 'translateY(60%) scale(0)' }, { transform: 'none' }], { delay: done - 400, ...BOUNCY });
         });
-        const text = note(pick([
-            [true, 'Kymmenen sekuntia kerrallaan.'],
-            [stats.minutes < 12, 'Pieni summa, mutta kokonaan sinun.'],
-            [stats.minutes >= 12 && stats.minutes < 60, 'Kymmenen sekuntia kerrallaan. Kukaan ei jäänyt kaipaamaan niitä.'],
-            [stats.minutes > 60, 'Yli tunti nappeja, joita et koskaan painanut.']
-        ], rand));
+        const text = note(pick(t.timeNote(stats), rand));
         root.append(text);
         m.fade(text, 2600);
 
@@ -165,7 +155,7 @@ const time = {
 
 const race = {
     id: 'race', ms: 9400,
-    build(root, m, { stats, combo, entrance }) {
+    build(root, m, { stats, t, combo, entrance }) {
         const [winner] = stats.services;
         const alone = stats.services.length === 1;
         const level = stats.services.filter(s => s.n === winner.n);
@@ -178,8 +168,8 @@ const race = {
             m.play(beam, [{ transform: `rotate(${angle * 2.6}deg) scaleY(0)` }, { transform: `rotate(${angle}deg)` }], { delay: 200 + i * 160, ...SOFT });
             m.play(beam, [{ transform: `rotate(${angle}deg)` }, { transform: `rotate(${-angle}deg)` }, { transform: `rotate(${angle * 0.6}deg)` }], { delay: 1150 + i * 160, duration: 5400, easing: 'ease-in-out', fill: 'forwards' });
         });
-        const question = head(alone ? 'Kisassa oli yksi osallistuja' : 'Kuka voitti vuoden?');
-        const answer = head(alone ? `${winner.name} voitti silti` : tie ? 'Se oli tasapeli' : `${winner.name} vei voiton`);
+        const question = head(alone ? t.raceAlone : t.raceAsk);
+        const answer = head(alone ? t.raceWonAlone(winner.name) : tie ? t.raceTie : t.raceWon(winner.name));
         root.append(question);
         m.letters(question, { delay: 350, style: entrance });
 
@@ -201,7 +191,7 @@ const race = {
             m.play(lane, ranks.map((rank, k) => ({ transform: `translateY(calc(var(--row) * ${rank}))`, offset: k / 11, easing: 'cubic-bezier(.5, 0, .2, 1)' })), { delay: start, duration: span, easing: 'linear' });
             return { s, bar, number, lane };
         });
-        const month = el('div', 'month', cap(MONTHS[0]));
+        const month = el('div', 'month', t.month(0));
         root.append(month);
         m.fade(month, 700);
         m.tick(span, start, p => {
@@ -212,7 +202,7 @@ const race = {
                 number.style.transform = `translateX(calc(var(--track) * ${part}))`;
                 number.textContent = Math.round(n);
             }
-            month.textContent = cap(MONTHS[Math.min(10, Math.floor(p * 11))]);
+            month.textContent = t.month(Math.min(10, Math.floor(p * 11)));
         }, 'cubic-bezier(.35, 0, .5, 1)');
         const finish = start + span + 150;
         m.play(question, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(calc(var(--u) * -6))', opacity: 0 }], { delay: finish, duration: 260, easing: 'ease-in' });
@@ -224,8 +214,7 @@ const race = {
             else m.play(lane, [{ scale: 1 }, { scale: 1.06, offset: 0.3 }, { scale: 1 }], { delay: finish + 200, duration: 700, easing: 'ease-in-out', fill: 'none' });
         });
         const names = level.map(s => s.name);
-        const text = note(alone ? 'Muut eivät ilmestyneet paikalle.' : tie ? `${names.slice(0, -1).join(', ')} ja ${names.at(-1)} saivat yhtä monta: ${times(winner.n)}.` : stats.shares.top < 0.45
-            ? `Vain ${percent(stats.shares.top)} kaikista. Tiukka kisa.` : `${percent(stats.shares.top)} kaikista kirjautumisistasi.`);
+        const text = note(alone ? t.raceNoteAlone : tie ? t.raceNoteTie(names, winner.n) : t.raceNote(stats.shares.top));
         root.append(text);
         m.fade(text, finish + 700);
     }
@@ -233,9 +222,8 @@ const race = {
 
 const year = {
     id: 'year', ms: 7600,
-    build(root, m, { stats, combo, entrance, rand }) {
-        const month = cap(MONTHS[stats.peakMonth]);
-        const title = head(pick([[true, `${month} oli kovin`], [true, `${month} vei voimat`], [true, `${month} ei antanut armoa`], [stats.peakMonth > 7, `${month} karkasi käsistä`]], rand));
+    build(root, m, { stats, t, combo, entrance, rand }) {
+        const title = head(pick(t.yearHead(t.month(stats.peakMonth), stats.peakMonth > 7), rand));
         const chart = el('div', 'chart');
         chart.setAttribute('aria-hidden', 'true');
         const top = Math.max(...stats.weeks, 1);
@@ -256,7 +244,7 @@ const year = {
         });
         const labels = el('div', 'months');
         [0, 2, 4, 6, 8, 10].forEach(k => {
-            const span = el('span', '', MONTHS[k].slice(0, -3));
+            const span = el('span', '', t.shortMonth(k));
             span.style.left = `${weekOf(new Date(stats.year, k, 1, 12), stats.year) / 48 * 100}%`;
             labels.append(span);
         });
@@ -264,7 +252,7 @@ const year = {
         m.fade(labels, 900);
         const place = p => `calc(var(--side) + (100% - var(--side) * 2) * ${p})`;
         const [, mm, dd] = stats.busiest.day.split('-').map(Number);
-        const flag = el('div', 'flag', `${dd}.${mm}.`);
+        const flag = el('div', 'flag', t.day(dd, mm));
         const middle = (best + 0.5) / 48;
         if (middle > 0.7) { flag.classList.add('left'); flag.style.right = place(1 - middle); } else flag.style.left = place(middle);
         if (clear) root.append(flag);
@@ -275,12 +263,12 @@ const year = {
         flag.style.marginBottom = `${-drop}px`;
         m.play(flag, [{ transform: 'scale(0) rotate(-30deg)' }, { transform: 'none' }], { delay: 3350, ...BOUNCY });
         if (stats.monthTotals[5] + stats.monthTotals[6] === 0) {
-            const gap = el('div', 'gap', 'kesäloma');
+            const gap = el('div', 'gap', t.summer);
             gap.style.left = place(26.5 / 48);
             root.append(gap);
             m.play(gap, [{ opacity: 0 }, { opacity: 1 }], { delay: 2700, duration: 500 });
         }
-        const text = note(clear ? `Vilkkain päiväsi oli ${dateText(stats.busiest.day)}: ${times(stats.busiest.n)}.` : stats.activeDays === 1 ? 'Kirjauduit vain yhtenä päivänä. Muut olivat vapaata.' : `Kirjauduit ${stats.activeDays} eri päivänä. Muut olivat vapaata.`);
+        const text = note(clear ? t.yearBusiest(dd, mm, stats.busiest.n) : stats.activeDays === 1 ? t.yearOneDay : t.yearDays(stats.activeDays));
         root.append(text);
         m.fade(text, 3500);
     }
@@ -298,7 +286,7 @@ function skyAt(hour) {
 
 const sky = {
     id: 'sky', ms: 8200, ownColors: true,
-    build(root, m, { stats, entrance, rand }) {
+    build(root, m, { stats, t, entrance, rand }) {
         const peak = stats.peakHour;
         const night = peak >= 21 || peak < 5;
         const stars = Array.from({ length: 46 }, () => {
@@ -319,12 +307,7 @@ const sky = {
         const moon = svg('svg', { class: 'moon', viewBox: '-50 -50 100 100' }, svg('path', { d: 'M10 -34A35 35 0 1 0 34 14A29 29 0 0 1 10 -34Z', fill: '#f4f8ff' }));
         const wheel = el('div', 'wheel', sun, moon);
         root.append(wheel);
-        const title = head(pick([
-            [true, `Vakioaikasi on kello ${peak}`],
-            [night, `Kello ${peak} olit vielä hommissa`],
-            [peak >= 5 && peak < 11, `Kello ${peak} olit jo hommissa`],
-            [peak >= 11 && peak < 21, `Kello ${peak} olet parhaimmillasi`]
-        ], rand));
+        const title = head(pick(t.skyHead(peak, night), rand));
         title.style.maxWidth = '10.5em';
         const hours = el('div', 'hours');
         hours.setAttribute('aria-hidden', 'true');
@@ -365,9 +348,9 @@ const sky = {
         m.later(3700, () => { bars[peak].style.background = '#ffd84d'; });
         m.play(bars[peak], [{ transform: 'none' }, { transform: 'scaleY(1.2) scaleX(1.25)', offset: 0.3 }, { transform: 'none' }], { delay: 3700, duration: 560, easing: 'ease-out', fill: 'none' });
         const early = stats.firstHour;
-        const text = note(night ? 'Kuu näki sinut useammin kuin aurinko.'
-            : early >= 4 && early < 7 ? `Aikaisin kirjautumisesi oli jo kello ${early}. Miksi?`
-                : pick([[true, `Myöhäisin kirjautumisesi oli kello ${stats.lastHour}.`], [!stats.hours.slice(0, early).some(h => h.n), `Ennen kello ${early} Oikotie sai nukkua.`]], rand));
+        const text = note(night ? t.skyMoon
+            : early >= 4 && early < 7 ? t.skyEarly(early)
+                : pick(t.skyNote(early, stats.lastHour, !stats.hours.slice(0, early).some(h => h.n)), rand));
         root.append(el('div', 'top', title, text));
         m.fade(text, 3500);
     }
@@ -375,10 +358,11 @@ const sky = {
 
 const type = {
     id: 'type', ms: 9000,
-    build(root, m, { stats, combo }) {
+    build(root, m, { stats, t, combo }) {
         root.classList.add('type');
-        const small = el('p', 'small', `Tyyppisi vuonna ${stats.year}`);
-        const name = el('h1', 'name-big', stats.type.name);
+        const [typeName, why] = t.types[stats.type];
+        const small = el('p', 'small', t.typeHead(stats.year));
+        const name = el('h1', 'name-big', typeName);
         const flower = emblem(stats, serviceColors(stats, combo), combo.ink, combo.bg);
         flower.classList.add('flower');
         flower.setAttribute('aria-hidden', 'true');
@@ -397,13 +381,13 @@ const type = {
         m.play(flower.querySelector('.petals'), [{ transform: 'none' }, { transform: 'rotate(30deg)' }], { delay: 3100, duration: 9000, easing: 'cubic-bezier(.3, 0, .7, 1)', fill: 'forwards' });
         m.letters(name, { delay: 2500, gap: 42, style: 'drop' });
         m.play(flower, [{ scale: 1 }, { scale: 1.07, offset: 0.3 }, { scale: 1 }], { delay: 2750, duration: 700, easing: 'ease-in-out', fill: 'none' });
-        const text = note(`${stats.type.why} Kuvio on tehty sinun vuorokaudestasi: jokainen terälehti on yksi tunti.`);
+        const text = note(`${why(stats)} ${t.typeNote}`);
         root.append(text);
         m.fade(text, 3700);
     }
 };
 
-async function drawPoster(canvas, stats, combo) {
+async function drawPoster(canvas, stats, t, combo) {
     canvas.width = 1080;
     canvas.height = 1350;
     const c = canvas.getContext('2d');
@@ -417,12 +401,12 @@ async function drawPoster(canvas, stats, combo) {
     c.fillRect(0, 0, 1080, 1350);
     c.fillStyle = combo.ink;
     c.letterSpacing = '-1.5px';
-    title(`Oikotie Wrapped ${stats.year}`, 72, 142, 62);
+    title(t.title(stats.year), 72, 142, 62);
     c.drawImage(flower, 160, 165, 760, 760);
-    title(stats.type.name.replace('-', ''), 72, 1006, 86);
+    title(t.types[stats.type][0].replace('-', ''), 72, 1006, 86);
     const time = stats.minutes < 60 ? `${stats.minutes} min` : `${Math.floor(stats.minutes / 60)}h ${stats.minutes % 60}min`;
     const tie = stats.services[1]?.n === stats.services[0].n;
-    const facts = [[String(stats.total), stats.total === 1 ? 'kirjautuminen' : 'kirjautumista'], [time, 'säästetty'], tie ? ['Tasapeli', 'kärjessä'] : [stats.services[0].name, 'ykkönen']];
+    const facts = [[String(stats.total), t.posterTotal(stats.total)], [time, t.posterSaved], tie ? t.posterTie : [stats.services[0].name, t.posterFirst]];
     facts.forEach(([value, label], i) => {
         const x = 72 + [0, 300, 640][i];
         c.letterSpacing = '-1px';
@@ -437,18 +421,18 @@ async function drawPoster(canvas, stats, combo) {
 
 const last = {
     id: 'last', ms: 0,
-    build(root, m, { stats, combo, entrance, rand, restart }) {
+    build(root, m, { stats, t, combo, entrance, rand, restart }) {
         root.classList.add('last');
-        const title = head(pick([[true, 'Siinä oli vuotesi'], [true, 'Se oli siinä'], [true, 'Kiitos vuodesta']], rand));
+        const title = head(pick(t.lastHead(), rand));
         const canvas = el('canvas');
         canvas.setAttribute('role', 'img');
-        canvas.setAttribute('aria-label', `${stats.type.name.replace('-', '')}: ${times(stats.total)}`);
+        canvas.setAttribute('aria-label', `${t.types[stats.type][0].replace('-', '')}: ${t.times(stats.total)}`);
         const poster = el('div', 'poster', canvas);
         // The poster needs its own colours to stand out from the card.
         const own = combo.bg === COMBOS.yellow.bg ? COMBOS.blue : COMBOS.yellow;
-        const ready = drawPoster(canvas, stats, own);
-        const save = el('button', 'main', 'Tallenna kuva');
-        const again = el('button', '', 'Katso uudestaan');
+        const ready = drawPoster(canvas, stats, t, own);
+        const save = el('button', 'main', t.save);
+        const again = el('button', '', t.again);
         save.type = again.type = 'button';
         save.onclick = async () => {
             await ready;
@@ -458,13 +442,13 @@ const last = {
                 link.download = `oikotie-wrapped-${stats.year}.png`;
                 link.click();
                 setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-                save.textContent = 'Tallennettu';
+                save.textContent = t.saved;
                 burst();
             }, 'image/png');
         };
         again.onclick = restart;
         const actions = el('div', 'actions', save, again);
-        const text = note('Kuva tehtiin tässä selaimessa. Muut näkevät sen vain, jos jaat sen itse.');
+        const text = note(t.lastNote);
 
         const burst = () => {
             const area = root.getBoundingClientRect();
@@ -508,9 +492,9 @@ const last = {
 // A year with nothing in it has no numbers to show.
 const empty = {
     id: 'empty', ms: 0,
-    build(root, m, { entrance }) {
-        const title = head('Tältä vuodelta ei ole kirjautumisia');
-        const text = note('Wrapped laskee kirjautumiset tammikuusta marraskuuhun.');
+    build(root, m, { t, entrance }) {
+        const title = head(t.emptyHead);
+        const text = note(t.emptyNote);
         root.append(title, text);
         m.letters(title, { delay: 350, style: entrance });
         m.fade(text, 1500);

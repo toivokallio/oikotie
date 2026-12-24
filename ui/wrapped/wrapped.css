@@ -1,9 +1,9 @@
-@font-face { font-family: "Dela Gothic One"; src: url("fonts/dela-gothic-one.woff2") format("woff2"); font-display: block; }
-@font-face { font-family: "Familjen Grotesk"; src: url("fonts/familjen-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+@font-face { font-family: "Dela Gothic One"; src: url("../fonts/dela-gothic-one.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Familjen Grotesk"; src: url("../fonts/familjen-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
 
 /* One unit for everything, so a card keeps its composition on every screen. */
 :root {
-    --bar: 44px;
+    --bar: 0px;
     --stage-h: calc(100dvh - var(--bar));
     --u: min(100vw / 160, var(--stage-h) / 90);
     --side: calc(var(--u) * 9);
@@ -115,18 +115,9 @@ body { font: 500 16px/1.35 "Familjen Grotesk", sans-serif; }
 .player svg { width: 18px; height: 18px; fill: currentColor; }
 button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 
-/* Only in the example: whose made-up year is on screen. */
-#people { height: var(--bar); display: flex; align-items: center; justify-content: safe center; overflow-x: auto; gap: 4px; background: #1c1311; color: #fff; font-size: 14px; }
-#people span { opacity: .7; margin-right: 8px; }
-#people button { flex: none; font: 600 14px/1 "Familjen Grotesk", sans-serif; color: #fff; background: none; border: 0; border-radius: 999px; padding: 9px 14px; min-height: 32px; cursor: pointer; }
-#people button:hover { background: #ffffff1f; }
-#people [aria-pressed=true] { background: #ffd84d; color: #1c1311; }
-
 @media (pointer: coarse) {
-    :root { --bar: 52px; }
     .player { gap: 4px; top: 6px; }
     .player button { width: 44px; height: 44px; }
-    #people button { min-height: 44px; }
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -158,5 +149,4 @@ button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
     .last .head { max-width: none; }
     .actions { top: calc(var(--u) * 125); }
     .last .note { max-width: none; bottom: calc(var(--u) * 5); font-size: max(14px, calc(var(--u) * 3.4)); }
-    #people span { display: none; }
 }

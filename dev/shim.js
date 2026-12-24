@@ -9,6 +9,16 @@
     let memory = params.has('state') ? { sync: JSON.parse(params.get('state')), local: JSON.parse(params.get('local') || '{}') } : null;
     const load = () => { if (memory) return memory; try { return JSON.parse(localStorage.getItem(KEY)) || { sync: {}, local: {} }; } catch (e) { return { sync: {}, local: {} }; } };
     const save = (all) => { if (memory) memory = all; else localStorage.setItem(KEY, JSON.stringify(all)); };
+    // ?now=2027-12-01T09:00 (or `now` in the storage) pretends it is that moment.
+    const pretend = params.get('now') || load().now;
+    if (pretend) {
+        const Real = Date;
+        const shift = new Real(pretend) - Real.now();
+        globalThis.Date = class extends Real {
+            constructor(...args) { if (args.length) super(...args); else super(Real.now() + shift); }
+            static now() { return Real.now() + shift; }
+        };
+    }
     const listeners = [];
     const area = (name) => ({
         async get(defaults) {
@@ -27,7 +37,7 @@
     });
     const runtime = {
         lastError: null,
-        getURL: (p) => new URL('/' + p.replace(/^\//, ''), location.origin).href,
+        getURL: (p) => new URL('/' + p.replace(/^\//, ''), document.baseURI).href,
         getManifest: () => ({ version: '3.5', host_permissions: ['https://nova.otava.fi/*'], optional_host_permissions: ['https://*/adfs/ls/*'] }),
         sendMessage(msg, cb) {
             if (msg?.action === 'getOverlayFont') {

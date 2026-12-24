@@ -115,6 +115,25 @@
         return count >= 500 ? 500 : count >= 100 ? 100 : 0;
     }
 
+    // The year whose Wrapped is out now, or 0. It is out all December, by the
+    // device's own clock, when January to November hold enough sign-ins to
+    // tell something. background.js has its own copy.
+    const WRAPPED_MIN_SIGN_INS = 5;
+
+    function wrappedYear(log, now = new Date()) {
+        if (now.getMonth() !== 11) return 0;
+        const year = now.getFullYear();
+        const counted = new RegExp(`^${year}-(0[1-9]|1[01])-\\d\\dT\\d\\d$`);
+        let total = 0;
+        for (const [hour, counts] of Object.entries(log || {})) {
+            if (!counted.test(hour)) continue;
+            for (const id of SERVICE_IDS) {
+                if (Number.isSafeInteger(counts?.[id]) && counts[id] > 0) total += counts[id];
+            }
+        }
+        return total >= WRAPPED_MIN_SIGN_INS ? year : 0;
+    }
+
     globalThis.OikotieServices = Object.freeze({
         MPASS_PROXY_HOST,
         SERVICES,
@@ -127,6 +146,7 @@
         getServiceForHost,
         includesServiceHost,
         getServiceIdFromValue,
-        reachedMilestone
+        reachedMilestone,
+        wrappedYear
     });
 })();
