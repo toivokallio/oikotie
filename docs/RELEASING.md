@@ -8,6 +8,8 @@
    submits the version to the Chrome Web Store and Firefox Add-ons.
 5. `npm run release -- --status` shows how far the reviews are. Each store
    publishes the update by itself once it is approved.
+6. Tag the commit and add a GitHub release with the two zips from
+   `dist/releases/`: `gh release create v<version> --target <commit> <zips>`.
 
 If one store fails, fix the cause and run step 4 again: a version already
 submitted to a store is skipped there.
