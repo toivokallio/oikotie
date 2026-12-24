@@ -1,7 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/ongelma", "destination": "/tuki/index.html" },
+    { "source": "/koulu", "destination": "/tuki/index.html" },
+    { "source": "/palaute", "destination": "/tuki/index.html" }
+  ],
   "redirects": [
-    { "source": "/support", "destination": "https://forms.gle/bDJZyb3WbQ5Twrsr9", "permanent": false },
+    { "source": "/support", "destination": "/tuki", "permanent": false },
     { "source": "/privacy", "destination": "https://github.com/toivokallio/oikotie/blob/main/PRIVACY.md", "permanent": false }
   ]
 }

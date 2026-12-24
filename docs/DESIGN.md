@@ -7,6 +7,9 @@ cut-corner O with its lime stroke, Schibsted Grotesk); lime lives only in the
 logo. Picked in December 2026 over a spruce-and-lime look and a system-font
 look.
 
+Support pages (`site/tuki/`): `/tuki`, `/ongelma`, `/koulu` and `/palaute` are one file;
+the forms go to `site/api/contact.mjs`, which emails them. See them with `npm run preview:site`.
+
 Every surface shares the tokens in [ui/brand.css](../ui/brand.css). The in-page
 overlays restate them in `OVERLAY_TOKENS` in
 [scripts/content-common.js](../scripts/content-common.js) and the site in its

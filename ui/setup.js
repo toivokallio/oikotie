@@ -32,7 +32,7 @@ function normalizeSchoolSearchValue(value) {
         .trim();
 }
 
-const schoolSupportRequestUrl = 'https://forms.gle/yqLxByjw8DdKbaWe9';
+const schoolSupportRequestUrl = 'https://oikotie.app/koulu';
 
 const preconfiguredSchoolDomainGroups = Array.isArray(globalThis.KAMPUS_PRECONFIGURED_SCHOOL_DOMAIN_GROUPS)
     ? globalThis.KAMPUS_PRECONFIGURED_SCHOOL_DOMAIN_GROUPS

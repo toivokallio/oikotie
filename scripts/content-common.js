@@ -273,7 +273,7 @@
 
     const PAUSE_KEY = 'oikotie-paused-until';
     const CLICKS_KEY = 'oikotie-clicks';
-    const REPORT_URL = 'https://forms.gle/bDJZyb3WbQ5Twrsr9';
+    const REPORT_URL = 'https://oikotie.app/ongelma';
 
     let automationStopped = false;
     const stopListeners = new Set();
