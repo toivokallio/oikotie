@@ -87,7 +87,7 @@ These are required and are the most common reason for review rejection. Answer e
 
 | Permission | Justification |
 |---|---|
-| `storage` | Saves the user's chosen school, its login address, interface language and on/off toggles. Nothing else is stored. |
+| `storage` | Saves the user's settings: chosen school, its login address, role, school level, interface language and on/off toggles. During a sign-in it also keeps a temporary local note of which step the sign-in has reached. Usernames and passwords are never stored. |
 | `scripting` | Registers the login-page content script for the one school login domain the user selects in settings. Done at runtime so the extension only ever gets access to that single domain, never to every school's. |
 | Host: `kirjautuminen.sanomapro.fi`, `sanomapro.fi`, `www.sanomapro.fi` | Kampus login and landing pages, where the extension clicks the MPASSid button and redirects the landing page to Kampus. |
 | Host: `nova.otava.fi` | Nova landing and login pages, where the extension picks the user's role and clicks the MPASSid button. |
@@ -106,7 +106,7 @@ Certify: does not sell data · does not use data for unrelated purposes · does 
 ## AMO — listing fields
 
 - **Categories:** Other. (Not Privacy & Security — it isn't a privacy tool, and reviewers dislike category padding.)
-- **Email:** leave empty; the Google Forms handle support and a listed address attracts spam.
+- **Email:** support@oikotie.app, once a test mail has arrived.
 - **Description markup:** AMO accepts `<b> <i> <a> <ul> <ol> <li>` — use them for the headings and lists; plain Markdown is not rendered.
 - **Release notes:** sent by `npm run release` from [release-notes.json](release-notes.json), without any Chrome re-approval paragraph — Firefox grants new host permissions on update without disabling the add-on.
 - **Support site:** https://github.com/toivokallio/oikotie/issues
