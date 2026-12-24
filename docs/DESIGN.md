@@ -60,7 +60,7 @@ Every hop is someone else's server, so the sign-in panel has three more
 states (preview them in the gallery):
 
 - **Slow.** After 8 seconds on one step the panel names the site it is
-  waiting on ("MPASSid ei pidä kiirettä.") and offers "Kirjaudun itse", which
+  waiting on ("MPASSid on nyt hidas.") and offers "Kirjaudun itse", which
   closes it and keeps Oikotie off that tab for three minutes. Esc does the same.
 - **Failed.** When a step runs out of time the panel becomes a plain message
   with no veil: the site isn't responding, or the page has changed. Oikotie

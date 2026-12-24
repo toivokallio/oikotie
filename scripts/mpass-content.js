@@ -71,28 +71,81 @@
         }, CONTINUE_POLL_INTERVAL_MS);
     }
 
-    // Find school item by text content (matches configured school name)
-    // Whether a school entry on the page is the configured school. Every word
-    // of the configured name has to appear: matching on any single word made
-    // "Alppilan lukio" accept "Otaniemen lukio", because both contain "lukio".
-    function matchesConfiguredSchool(text, searchTerm) {
-        const haystack = (text || '').toLowerCase();
-        const term = (searchTerm || '').trim().toLowerCase();
-        if (!term) {
-            return false;
+    // The picker writes each school as "Name (Town)". The configured school is
+    // either that whole label (for names several towns share) or just the name.
+    // Only an exact name counts: "contains" sent Salon lukio's students to
+    // Oulunsalon lukio, whose name has theirs inside it. A school that isn't
+    // found is left for the user to pick, which beats another town's login page.
+    // Returns 0 for no match, higher for a better one. Two schools' names differ
+    // only by a double space, so exact spacing beats collapsed.
+    function schoolMatchRank(text, schoolName) {
+        const exactSpacing = (text || '').trim().startsWith((schoolName || '').trim()) ? 0.5 : 0;
+        const label = (text || '').replace(/\s+/g, ' ').trim();
+        const wanted = (schoolName || '').replace(/\s+/g, ' ').trim();
+        if (!wanted || label.slice(0, wanted.length).toLowerCase() !== wanted.toLowerCase()) {
+            return 0;
         }
-        const termParts = term.split(/\s+/).filter(Boolean);
-        return haystack.includes(term) || termParts.every((part) => haystack.includes(part));
+        // Two schools' names differ only by a capital letter.
+        const sameCase = label.startsWith(wanted) ? 1 : 0;
+        const rest = label.slice(wanted.length);
+        if (!rest) {
+            return 3 + sameCase + exactSpacing;
+        }
+        return isOneBracketedPart(rest) ? 1 + sameCase + exactSpacing : 0;
     }
 
-    function findSchoolByText(searchTerm) {
-        const items = document.querySelectorAll('[id^="item-"], .listItem, .schoolItem, li, div[role="option"]');
-        for (const item of items) {
-            if (matchesConfiguredSchool(item.textContent, searchTerm)) {
-                return item;
+    // " (Salo)" and " (Riihimäen kaupunki (perusaste))", but not
+    // " (1.-6.) (Kaustinen)", where the first part belongs to the name.
+    function isOneBracketedPart(text) {
+        if (!text.startsWith(' (') || !text.endsWith(')')) {
+            return false;
+        }
+        let depth = 0;
+        for (let i = 1; i < text.length; i++) {
+            if (text[i] === '(') depth++;
+            if (text[i] === ')') depth--;
+            if (depth === 0) return i === text.length - 1;
+        }
+        return false;
+    }
+
+    // The configured school among the search results. `ambiguous` means several
+    // towns have a school with exactly this name, so picking one would be a guess.
+    function findSchool(schoolName) {
+        let best = [];
+        let bestRank = 0;
+        document.querySelectorAll('[id^="item-"], .listItem, .schoolItem, li, div[role="option"]').forEach((item) => {
+            if (item.closest('#selectedList')) return;
+            const rank = schoolMatchRank(item.textContent, schoolName);
+            if (!rank || rank < bestRank) return;
+            if (rank > bestRank) {
+                best = [];
+                bestRank = rank;
+            }
+            // An element inside one already found is the same school.
+            if (!best.some((found) => found.contains(item))) best.push(item);
+        });
+        return { item: best.length === 1 ? best[0] : null, ambiguous: best.length > 1 };
+    }
+
+    // The schools picked earlier in this browser, shown above the search.
+    // Their town is written differently here ("Espoon kaupunki"), so a
+    // configured "Name (Town)" is searched for instead.
+    const LAST_SELECTED = '#selectedList > div > div.listItem > div';
+
+    function findLastSelected(schoolName) {
+        let best = null;
+        let bestRank = 0;
+        for (const entry of document.querySelectorAll(LAST_SELECTED)) {
+            const title = entry.querySelector('.selectedTitle') || entry;
+            const rank = schoolMatchRank(title.textContent, schoolName);
+            if (rank > bestRank) {
+                best = entry;
+                bestRank = rank;
             }
         }
-        return null;
+        // Another capital or spacing may be another school: search instead.
+        return bestRank % 1 === 0.5 ? best : null;
     }
 
     // Helper: observe for a selector to appear in the DOM and resolve with the element (or null on timeout)
@@ -159,18 +212,16 @@
         }
 
         // State 1: Check if there's a "last selected" school
-        const lastSelectedSchool = document.querySelector('#selectedList > div > div.listItem > div');
+        const lastSelectedSchool = findLastSelected(schoolName);
         if (lastSelectedSchool) {
-            if (matchesConfiguredSchool(lastSelectedSchool.textContent, searchTerm)) {
-                console.log('Oikotie: Found last selected school matching config, clicking it');
-                if (!common.allowAutomatedClick()) {
-                    return 'stopped';
-                }
-                common.countSignIn(serviceIdInUse);
-                lastSelectedSchool.click();
-                common.markOverlayStepDone();
-                return 'clicked_last_selected';
+            console.log('Oikotie: Found last selected school matching config, clicking it');
+            if (!common.allowAutomatedClick()) {
+                return 'stopped';
             }
+            common.countSignIn(serviceIdInUse);
+            lastSelectedSchool.click();
+            common.markOverlayStepDone();
+            return 'clicked_last_selected';
         }
 
         // State 2: Check if we need to search for and select the configured school
@@ -185,7 +236,11 @@
                 return 'searching_school';
             }
 
-            const schoolItem = findSchoolByText(searchTerm);
+            const { item: schoolItem, ambiguous } = findSchool(schoolName);
+            if (ambiguous) {
+                common.failLoadingOverlay('manySchools');
+                return 'stopped';
+            }
             const continueButton = document.querySelector('#continueButton');
 
             if (schoolItem && continueButton) {
@@ -253,27 +308,24 @@
         common.showLoadingOverlay(t(uiLanguage, 'commonLoggingInLabel'), { serviceId });
 
         // First: try immediate presence of last-selected school (only if it matches configured school)
-        const lastNow = document.querySelector('#selectedList > div > div.listItem > div');
-        if (lastNow && searchTerm) {
-            if (matchesConfiguredSchool(lastNow.textContent, searchTerm)) {
-                console.log('Oikotie: Found last selected school matching config, clicking it');
-                if (!common.allowAutomatedClick()) return;
-                common.countSignIn(serviceId);
-                try { lastNow.click(); common.markOverlayStepDone(); } catch (e) { console.error('Error clicking last selected', e); }
-                return;
-            }
+        const lastNow = findLastSelected(schoolName);
+        if (lastNow) {
+            console.log('Oikotie: Found last selected school matching config, clicking it');
+            if (!common.allowAutomatedClick()) return;
+            common.countSignIn(serviceId);
+            try { lastNow.click(); common.markOverlayStepDone(); } catch (e) { console.error('Error clicking last selected', e); }
+            return;
         }
 
         // Wait briefly for the last-selected school to appear. If it matches config, click and stop.
-        const observedLast = await observeSelector('#selectedList > div > div.listItem > div', 2000);
-        if (observedLast && searchTerm) {
-            if (matchesConfiguredSchool(observedLast.textContent, searchTerm)) {
-                console.log('Oikotie: Observed last selected school matching config, clicking');
-                if (!common.allowAutomatedClick()) return;
-                common.countSignIn(serviceId);
-                try { observedLast.click(); common.markOverlayStepDone(); } catch (e) { console.error('Error clicking observed element', e); }
-                return;
-            }
+        await observeSelector(LAST_SELECTED, 2000);
+        const observedLast = findLastSelected(schoolName);
+        if (observedLast) {
+            console.log('Oikotie: Observed last selected school matching config, clicking');
+            if (!common.allowAutomatedClick()) return;
+            common.countSignIn(serviceId);
+            try { observedLast.click(); common.markOverlayStepDone(); } catch (e) { console.error('Error clicking observed element', e); }
+            return;
         }
 
         // If last-selected did not appear within the timeout, proceed to search/other handling
@@ -306,7 +358,7 @@
 
             await new Promise(r => setTimeout(r, 800));
 
-            const schoolItem = findSchoolByText(searchTerm);
+            const schoolItem = findSchool(schoolName).item;
             if (schoolItem) {
                 console.log('Oikotie: School found, clicking it');
                 selectSchoolAndContinue(schoolItem);
@@ -324,12 +376,31 @@
             // periodically makes it search again once the data is really there.
             const start = Date.now();
             let lastRetry = Date.now();
+            let ambiguousPolls = 0;
             const checkInterval = setInterval(() => {
                 if (common.isAutomationPaused()) {
                     clearInterval(checkInterval);
                     return;
                 }
-                const el = findSchoolByText(searchTerm);
+                // Schools picked earlier show up only once the list has loaded.
+                const remembered = findLastSelected(schoolName);
+                if (remembered) {
+                    clearInterval(checkInterval);
+                    if (!common.allowAutomatedClick()) return;
+                    common.countSignIn(serviceIdInUse);
+                    remembered.click();
+                    common.markOverlayStepDone();
+                    return;
+                }
+                const { item: el, ambiguous } = findSchool(schoolName);
+                // Seen twice in a row, so the results have settled.
+                ambiguousPolls = ambiguous ? ambiguousPolls + 1 : 0;
+                if (ambiguousPolls >= 2) {
+                    clearInterval(checkInterval);
+                    console.log('Oikotie: Several towns have a school with this name, leaving the choice to the user');
+                    common.failLoadingOverlay('manySchools');
+                    return;
+                }
                 if (el) {
                     clearInterval(checkInterval);
                     console.log('Oikotie: Found school item, clicking it');
@@ -349,7 +420,7 @@
                 if (Date.now() - start > SCHOOL_SEARCH_TIMEOUT_MS) {
                     clearInterval(checkInterval);
                     console.log('Oikotie: School item not found after', SCHOOL_SEARCH_TIMEOUT_MS, 'ms');
-                    common.failLoadingOverlay('notFound');
+                    common.failLoadingOverlay('schoolNotFound');
                 }
             }, SCHOOL_POLL_INTERVAL_MS);
 

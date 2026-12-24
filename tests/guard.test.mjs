@@ -91,7 +91,7 @@ const CASES = [
             const p = await panel(page);
             await page.close();
             if (!p) return 'no panel';
-            if (!/Nova ei pidä kiirettä/.test(p.slow || '')) return `slow note was "${p.slow}"`;
+            if (!/Nova on nyt hidas/.test(p.slow || '')) return `slow note was "${p.slow}"`;
             return null;
         }
     },
@@ -129,10 +129,15 @@ const CASES = [
             const during = await panel(page);
             await wait(2300);
             const after = await panel(page);
+            const clicksAtFailure = clicks.length;
+            await wait(1500);
             await page.close();
-            if (clicks.length !== 1) return `expected one click, got ${clicks.length}`;
+            // The page never starts to leave, so the click is made again until
+            // Oikotie gives up, and never after that.
+            if (!clicksAtFailure) return 'the button was never clicked';
+            if (clicks.length !== clicksAtFailure) return 'still clicking after giving up';
             if (!during || during.active !== 'MPASSid') return `active step during the wait was ${during && during.active}`;
-            if (!/MPASSid ei pidä kiirettä/.test(during.slow || '')) return `slow note was "${during.slow}"`;
+            if (!/MPASSid on nyt hidas/.test(during.slow || '')) return `slow note was "${during.slow}"`;
             if (!after || !/MPASSid ei vastaa/.test(after.title || '')) return `title after was "${after && after.title}"`;
             return null;
         }

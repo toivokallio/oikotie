@@ -125,6 +125,8 @@
                 {
                     overlayMessage: t(uiLanguage, 'commonLoggingInLabel'),
                     overlayMode: 'immediate',
+                    // The button is there before Nova's code answers it.
+                    clickUntilLeaving: true,
                     onGiveUp: () => console.log('Oikotie: Could not find the Nova MPASSid button in time')
                 }
             );

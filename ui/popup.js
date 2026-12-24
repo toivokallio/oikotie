@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderServiceRows();
 
     const settings = await loadSettings();
+    if (typeof settings.schoolName !== 'string') settings.schoolName = '';
     const hasSchool = Boolean((settings.schoolName || '').trim());
     setupState.hidden = hasSchool;
 
@@ -44,7 +45,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     for (const [id, input] of serviceInputs) {
         // Absent means enabled: a service added in a later version must not
         // read as switched off for existing users.
-        input.checked = settings.servicesEnabled[id] !== false;
+        input.checked = settings.servicesEnabled?.[id] !== false;
     }
     schoolDisplay.textContent = settings.schoolName || '';
     schoolDisplay.title = settings.schoolName || '';
@@ -88,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         let count = 0;
         try {
             const { signIns } = await extensionApi.storage.local.get({ signIns: null });
-            count = signIns?.count || 0;
+            count = Math.max(0, Math.floor(Number(signIns?.count)) || 0);
         } catch (error) {
             console.error('Oikotie: could not load the sign-in count', error);
         }
@@ -201,7 +202,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         after?.();
     }
 
-    async function saveService(id, input) {
+    // One save at a time: they all change the same stored object, and two at
+    // once would undo each other.
+    let lastServiceSave = Promise.resolve();
+    function saveService(id, input) {
+        lastServiceSave = lastServiceSave.then(() => storeService(id, input));
+    }
+
+    async function storeService(id, input) {
         try {
             const { servicesEnabled } = await extensionApi.storage.sync.get({
                 servicesEnabled: services.DEFAULT_SERVICES_ENABLED || {}

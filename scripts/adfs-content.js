@@ -73,14 +73,25 @@
         } catch (e) {}
     }
 
+    // Once the user has clicked or pressed anything here, the focus is theirs:
+    // moving it would swallow the password they are typing.
+    let userIsHere = false;
+    for (const type of ['pointerdown', 'keydown']) {
+        document.addEventListener(type, (event) => { userIsHere ||= event.isTrusted; }, true);
+    }
+
     function nudgeCredentialFields() {
-        if (isFirefoxLikeBrowser) {
+        if (isFirefoxLikeBrowser || userIsHere) {
             return;
         }
 
+        const focused = document.activeElement;
         const { userField, passField } = getAdfsElements();
         nudgeField(userField);
         nudgeField(passField);
+        if (focused && focused !== document.body) {
+            try { focused.focus(); } catch (e) {}
+        }
     }
 
     function clickSignInButton() {
@@ -117,15 +128,18 @@
             signInButton.focus && signInButton.focus();
             signInButton.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
             signInButton.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window }));
-            signInButton.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
-            if (typeof signInButton.click === 'function') {
-                signInButton.click();
-            }
+
+            // Sent once only: a wrong password sent twice counts as two tries.
+            let sent = false;
+            const markSent = () => { sent = true; };
+            window.addEventListener('submit', markSent, true);
+            window.addEventListener('beforeunload', markSent);
+            signInButton.click();
 
             if (form && typeof form.requestSubmit === 'function') {
                 setTimeout(() => {
                     try {
-                        if (window.location.pathname.startsWith('/adfs/ls/')) {
+                        if (!sent && !schoolShowsError() && window.location.pathname.startsWith('/adfs/ls/')) {
                             form.requestSubmit(signInButton);
                         }
                     } catch (e) {}
@@ -240,9 +254,12 @@
         // letter: a half-typed password must never be sent. From the first
         // key in a field, signing in is theirs.
         const leaveToUser = (event) => {
-            const typed = event.type === 'paste'
+            // AltGr counts as Ctrl on Windows; dead keys (~ ^ ´) come as "Dead".
+            const altGr = event.getModifierState?.('AltGraph') || (event.ctrlKey && event.altKey);
+            const typed = event.type === 'paste' || event.type === 'compositionstart'
+                || event.isComposing || event.key === 'Dead'
                 || event.key === 'Backspace' || event.key === 'Delete'
-                || (event.key?.length === 1 && !event.ctrlKey && !event.metaKey);
+                || (event.key?.length === 1 && (altGr || !event.ctrlKey) && !event.metaKey);
             if (finished || !typed) return;
             finished = true;
             removeElementWithFade(HINT_OVERLAY_ID);
@@ -253,7 +270,15 @@
         for (const field of [userField, passField].filter(Boolean)) {
             field.addEventListener('keydown', leaveToUser, true);
             field.addEventListener('paste', leaveToUser, true);
+            field.addEventListener('compositionstart', leaveToUser, true);
         }
+
+        browserApi.storage.onChanged?.addListener((changes, area) => {
+            if (area !== 'sync' || changes.autoFillCredentialsEnabled?.newValue !== false || finished) return;
+            finished = true;
+            removeElementWithFade(HINT_OVERLAY_ID);
+            common.hideLoadingOverlay();
+        });
 
         installFieldWatchers(() => {
             tryContinue();
