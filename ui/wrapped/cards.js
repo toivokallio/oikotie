@@ -404,7 +404,7 @@ async function drawPoster(canvas, stats, t, combo) {
     title(t.title(stats.year), 72, 142, 62);
     c.drawImage(flower, 160, 165, 760, 760);
     title(t.types[stats.type][0].replace('-', ''), 72, 1006, 86);
-    const time = duration(stats.minutes).map(([n, unit]) => `${n}\u00a0${unit}`).join(' ');
+    const time = duration(stats.minutes).map(([n, unit]) => `${n}${unit}`).join(' ');
     const tie = stats.services[1]?.n === stats.services[0].n;
     const facts = [[t.number(stats.total), t.posterTotal(stats.total)], [time, t.posterSaved], tie ? t.posterTie : [stats.services[0].name, t.posterFirst]];
     facts.forEach(([value, label], i) => {

@@ -100,9 +100,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const minutes = Math.floor(count * 10 / 60);
         const hours = Math.floor(minutes / 60);
-        const time = !minutes ? `${count * 10} s`
-            : !hours ? `${minutes} min`
-            : [`${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
+        const time = !minutes ? `${count * 10}s`
+            : !hours ? `${minutes}min`
+            : [`${hours}h`, minutes % 60 && `${minutes % 60}min`].filter(Boolean).join(' ');
         el('tallyTime').textContent = t(lang, 'popupTallyTime').replace('{time}', time);
         el('tallyNote').textContent = t(lang, count === 1 ? 'popupTallyOne' : 'popupTallyMany')
             .replace('{count}', formatCount(count));
