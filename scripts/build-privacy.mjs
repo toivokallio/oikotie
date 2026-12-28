@@ -8,7 +8,7 @@ const target = new URL('site/privacy/index.html', root);
 const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const slug = text => text.toLowerCase().replace(/[^a-z0-9 -]/g, '').trim().replace(/ +/g, '-');
 const inline = text => escape(text)
-    .replace(/https?:\/\/[^\s<)]*[^\s<).,;:]/g, url => `<a href="${url}">${url}</a>`)
+    .replace(/https?:\/\/[^\s<)]*[^\s<).,;:]/g, url => `<a href="${url}">${url.replace(/([^/:])\//g, '$1/<wbr>')}</a>`)
     .replace(/[\w.]+@[\w-]+(?:\.[\w-]+)+/g, mail => `<a href="mailto:${mail}">${mail}</a>`);
 
 const read = async file => (await readFile(new URL(file, root), 'utf8')).trim();

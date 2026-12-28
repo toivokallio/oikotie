@@ -1,4 +1,4 @@
-# Privacy policy — Oikotie
+# Oikotie privacy policy
 
 *Last updated 2026-12-24*
 

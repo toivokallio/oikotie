@@ -17,7 +17,7 @@
         messageHint: 'For example: I opened Nova, and Oikotie stopped at choosing the school.',
         services: 'Which service?',
         optional: '(optional)',
-        rating: 'How well does Oikotie work for you?',
+        rating: 'Does Oikotie work for you?',
         rating1: 'Well',
         rating2: 'Most of the time',
         rating3: 'Sometimes',
