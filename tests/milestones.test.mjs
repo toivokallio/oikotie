@@ -27,11 +27,11 @@ async function open(count, milestoneSeen, waitMs = 2400) {
 
 try {
     // [sign-ins, last one seen, number on the card]
-    const cases = [[99, 0, null], [100, 0, '100'], [499, 100, null], [500, 100, '500'], [1234, 500, '1000'], [1999, 1000, null], [2000, 1000, '2000'], ['x', 0, null]];
+    const cases = [[99, 0, null], [100, 0, '100'], [499, 100, null], [500, 100, '500'], [1234, 500, '1\u00a0000'], [1999, 1000, null], [2000, 1000, '2\u00a0000'], ['x', 0, null]];
     await Promise.all(cases.map(async ([count, before, expected]) => {
         const { shown, seen } = await open(count, before);
         assert.equal(await shown(), expected, `${count} sign-ins, ${before} seen`);
-        assert.equal(await seen(), expected ? Number(expected) : before);
+        assert.equal(await seen(), expected ? Number(expected.replace(/\D/g, '')) : before);
     }));
     console.log('PASS  the right milestone shows, and only once');
 
