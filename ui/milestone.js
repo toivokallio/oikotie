@@ -58,8 +58,9 @@
             for (const dot of dots) {
                 const age = Math.min(1, Math.max(0, (progress - dot.at) / 0.28));
                 if (!age) continue;
-                // Past its size and back, rising the last bit into place.
-                const pop = 1 + 2.2 * (age - 1) ** 3 + 1.2 * (age - 1) ** 2;
+                // Past its size and back, rising the last bit into place. Rounding can
+                // put a dot that has only just started below zero, which arc() refuses.
+                const pop = Math.max(0, 1 + 2.2 * (age - 1) ** 3 + 1.2 * (age - 1) ** 2);
                 const y = Math.min(dot.y + (1 - age) ** 2 * 26, height - radius * pop);
                 context.moveTo(dot.x + radius * pop, y);
                 context.arc(dot.x, y, radius * pop, 0, Math.PI * 2);
