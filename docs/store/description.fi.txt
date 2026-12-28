@@ -1,6 +1,6 @@
 Kyllästyitkö klikkailemaan samoja kirjautumisnappeja joka tunti? Oikotie tekee sen puolestasi.
 
-Kun avaat Kampuksen, Novan tai Studeon, Oikotie hoitaa kirjautumisen puolestasi, ilman että sinun tarvitsee koskea koneeseen. Säästät noin 10 sekuntia joka kerta kun kirjaudut!
+Kun avaat Kampuksen, Novan tai Studeon, Oikotie hoitaa kirjautumisen napit puolestasi. Säästät ainakin 10 sekuntia joka kerta kun kirjaudut!
 
 NÄIN PÄÄSET ALKUUN
 1. Lisää Oikotie selaimeesi.
@@ -12,7 +12,7 @@ SALASANASI EI KUULU OIKOTIELLE
 Oikotie ei tallenna salasanaasi eikä lähetä tietojasi minnekään. Se muistaa vain koulusi, valintasi ja sen, milloin se on kirjannut sinut sisään. Nekin pysyvät omassa selaimessasi.
 
 HYVÄ TIETÄÄ
-• Selain täyttää salasanan, jos olet tallentanut sen. Joissain kouluissa painat vielä itse Kirjaudu.
+• Selain täyttää salasanan, jos olet tallentanut sen. Espoossa Oikotie painaa myös Kirjaudu, muualla painat sen itse.
 • Voit laittaa Oikotien pois päältä milloin vain, vaikka vain yhdessä palvelussa.
 • Jos jokin sivu on hidas tai ei vastaa, Oikotie kertoo sen ja voit jatkaa itse.
 • Oikotie on ilmainen.

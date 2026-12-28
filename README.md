@@ -1,6 +1,6 @@
 # Oikotie
 
-Skip the login. Oikotie is a browser extension that presses the sign-in buttons for you on the learning platforms Finnish schools use: **Kampus** (Sanoma Pro), **Nova** (Otava) and **Studeo**. It saves about 10 seconds every time you sign in.
+Skip the login. Oikotie is a browser extension that presses the sign-in buttons for you on the learning platforms Finnish schools use: **Kampus** (Sanoma Pro), **Nova** (Otava) and **Studeo**. It saves at least 10 seconds every time you sign in.
 
 Website and help: https://oikotie.app
 

@@ -7,37 +7,32 @@ import { T } from './theme';
 // diagram: the tagline already names all three services, and drawing every
 // branch turned this into a flowchart. One flow, shown properly.
 //
-// Tiles are cropped to what identifies a page at this size - a coloured header,
-// a logo, a branded panel - not to its login form, which is white boxes and
-// unreadable text however much you zoom.
+// The arrows run through the pages' empty margins, never over a word or logo.
 
 export type CollageProps = {
   width: number;
   height: number;
 };
 
-type Quad = { src: string; pos: string; zoom: number };
+type Quad = { x: number; y: number; src: string };
 
 export const Collage: React.FC<CollageProps> = ({ width: W, height: H }) => {
   const w = W / 2, h = H / 2;
 
-  const quads: (Quad & { x: number; y: number })[] = [
-    // Sanoma Pro's green wordmark and the orange KIRJAUDU button.
-    { x: 0, y: 0, src: 'tiles/kampus.png', pos: '50% 13%', zoom: 1.45 },
-    // MPASSid's navy bar and the lilac "Viimeksi valitut" panel.
-    { x: w, y: 0, src: 'tiles/mpass.png', pos: '62% 26%', zoom: 1.1 },
-    // Signed in: the Kampus front page.
-    { x: 0, y: h, src: 'tiles/dashboard.png', pos: '50% 22%', zoom: 1.55 },
-    // Espoo's blue graphic and the ESPOO ESBO mark.
-    { x: w, y: h, src: 'tiles/espoo.png', pos: '52% 42%', zoom: 1.15 },
+  // Whole pages, captured in the quadrants' own 3:2 shape, so nothing is cut off.
+  const quads: Quad[] = [
+    { x: 0, y: 0, src: 'tiles/flow-kampus.png' },
+    { x: w, y: 0, src: 'tiles/flow-mpass.png' },
+    { x: 0, y: h, src: 'tiles/flow-dashboard.png' },
+    { x: w, y: h, src: 'tiles/flow-school.png' },
   ];
 
   // Flow: entry -> MPASSid -> school login -> in. Three arrows, each with its
   // own weight and curvature so they read as drawn rather than plotted.
   const arrows = [
-    { d: `M ${W * 0.30} ${H * 0.20} C ${W * 0.40} ${H * 0.13}, ${W * 0.46} ${H * 0.16}, ${W * 0.545} ${H * 0.235}`, sw: 4.6 },
-    { d: `M ${W * 0.93} ${H * 0.40} C ${W * 0.975} ${H * 0.50}, ${W * 0.93} ${H * 0.56}, ${W * 0.845} ${H * 0.615}`, sw: 4.2 },
-    { d: `M ${W * 0.62} ${H * 0.86} C ${W * 0.55} ${H * 0.93}, ${W * 0.47} ${H * 0.90}, ${W * 0.405} ${H * 0.815}`, sw: 4.6 },
+    { d: `M ${W * 0.41} ${H * 0.19} C ${W * 0.45} ${H * 0.115}, ${W * 0.52} ${H * 0.115}, ${W * 0.57} ${H * 0.19}`, sw: 4.6 },
+    { d: `M ${W * 0.925} ${H * 0.33} C ${W * 0.975} ${H * 0.41}, ${W * 0.98} ${H * 0.53}, ${W * 0.93} ${H * 0.62}`, sw: 4.2 },
+    { d: `M ${W * 0.62} ${H * 0.79} C ${W * 0.57} ${H * 0.89}, ${W * 0.47} ${H * 0.94}, ${W * 0.33} ${H * 0.918}`, sw: 4.6 },
   ];
 
   return (
@@ -48,8 +43,7 @@ export const Collage: React.FC<CollageProps> = ({ width: W, height: H }) => {
           background: '#fff',
         }}>
           <Img src={staticFile(q.src)} style={{
-            width: '100%', height: '100%', objectFit: 'cover', objectPosition: q.pos, display: 'block',
-            transform: `scale(${q.zoom})`, transformOrigin: q.pos,
+            width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', display: 'block',
           }} />
         </div>
       ))}
