@@ -61,25 +61,18 @@ export const Collage: React.FC<CollageProps> = ({ width: W, height: H }) => {
             <path d="M1.5 1 L8.5 5 L1.5 9" fill="none" stroke="#141a18" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
           </marker>
           <filter id="blur" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="6" />
-          </filter>
-          <filter id="hand" x="-6%" y="-6%" width="112%" height="112%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves={2} seed={11} result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale={2.4} />
-          </filter>
-          <filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
-            <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#fff" floodOpacity="0.9" />
+            <feGaussianBlur stdDeviation="4" />
           </filter>
         </defs>
         {/* each arrow floats a little above the page: a soft shadow below and to the right */}
-        <g fill="none" stroke="#141a18" strokeLinecap="round" strokeLinejoin="round" opacity={0.28}
-           markerEnd="url(#head-shadow)" filter="url(#blur)" transform="translate(14 26)">
+        <g fill="none" stroke="#141a18" strokeLinecap="round" strokeLinejoin="round" opacity={0.2}
+           markerEnd="url(#head-shadow)" filter="url(#blur)" transform="translate(6 12)">
           {arrows.map((a, i) => <path key={i} d={a.d} strokeWidth={a.sw + 2} />)}
         </g>
         <g fill="none" stroke={T.text} strokeLinecap="round" strokeLinejoin="round"
-           markerEnd="url(#head)" filter="url(#hand)">
+           markerEnd="url(#head)">
           {arrows.map((a, i) => (
-            <path key={i} d={a.d} strokeWidth={a.sw} style={{ filter: 'url(#lift)' }} />
+            <path key={i} d={a.d} strokeWidth={a.sw} />
           ))}
         </g>
       </svg>
