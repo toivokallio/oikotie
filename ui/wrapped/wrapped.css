@@ -30,6 +30,7 @@ body { font: 500 16px/1.35 "Familjen Grotesk", sans-serif; }
 .letter { display: inline-block; transform-origin: 0 80%; }
 
 .roll { display: inline-flex; line-height: 1; }
+.mark { min-width: 0.16em; white-space: pre; }
 .column { position: relative; display: inline-block; height: 1em; overflow: clip; overflow-clip-margin: 0; }
 .ghost { visibility: hidden; }
 .strip { position: absolute; left: 50%; top: 0; width: 0; will-change: transform; }

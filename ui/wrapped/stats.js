@@ -104,5 +104,6 @@ function pickType(stats) {
 }
 
 export function duration(minutes) {
-    return minutes < 60 ? [[minutes, 'min']] : [[Math.floor(minutes / 60), 'h'], [minutes % 60, 'min']];
+    const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
+    return !hours ? [[rest, 'min']] : rest ? [[hours, 'h'], [rest, 'min']] : [[hours, 'h']];
 }

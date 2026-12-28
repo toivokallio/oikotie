@@ -125,7 +125,8 @@
     transition: opacity 200ms var(--ease);
 }
 
-.list.is-off {
+.list.is-off,
+#autofillGroup.is-off .row-name {
     opacity: 0.55;
 }
 

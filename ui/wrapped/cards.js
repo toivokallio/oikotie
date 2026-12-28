@@ -85,7 +85,7 @@ const count = {
         const big = el('div', 'big', number, unit);
         root.append(canvas, el('div', 'top', title, text), big);
         m.letters(title, { delay: 350, style: entrance });
-        const done = m.roll(number, stats.total, { delay: 700 });
+        const done = m.roll(number, t.number(stats.total), { delay: 700 });
         // Four digits don't fit a phone at full size.
         const room = root.clientWidth - big.offsetLeft * 2;
         if (number.offsetWidth > room) big.style.fontSize = `${parseFloat(getComputedStyle(big).fontSize) * room / number.offsetWidth}px`;
@@ -404,9 +404,9 @@ async function drawPoster(canvas, stats, t, combo) {
     title(t.title(stats.year), 72, 142, 62);
     c.drawImage(flower, 160, 165, 760, 760);
     title(t.types[stats.type][0].replace('-', ''), 72, 1006, 86);
-    const time = stats.minutes < 60 ? `${stats.minutes} min` : `${Math.floor(stats.minutes / 60)}h ${stats.minutes % 60}min`;
+    const time = duration(stats.minutes).map(([n, unit]) => `${n}\u00a0${unit}`).join(' ');
     const tie = stats.services[1]?.n === stats.services[0].n;
-    const facts = [[String(stats.total), t.posterTotal(stats.total)], [time, t.posterSaved], tie ? t.posterTie : [stats.services[0].name, t.posterFirst]];
+    const facts = [[t.number(stats.total), t.posterTotal(stats.total)], [time, t.posterSaved], tie ? t.posterTie : [stats.services[0].name, t.posterFirst]];
     facts.forEach(([value, label], i) => {
         const x = 72 + [0, 300, 640][i];
         c.letterSpacing = '-1px';

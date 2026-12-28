@@ -105,8 +105,17 @@ export class Motion {
         node.classList.add('roll');
         node.setAttribute('role', 'text');
         node.setAttribute('aria-label', String(value));
-        const digits = String(value).split('');
-        digits.forEach((digit, i) => {
+        const digits = String(value).replace(/\D/g, '').split('');
+        let i = -1;
+        for (const digit of String(value)) {
+            // The thousands separator stands still between the digits.
+            if (!/\d/.test(digit)) {
+                const mark = el('span', 'mark', digit);
+                mark.setAttribute('aria-hidden', 'true');
+                node.append(mark);
+                continue;
+            }
+            i++;
             const turns = i + 1;
             const strip = el('span', 'strip');
             for (let n = 0; n <= turns * 10 + Number(digit); n++) strip.append(el('span', '', String(n % 10)));
@@ -118,7 +127,7 @@ export class Motion {
                 delay: delay + i * 120, duration: duration + i * 260, easing: spring({ bounce: 0.14, duration: 1000 }).easing
             });
             this.play(column, [{ opacity: 0 }, { opacity: 1 }], { delay: delay + i * 120, duration: 160 });
-        });
+        }
         return delay + duration * 0.7 + digits.length * 260;
     }
 

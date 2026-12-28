@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { launchBrowser, ROOT } from './harness.mjs';
 import { PEOPLE, makeLog } from '../wrapped/people.js';
-import { summarise } from '../ui/wrapped/stats.js';
+import { duration, summarise } from '../ui/wrapped/stats.js';
 import { TEXTS } from '../ui/wrapped/text.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -143,6 +143,10 @@ const signIns = (log, count = 216) => ({ count, last: {}, log });
     assert.equal(summarise(few(5), 2027).total, 5);
     console.log('PASS  five sign-ins are enough, a damaged log is not');
 }
+
+// ---- Times and large numbers
+assert.deepEqual([36, 60, 83].map(duration), [[[36, 'min']], [[1, 'h']], [[1, 'h'], [23, 'min']]], 'a full hour has no "0 min"');
+assert.deepEqual([TEXTS.fi.number(2916), TEXTS.en.number(2916)], ['2\u00a0916', '2,916'], 'thousands are separated');
 
 // ---- Both languages say the same things
 {

@@ -75,7 +75,7 @@
         card.type = 'button';
         card.style.setProperty('--card', look[0]);
         card.style.setProperty('--ink', look[2]);
-        const number = node('strong', 'milestone-number', String(total));
+        const number = node('strong', 'milestone-number', count(total));
         const canvas = node('canvas', 'milestone-dots');
         canvas.setAttribute('aria-hidden', 'true');
         const words = node('span', 'milestone-words');
@@ -88,7 +88,7 @@
         covered.forEach((element) => { element.inert = true; });
         document.body.append(card);
         card.focus({ preventScroll: true });
-        number.style.setProperty('--digits', String(total).length);
+        number.style.setProperty('--digits', count(total).length);
 
         const box = card.getBoundingClientRect();
         const from = origin.getBoundingClientRect();
@@ -141,7 +141,7 @@
             if (closing) return;
             const progress = Math.min(1, Math.max(0, (now - started) / FILL_MS));
             draw(progress);
-            number.textContent = String(Math.round(total * (1 - (1 - progress) ** 3)));
+            number.textContent = count(Math.round(total * (1 - (1 - progress) ** 3)));
             if (progress < 1) {
                 requestAnimationFrame(frame);
             } else {

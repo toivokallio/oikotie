@@ -21,11 +21,13 @@ export function pucks(canvas, motion, { counts, colors, obstacles, delay = 0 }) 
         b.y = b.py = -b.r * 2;
         b.at = delay / 1000 + (i / all) * 2.4;
     });
+    // Where no ball fits past the number (a narrow screen) they would pile up
+    // over the headline, so there they fall behind it instead.
     const walls = obstacles.map(o => {
         const q = o.getBoundingClientRect();
         // Digits don't fill their line box: use the painted height.
         return { l: q.left - box.left, r: q.right - box.left, t: q.top - box.top + q.height * 0.13, b: q.bottom - box.top - q.height * 0.13 };
-    });
+    }).filter(w => W - w.r > r * 2.6);
     const pointer = { x: -1e4, y: -1e4 };
     const move = e => { pointer.x = e.clientX - box.left; pointer.y = e.clientY - box.top; };
     const leave = () => { pointer.x = -1e4; };

@@ -8,8 +8,10 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 const round = x => Math.round(x * 100);
 const FI_ONLY = { kampus: 'Kampusta', nova: 'Novaa', studeo: 'Studeota' };
 
-const fiTimes = n => (n === 1 ? '1 kirjautuminen' : `${n} kirjautumista`);
-const enTimes = n => (n === 1 ? '1 sign-in' : `${n} sign-ins`);
+const fiNumber = n => n.toLocaleString('fi');
+const enNumber = n => n.toLocaleString('en');
+const fiTimes = n => (n === 1 ? '1 kirjautuminen' : `${fiNumber(n)} kirjautumista`);
+const enTimes = n => (n === 1 ? '1 sign-in' : `${enNumber(n)} sign-ins`);
 
 export const TEXTS = {
     fi: {
@@ -17,6 +19,7 @@ export const TEXTS = {
         month: i => cap(`${FI_MONTHS[i]}kuu`),
         shortMonth: i => FI_MONTHS[i],
         day: (d, m) => `${d}.${m}.`,
+        number: fiNumber,
         times: fiTimes,
         play: { pause: 'Tauko', resume: 'Jatka', back: 'Edellinen', next: 'Seuraava' },
         intro: 'Kaikki luvut ovat vain tässä selaimessa. Mitään ei lähetetä minnekään.',
@@ -84,6 +87,7 @@ export const TEXTS = {
         month: i => EN_MONTHS[i],
         shortMonth: i => EN_MONTHS[i].slice(0, 3),
         day: (d, m) => `${d} ${EN_MONTHS[m - 1].slice(0, 3)}`,
+        number: enNumber,
         times: enTimes,
         play: { pause: 'Pause', resume: 'Continue', back: 'Previous', next: 'Next' },
         intro: 'Every number stays in this browser. Nothing is sent anywhere.',
