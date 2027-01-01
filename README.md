@@ -112,4 +112,4 @@ Oikotie is an unofficial extension. It is not affiliated with, endorsed by, or s
 
 [GNU General Public License v3.0](LICENSE).
 
-The bundled typefaces in `ui/fonts/`, Schibsted Grotesk, JetBrains Mono and Dela Gothic One, are under the SIL Open Font License 1.1; their license texts are alongside them.
+The bundled typefaces in `ui/fonts/`, Schibsted Grotesk, JetBrains Mono, Dela Gothic One and Familjen Grotesk, are under the SIL Open Font License 1.1; their license texts are alongside them.
